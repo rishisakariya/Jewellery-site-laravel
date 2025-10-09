@@ -6,7 +6,7 @@
         <a class="btn btn-outline-dark" href="{{ route('admin.users.index') }}">Back</a>
     </div>
 
-    <form method="post" action="{{ route('admin.users.update', $user) }}" class="card p-3">
+    <form method="post" action="{{ route('admin.users.update', $user) }}" class="card p-3" onsubmit="return confirmSubmit(this, 'Update User', 'Are you sure you want to update this user?');">
         @csrf
         @method('PUT')
 

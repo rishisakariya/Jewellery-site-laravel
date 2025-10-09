@@ -22,19 +22,30 @@ class AdminCategoryController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
-        $data = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'slug' => ['nullable', 'string', 'max:255', 'unique:categories,slug'],
-            'description' => ['nullable', 'string'],
-            'image' => ['nullable', 'image', 'mimes:jpeg,png,jpg,gif', 'max:4096'],
-        ]);
+        try {
+            $data = $request->validate([
+                'name' => ['required', 'string', 'max:255'],
+                'slug' => ['nullable', 'string', 'max:255', 'unique:categories,slug'],
+                'description' => ['nullable', 'string'],
+                'image' => ['nullable', 'image', 'mimes:jpeg,png,jpg,gif', 'max:4096'],
+            ]);
 
-        if ($request->hasFile('image')) {
-            $data['image_path'] = $request->file('image')->store('categories', 'public');
+            if ($request->hasFile('image')) {
+                $data['image_path'] = $request->file('image')->store('categories', 'public');
+            }
+
+            Category::create($data);
+            
+            return redirect()
+                ->route('admin.categories.index')
+                ->with('success', 'Category created successfully!');
+                
+        } catch (\Exception $e) {
+            return redirect()
+                ->back()
+                ->withInput()
+                ->with('error', 'Error creating category: ' . $e->getMessage());
         }
-
-        Category::create($data);
-        return redirect()->route('admin.categories.index')->with('status', 'Category created');
     }
 
     public function edit(Category $category): View
@@ -44,25 +55,55 @@ class AdminCategoryController extends Controller
 
     public function update(Request $request, Category $category): RedirectResponse
     {
-        $data = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'slug' => ['nullable', 'string', 'max:255', 'unique:categories,slug,' . $category->id],
-            'description' => ['nullable', 'string'],
-            'image' => ['nullable', 'image', 'mimes:jpeg,png,jpg,gif', 'max:4096'],
-        ]);
+        try {
+            $data = $request->validate([
+                'name' => ['required', 'string', 'max:255'],
+                'slug' => ['nullable', 'string', 'max:255', 'unique:categories,slug,' . $category->id],
+                'description' => ['nullable', 'string'],
+                'image' => ['nullable', 'image', 'mimes:jpeg,png,jpg,gif', 'max:4096'],
+            ]);
 
-        if ($request->hasFile('image')) {
-            $data['image_path'] = $request->file('image')->store('categories', 'public');
+            if ($request->hasFile('image')) {
+                // Delete old image if exists
+                if ($category->image_path && \Storage::disk('public')->exists($category->image_path)) {
+                    \Storage::disk('public')->delete($category->image_path);
+                }
+                $data['image_path'] = $request->file('image')->store('categories', 'public');
+            }
+
+            $category->update($data);
+            
+            return redirect()
+                ->route('admin.categories.index')
+                ->with('success', 'Category updated successfully!');
+                
+        } catch (\Exception $e) {
+            return redirect()
+                ->back()
+                ->withInput()
+                ->with('error', 'Error updating category: ' . $e->getMessage());
         }
-
-        $category->update($data);
-        return redirect()->route('admin.categories.index')->with('status', 'Category updated');
     }
 
     public function destroy(Category $category): RedirectResponse
     {
-        $category->delete();
-        return redirect()->route('admin.categories.index')->with('status', 'Category deleted');
+        try {
+            // Delete associated image if exists
+            if ($category->image_path && \Storage::disk('public')->exists($category->image_path)) {
+                \Storage::disk('public')->delete($category->image_path);
+            }
+            
+            $category->delete();
+            
+            return redirect()
+                ->route('admin.categories.index')
+                ->with('success', 'Category deleted successfully!');
+                
+        } catch (\Exception $e) {
+            return redirect()
+                ->back()
+                ->with('error', 'Error deleting category: ' . $e->getMessage());
+        }
     }
 }
 

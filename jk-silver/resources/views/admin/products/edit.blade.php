@@ -16,7 +16,7 @@
         </div>
     @endif
     
-    <form method="post" action="{{ route('admin.products.update', $product) }}" class="card p-3" enctype="multipart/form-data">
+    <form method="post" action="{{ route('admin.products.update', $product) }}" id="edit-product-form" class="card p-3" enctype="multipart/form-data" onsubmit="return confirmSubmit(this, 'Save Changes', 'Are you sure you want to update this product?');">
         @csrf
         @method('PUT')
         
@@ -82,10 +82,12 @@
         </div>
         
         <div class="d-flex justify-content-between">
-            <button type="submit" class="btn btn-dark">Save Changes</button>
+            <button type="submit" class="btn btn-dark">
+                <i class="fas fa-save mr-1"></i> Save Changes
+            </button>
             <button type="button" class="btn btn-outline-danger" 
-                    onclick="if(confirm('Are you sure you want to delete this product?')) { document.getElementById('delete-form').submit(); }">
-                Delete Product
+                    onclick="confirmDelete('delete-form', 'Delete Product', 'Are you sure you want to delete this product? This action cannot be undone.')">
+                <i class="fas fa-trash mr-1"></i> Delete Product
             </button>
         </div>
     </form>

@@ -1,16 +1,27 @@
 @extends('layouts.app')
 
 @section('content')
+<!-- Alert Messages -->
+@include('components.alert', ['type' => 'success'])
+@include('components.alert', ['type' => 'error'])
+
 <div class="container min-vh-100 d-flex align-items-center justify-content-center">
     <div class="row justify-content-center w-100">
         <div class="col-12 col-md-8 col-lg-6 col-xl-5">
-            <div class="card shadow-sm">
+            <div class="card shadow-sm border-0">
                 <div class="card-body p-4 p-md-5">
-                    <h2 class="text-center mb-4">Welcome Back</h2>
-                    <p class="text-center text-muted mb-4">Please enter your credentials to login</p>
+                    <div class="text-center mb-4">
+                        <h2 class="mb-2">Welcome Back</h2>
+                        <p class="text-muted">Please enter your credentials to login</p>
+                    </div>
                     
-                    <form method="POST" action="{{ route('login.post') }}">
+                    <form method="POST" action="{{ route('login.post') }}" id="login-form">
                         @csrf
+                        @if(session('status'))
+                            <div class="alert alert-success">
+                                {{ session('status') }}
+                            </div>
+                        @endif
                         <div class="mb-3">
                             <label for="email" class="form-label">Email Address</label>
                             <input type="email" class="form-control @error('email') is-invalid @enderror" 
@@ -24,7 +35,7 @@
                         <div class="mb-3">
                             <div class="d-flex justify-content-between align-items-center">
                                 <label for="password" class="form-label">Password</label>
-                                <a href="#" class="text-decoration-none small text-muted">
+                                <a href="#" class="text-decoration-none small text-muted" style="font-family: inherit;">
                                     Forgot password?
                                 </a>
                             </div>
@@ -36,16 +47,14 @@
                                 </div>
                             @enderror
                         </div>
-                        <div class="mb-3 form-check">
-                            <input type="checkbox" class="form-check-input" id="remember" name="remember">
-                            <label class="form-check-label" for="remember">Remember me</label>
-                        </div>
-                        <button type="submit" class="btn btn-primary w-100 py-2">Login</button>
+                        <button type="submit" class="btn btn-dark w-100 py-2">
+                            <i class="fas fa-sign-in-alt me-2"></i> Login
+                        </button>
                     </form>
                     
                     <div class="text-center mt-4">
                         <p class="mb-0">Don't have an account? 
-                            <a href="{{ route('register') }}" class="text-decoration-none">Sign up</a>
+                            <a href="{{ route('register') }}" class="text-primary fw-bold" style="font-family: inherit; text-decoration: none !important;">Sign up</a>
                         </p>
                     </div>
                 </div>

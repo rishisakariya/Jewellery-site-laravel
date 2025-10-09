@@ -18,21 +18,31 @@ class AuthController extends Controller
 
     public function register(Request $request): RedirectResponse
     {
-        $data = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'email', 'max:255', 'unique:users,email'],
-            'password' => ['required', 'confirmed', 'min:6'],
-        ]);
+        try {
+            $data = $request->validate([
+                'name' => ['required', 'string', 'max:255'],
+                'email' => ['required', 'email', 'max:255', 'unique:users,email'],
+                'password' => ['required', 'confirmed', 'min:6'],
+            ]);
 
-        $user = User::create([
-            'name' => $data['name'],
-            'email' => $data['email'],
-            'password' => Hash::make($data['password']),
-            'role' => 'user',
-        ]);
+            $user = User::create([
+                'name' => $data['name'],
+                'email' => $data['email'],
+                'password' => Hash::make($data['password']),
+                'role' => 'user',
+                'is_active' => true, // Assuming new users are active by default
+            ]);
 
-        Auth::login($user);
-        return redirect()->route($user->isAdmin() ? 'admin.dashboard' : 'home');
+            Auth::login($user);
+            return redirect()
+                ->route($user->isAdmin() ? 'admin.dashboard' : 'home')
+                ->with('success', 'Registration successful! Welcome to ' . config('app.name'));
+                
+        } catch (\Exception $e) {
+            return back()
+                ->withInput()
+                ->with('error', 'Registration failed: ' . $e->getMessage());
+        }
     }
 
     public function showLogin(): View
@@ -42,32 +52,59 @@ class AuthController extends Controller
 
     public function login(Request $request): RedirectResponse
     {
-        $credentials = $request->validate([
-            'email' => ['required', 'email'],
-            'password' => ['required'],
-        ]);
+        try {
+            $credentials = $request->validate([
+                'email' => ['required', 'email'],
+                'password' => ['required'],
+            ]);
 
-        if (Auth::attempt($credentials, $request->boolean('remember'))) {
-            $request->session()->regenerate();
-            if (!auth()->user()->is_active) {
-                Auth::logout();
-                $request->session()->invalidate();
-                $request->session()->regenerateToken();
-                return back()->withErrors(['email' => 'Your account is inactive.'])->onlyInput('email');
+            if (Auth::attempt($credentials, $request->boolean('remember'))) {
+                $request->session()->regenerate();
+                
+                if (!auth()->user()->is_active) {
+                    Auth::logout();
+                    $request->session()->invalidate();
+                    $request->session()->regenerateToken();
+                    return back()
+                        ->withInput()
+                        ->with('error', 'Your account is inactive. Please contact support.');
+                }
+                
+                $target = auth()->user()->isAdmin() ? route('admin.dashboard') : route('home');
+                return redirect()
+                    ->intended($target)
+                    ->with('success', 'Welcome back, ' . auth()->user()->name . '!');
             }
-            $target = auth()->user()->isAdmin() ? route('admin.dashboard') : route('home');
-            return redirect()->intended($target);
-        }
 
-        return back()->withErrors(['email' => 'Invalid credentials'])->onlyInput('email');
+            return back()
+                ->withInput()
+                ->with('error', 'The provided credentials do not match our records.');
+                
+        } catch (\Exception $e) {
+            return back()
+                ->withInput()
+                ->with('error', 'Login failed: ' . $e->getMessage());
+        }
     }
 
     public function logout(Request $request): RedirectResponse
     {
-        Auth::logout();
-        $request->session()->invalidate();
-        $request->session()->regenerateToken();
-        return redirect()->route('home');
+        try {
+            $userName = auth()->user() ? auth()->user()->name : 'User';
+            
+            Auth::logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+            
+            return redirect()
+                ->route('home')
+                ->with('success', 'You have been logged out successfully.');
+                
+        } catch (\Exception $e) {
+            return redirect()
+                ->route('home')
+                ->with('error', 'There was an error logging out. Please try again.');
+        }
     }
 }
 

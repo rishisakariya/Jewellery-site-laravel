@@ -7,6 +7,8 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css" crossorigin="anonymous">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" crossorigin="anonymous" />
     <link rel="stylesheet" href="/css/site.css">
+    <!-- Alpine.js for alert animations -->
+    <script src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
     <style>
         :root {
             --sidebar-width: 240px;
@@ -79,6 +81,52 @@
         /* Buttons: make small buttons a bit larger in admin for readability */
         body.admin-page .btn { font-size: 1.05rem; }
         body.admin-page .btn-sm { font-size: 1rem; padding: .4rem .7rem; }
+        
+        /* Admin alerts */
+        .alert {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            max-width: 400px;
+            z-index: 1100;
+            border: none;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            opacity: 0.95;
+            transition: all 0.3s ease-in-out;
+        }
+        
+        .alert-success {
+            background-color: #1a5f2b;
+            color: #fff;
+            border-left: 4px solid #2ecc71;
+        }
+        
+        .alert-danger {
+            background-color: #7f1d1d;
+            color: #fff;
+            border-left: 4px solid #e74c3c;
+        }
+        
+        .alert-warning {
+            background-color: #7c2d12;
+            color: #fff;
+            border-left: 4px solid #f39c12;
+        }
+        
+        .alert-info {
+            background-color: #1e3a8a;
+            color: #fff;
+            border-left: 4px solid #3498db;
+        }
+        
+        .alert .btn-close {
+            filter: invert(1);
+            opacity: 0.8;
+        }
+        
+        .alert .btn-close:hover {
+            opacity: 1;
+        }
 
         .admin-wrapper {
             display: flex;
@@ -200,6 +248,9 @@
 </head>
 <body class="admin-page">
 
+<!-- Alert Messages -->
+@include('components.alert')
+
 <div class="admin-wrapper">
     <aside class="admin-sidebar" id="adminSidebar">
         <div class="brand">JK Silver Admin</div>
@@ -225,6 +276,12 @@
         </header>
 
         <main class="admin-main">
+            <!-- Alert Components -->
+            <x-alert type="success" position="right-4" />
+            <x-alert type="error" position="right-4" />
+            <x-alert type="warning" position="right-4" />
+            <x-alert type="info" position="right-4" />
+            
             @yield('content')
         </main>
     </section>
@@ -232,6 +289,48 @@
 
 <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js" crossorigin="anonymous"></script>
+<!-- SweetAlert2 -->
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script>
+    // Delete confirmation
+    window.confirmDelete = function(formId, title = 'Are you sure?', text = 'This action cannot be undone!') {
+        Swal.fire({
+            title: title,
+            text: text,
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#d33',
+            cancelButtonColor: '#3085d6',
+            confirmButtonText: 'Yes, delete it!',
+            cancelButtonText: 'Cancel',
+            reverseButtons: true
+        }).then((result) => {
+            if (result.isConfirmed) {
+                document.getElementById(formId).submit();
+            }
+        });
+    }
+
+    // Form submission confirmation
+    window.confirmSubmit = function(form, title = 'Are you sure?', text = 'Please confirm this action.') {
+        event.preventDefault();
+        Swal.fire({
+            title: title,
+            text: text,
+            icon: 'question',
+            showCancelButton: true,
+            confirmButtonColor: '#3085d6',
+            cancelButtonColor: '#6c757d',
+            confirmButtonText: 'Yes, continue',
+            cancelButtonText: 'Cancel',
+            reverseButtons: true
+        }).then((result) => {
+            if (result.isConfirmed) {
+                form.submit();
+            }
+        });
+    }
+</script>
 
 <script>
     document.addEventListener('DOMContentLoaded', function () {

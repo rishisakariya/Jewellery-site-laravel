@@ -34,12 +34,12 @@
                     <div class="px-2 pb-2 d-flex align-items-center" style="gap:.25rem;">
                         <a class="btn btn-sm btn-outline-dark" href="{{ route('admin.users.edit', $user) }}"><i class="fa fa-pen mr-1"></i>Edit</a>
                         @if($user->is_active)
-                            <form method="post" action="{{ route('admin.users.deactivate', $user) }}" class="m-0">
+                            <form method="post" action="{{ route('admin.users.deactivate', $user) }}" class="m-0" onsubmit="return confirmSubmit(this, 'Deactivate User', 'Are you sure you want to deactivate this user?');">
                                 @csrf
                                 <button class="btn btn-sm btn-outline-danger" type="submit"><i class="fa fa-ban mr-1"></i>Deactivate</button>
                             </form>
                         @else
-                            <form method="post" action="{{ route('admin.users.activate', $user) }}" class="m-0">
+                            <form method="post" action="{{ route('admin.users.activate', $user) }}" class="m-0" onsubmit="return confirmSubmit(this, 'Activate User', 'Are you sure you want to activate this user?');">
                                 @csrf
                                 <button class="btn btn-sm btn-outline-success" type="submit"><i class="fa fa-check mr-1"></i>Activate</button>
                             </form>
@@ -89,12 +89,12 @@
                         <div class="d-flex align-items-center">
                             <a class="btn btn-sm btn-outline-dark mr-1 mb-1" href="{{ route('admin.users.edit', $user) }}" title="Edit"><i class="fa fa-pen"></i></a>
                             @if($user->is_active)
-                                <form method="post" action="{{ route('admin.users.deactivate', $user) }}" class="d-inline m-0 mr-1 mb-1">
+                                <form method="post" action="{{ route('admin.users.deactivate', $user) }}" class="d-inline m-0 mr-1 mb-1" onsubmit="return confirmSubmit(this, 'Deactivate User', 'Are you sure you want to deactivate this user?');">
                                     @csrf
                                     <button class="btn btn-sm btn-outline-dark" type="submit" title="Deactivate"><i class="fa fa-ban"></i></button>
                                 </form>
                             @else
-                                <form method="post" action="{{ route('admin.users.activate', $user) }}" class="d-inline m-0 mr-1 mb-1">
+                                <form method="post" action="{{ route('admin.users.activate', $user) }}" class="d-inline m-0 mr-1 mb-1" onsubmit="return confirmSubmit(this, 'Activate User', 'Are you sure you want to activate this user?');">
                                     @csrf
                                     <button class="btn btn-sm btn-outline-dark" type="submit" title="Activate"><i class="fa fa-check"></i></button>
                                 </form>
@@ -109,6 +109,32 @@
         </div>
         <!-- <div class="p-3">{{ $users->links() }}</div> -->
     </div>
+@push('scripts')
+<script>
+    function confirmSubmit(form, title, message) {
+        event.preventDefault();
+        
+        Swal.fire({
+            title: title,
+            text: message,
+            icon: 'question',
+            showCancelButton: true,
+            confirmButtonColor: '#3085d6',
+            cancelButtonColor: '#d33',
+            confirmButtonText: 'Yes, continue',
+            cancelButtonText: 'Cancel',
+            reverseButtons: true
+        }).then((result) => {
+            if (result.isConfirmed) {
+                form.submit();
+            }
+        });
+        
+        return false;
+    }
+</script>
+@endpush
+
 @endsection
 
 

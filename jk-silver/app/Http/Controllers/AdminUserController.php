@@ -15,17 +15,6 @@ class AdminUserController extends Controller
         return view('admin.users.index', compact('users'));
     }
 
-    public function promote(User $user): RedirectResponse
-    {
-        $user->update(['role' => 'admin']);
-        return back()->with('status', 'User promoted to admin');
-    }
-
-    public function demote(User $user): RedirectResponse
-    {
-        $user->update(['role' => 'user']);
-        return back()->with('status', 'User demoted to user');
-    }
 
     public function edit(User $user): View
     {
@@ -48,19 +37,19 @@ class AdminUserController extends Controller
             'is_active' => (bool)($data['is_active'] ?? false),
         ]);
 
-        return redirect()->route('admin.users.index')->with('status', 'User updated');
+        return redirect()->route('admin.users.index')->with('success', 'User updated successfully');
     }
 
     public function activate(User $user): RedirectResponse
     {
         $user->update(['is_active' => true]);
-        return back()->with('status', 'User activated');
+        return back()->with('success', 'User activated successfully');
     }
 
     public function deactivate(User $user): RedirectResponse
     {
         $user->update(['is_active' => false]);
-        return back()->with('status', 'User deactivated');
+        return back()->with('success', 'User deactivated successfully');
     }
 }
 

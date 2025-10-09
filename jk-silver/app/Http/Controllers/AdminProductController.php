@@ -25,7 +25,8 @@ class AdminProductController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
-        $data = $request->validate([
+        try {
+            $data = $request->validate([
             'category_id' => ['required', 'exists:categories,id'],
             'name' => ['required', 'string', 'max:255'],
             'slug' => ['nullable', 'string', 'max:255', 'unique:products,slug'],
@@ -44,8 +45,16 @@ class AdminProductController extends Controller
 
         $data['is_active'] = (bool)($data['is_active'] ?? true);
         Product::create($data);
+        } catch (\Exception $e) {
+            return redirect()
+                ->back()
+                ->withInput()
+                ->with('error', 'Error creating product: ' . $e->getMessage());
+        }
         
-        return redirect()->route('admin.products.index')->with('status', 'Product created');
+        return redirect()
+            ->route('admin.products.index')
+            ->with('success', 'Product created successfully!');
     }
 
     public function edit(Product $product): View
@@ -56,7 +65,8 @@ class AdminProductController extends Controller
 
     public function update(Request $request, Product $product): RedirectResponse
     {
-        $data = $request->validate([
+        try {
+            $data = $request->validate([
             'category_id' => ['required', 'exists:categories,id'],
             'name' => ['required', 'string', 'max:255'],
             'slug' => ['nullable', 'string', 'max:255', 'unique:products,slug,' . $product->id],
@@ -79,18 +89,35 @@ class AdminProductController extends Controller
 
         $data['is_active'] = (bool)($data['is_active'] ?? $product->is_active);
         $product->update($data);
+        } catch (\Exception $e) {
+            return redirect()
+                ->back()
+                ->withInput()
+                ->with('error', 'Error updating product: ' . $e->getMessage());
+        }
         
-        return redirect()->route('admin.products.index')->with('status', 'Product updated');
+        return redirect()
+            ->route('admin.products.index')
+            ->with('success', 'Product updated successfully!');
     }
 
     public function destroy(Product $product): RedirectResponse
     {
-        // Delete the associated image file if it exists
-        if ($product->image_url && Storage::disk('public')->exists($product->image_url)) {
-            Storage::disk('public')->delete($product->image_url);
+        try {
+            // Delete the associated image file if it exists
+            if ($product->image_url && Storage::disk('public')->exists($product->image_url)) {
+                Storage::disk('public')->delete($product->image_url);
+            }
+            
+            $product->delete();
+        } catch (\Exception $e) {
+            return redirect()
+                ->route('admin.products.index')
+                ->with('error', 'Error deleting product: ' . $e->getMessage());
         }
         
-        $product->delete();
-        return redirect()->route('admin.products.index')->with('status', 'Product deleted');
+        return redirect()
+            ->route('admin.products.index')
+            ->with('success', 'Product deleted successfully!');
     }
 }

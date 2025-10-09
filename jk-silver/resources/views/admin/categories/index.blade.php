@@ -25,10 +25,14 @@
                     </div>
                     <div class="px-2 pb-2 d-flex align-items-center" style="gap:.25rem;">
                         <a class="btn btn-sm btn-outline-dark" href="{{ route('admin.categories.edit', $category) }}"><i class="fa fa-pen mr-1"></i>Edit</a>
-                        <form method="post" action="{{ route('admin.categories.destroy', $category) }}" onsubmit="return confirm('Delete this category?');" class="m-0">
+                        <form method="post" action="{{ route('admin.categories.destroy', $category) }}" id="delete-category-mobile-{{ $category->id }}" class="m-0">
                             @csrf
                             @method('DELETE')
-                            <button class="btn btn-sm btn-outline-danger" type="submit"><i class="fa fa-trash mr-1"></i>Delete</button>
+                            <button type="button" 
+                                    class="btn btn-sm btn-outline-danger" 
+                                    onclick="confirmDelete('delete-category-mobile-{{ $category->id }}', 'Delete Category', 'Are you sure you want to delete {{ addslashes($category->name) }}? This will also delete all products in this category. This action cannot be undone.')">
+                                <i class="fa fa-trash mr-1"></i>Delete
+                            </button>
                         </form>
                     </div>
                 </div>
@@ -64,11 +68,18 @@
                     </td>
                     <td class="text-muted">{{ $category->slug }}</td>
                     <td>
-                        <a class="btn btn-sm btn-outline-dark" href="{{ route('admin.categories.edit', $category) }}"><i class="fa fa-pen"></i></a>
-                        <form method="post" action="{{ route('admin.categories.destroy', $category) }}" class="d-inline" onsubmit="return confirm('Delete this category?');">
+                        <a class="btn btn-sm btn-outline-dark" href="{{ route('admin.categories.edit', $category) }}" title="Edit">
+                            <i class="fa fa-pen"></i>
+                        </a>
+                        <form method="post" action="{{ route('admin.categories.destroy', $category) }}" class="d-inline" id="delete-category-{{ $category->id }}">
                             @csrf
                             @method('DELETE')
-                            <button class="btn btn-sm btn-outline-dark" type="submit"><i class="fa fa-trash"></i></button>
+                            <button type="button" 
+                                    class="btn btn-sm btn-outline-dark" 
+                                    title="Delete"
+                                    onclick="confirmDelete('delete-category-{{ $category->id }}', 'Delete Category', 'Are you sure you want to delete {{ addslashes($category->name) }}? This will also delete all products in this category. This action cannot be undone.')">
+                                <i class="fa fa-trash"></i>
+                            </button>
                         </form>
                     </td>
                 </tr>

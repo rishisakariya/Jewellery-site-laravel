@@ -31,10 +31,14 @@
                     </div>
                     <div class="px-2 pb-2 d-flex align-items-center" style="gap:.25rem;">
                         <a class="btn btn-sm btn-outline-dark" href="{{ route('admin.products.edit', $product) }}"><i class="fa fa-pen mr-1"></i>Edit</a>
-                        <form method="post" action="{{ route('admin.products.destroy', $product) }}" onsubmit="return confirm('Delete this product?');" class="m-0">
+                        <form method="post" action="{{ route('admin.products.destroy', $product) }}" id="delete-form-mobile-{{ $product->id }}" class="m-0">
                             @csrf
                             @method('DELETE')
-                            <button class="btn btn-sm btn-outline-danger" type="submit"><i class="fa fa-trash mr-1"></i>Delete</button>
+                            <button type="button" 
+                                    class="btn btn-sm btn-outline-danger" 
+                                    onclick="confirmDelete('delete-form-mobile-{{ $product->id }}', 'Delete Product', 'Are you sure you want to delete {{ addslashes($product->name) }}? This action cannot be undone.')">
+                                <i class="fa fa-trash mr-1"></i>Delete
+                            </button>
                         </form>
                     </div>
                 </div>
@@ -81,10 +85,13 @@
                         <a class="btn btn-sm btn-outline-dark" href="{{ route('admin.products.edit', $product) }}" title="Edit">
                             <i class="fa fa-pen"></i>
                         </a>
-                        <form method="post" action="{{ route('admin.products.destroy', $product) }}" class="d-inline" onsubmit="return confirm('Delete this product?');">
+                        <form method="post" action="{{ route('admin.products.destroy', $product) }}" class="d-inline" id="delete-form-{{ $product->id }}">
                             @csrf
                             @method('DELETE')
-                            <button class="btn btn-sm btn-outline-dark" type="submit" title="Delete">
+                            <button type="button" 
+                                    class="btn btn-sm btn-outline-dark" 
+                                    title="Delete"
+                                    onclick="confirmDelete('delete-form-{{ $product->id }}', 'Delete Product', 'Are you sure you want to delete {{ addslashes($product->name) }}? This action cannot be undone.')">
                                 <i class="fa fa-trash"></i>
                             </button>
                         </form>
