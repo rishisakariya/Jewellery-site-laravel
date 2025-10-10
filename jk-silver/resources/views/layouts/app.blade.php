@@ -8,13 +8,134 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" integrity="sha512-Avb2QiuDEEvB4bZJYdft2mNjVShBftLdPG8FJ0V7irTLQ8Uo0qcPxh4Plq7G5tGm0rU+1SPhVotteLpBERwTkw==" crossorigin="anonymous" referrerpolicy="no-referrer" />
     <link rel="stylesheet" href="/css/site.css">
     <style>
-        .navbar-brand { font-weight: 700; letter-spacing: .5px; }
+        /* Alert Styles */
+        .alert {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            max-width: 400px;
+            z-index: 9999;
+            border: none;
+            border-radius: 8px;
+            padding: 1rem 1.5rem;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            animation: slideIn 0.3s ease-out;
+        }
+        
+        .alert-success {
+            background: linear-gradient(135deg, #01ffd5 0%, #00b3ff 100%);
+            color: #000000;
+        }
+        
+        .alert-error, .alert-danger {
+            background: linear-gradient(135deg, #ff416c 0%, #ff4b2b 100%);
+            color: #ffffff;
+        }
+        
+        .alert-warning {
+            background: linear-gradient(135deg, #f6d365 0%, #fda085 100%);
+            color: #000000;
+        }
+        
+        .alert-info {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: #000000;
+        }
+        
+        @media (max-width: 767.98px) {
+            .alert {
+                left: 10px !important;
+                right: 10px !important;
+                max-width: calc(100% - 20px) !important;
+                margin: 10px !important;
+                padding: 0.75rem 1rem !important;
+                top: 20px !important;
+            }
+        }
+        
+        .social-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.05);
+            color: #fff;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            text-decoration: none;
+        }
+                    .social-icon:hover {
+                        background: linear-gradient(135deg, #01ffd5 0%, #00b3ff 100%);
+                        transform: translateY(-2px);
+                        box-shadow: 0 4px 12px rgba(1, 255, 213, 0.2);
+                    }
+                    .btn-outline-dark:hover {
+                        background: linear-gradient(135deg, #01ffd5 0%, #00b3ff 100%);
+                        /* border-color: transparent; */
+                        transform: translateY(-2px);
+                        box-shadow: 0 4px 12px rgba(1, 255, 213, 0.2);
+                        color:black !important;
+                    }
+          
+        .navbar-brand { 
+            font-weight: 700; 
+            letter-spacing: 1px; 
+            margin-right: 2rem;
+            /* font-size: 1rem; */
+            transition: all 0.3s ease;
+        }
+        .navbar-brand:hover {
+            transform: translateY(-1px);
+            text-shadow: 0 2px 10px rgba(1, 255, 213, 0.3);
+        }
+        .navbar {
+            padding: 0.8rem 1rem;
+        }
+        .navbar-nav .nav-link {
+            font-weight: 500;
+            transition: all 0.3s ease;
+            border-radius: 4px;
+        }
+        .navbar-nav .nav-link:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+        .navbar-nav .nav-link.active {
+            color: #02f5cdb0 !important;
+            font-weight: 700;
+        }
         .hero { background:#111827; color:#fff; padding: 3rem 0; }
         .hero .lead { color: #d1d5db; }
         .card-img-top { object-fit: cover; height: 200px; }
         .muted { color:#6b7280; }
         /* Wider container with reduced side spacing */
-        .site-container { max-width: 1600px; margin: 0 auto; padding-left: 30px; padding-right: 30px; }
+        .site-container { 
+            max-width: 1600px; 
+            margin: 0 auto; 
+            padding-left: 30px; 
+            padding-right: 30px; 
+            width: 100%;
+        }
+        /* Navbar container adjustments */
+        .navbar {
+            background: #0b0d12;
+        }
+        @media (min-width: 992px) {
+            .navbar > .container {
+                max-width: 80%;
+                padding-right: 15px;
+                padding-left: 15px;
+            }
+            .navbar-collapse {
+                display: flex;
+                justify-content: space-between;
+                font-size: 1.1rem;
+            }
+        }
         /* Hide navbar on auth pages */
         body.auth-page {
             padding-top: 0 !important;
@@ -49,6 +170,8 @@
             z-index: 1050;
             transition: transform 0.3s ease-in-out;
             box-shadow: 2px 0 10px rgba(0, 0, 0, 0.2);
+            will-change: transform;
+            backface-visibility: hidden;
         }
 
         .mobile-sidebar.show {
@@ -86,19 +209,70 @@
             padding: 1rem 0;
         }
 
+        
+        /* Mobile navigation links */
         .mobile-nav-link {
             display: flex;
             align-items: center;
-            padding: 0.75rem 1.25rem;
+            padding: 0.80rem 1.25rem;
             color: #cbd5e1;
             text-decoration: none;
             transition: all 0.2s ease;
+            position: relative;
+            font-size: 1.1rem;
         }
 
-        .mobile-nav-link:hover,
-        .mobile-nav-link.active {
+        .mobile-nav-link:hover {
             background: #111318;
             color: #fff;
+        }
+        
+        /* Active state for mobile */
+        .mobile-nav-link.active {
+            /* color:  #01ffd5; */
+            background: #111318;
+        }
+        
+        /* Active state for desktop */
+        .navbar-nav .nav-link {
+            position: relative;
+            padding: 0.5rem 1rem;
+            margin: 0 0.25rem;
+        }
+        
+        /* .navbar-nav .nav-link.active {
+            color: #37d4cc;
+            background: transparent;
+        } */
+        
+        /* Underline effect for active state - Desktop only */
+        .navbar-nav .nav-link.active::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 50%;
+            height: 2px;
+            background-color: #01ffd5;
+            transition: all 0.3s ease;
+        }
+        
+        /* Mobile active state with bottom border */
+        @media (max-width: 991.98px) {
+            .mobile-nav-link.active {
+                border-bottom: 2px solid  #01ffd5;
+                margin-bottom: -2px;
+            }
+            /* Remove the ::after pseudo-element for mobile */
+            .mobile-nav-link.active::after {
+                display: none;
+            }
+        }
+        
+        /* Remove hover effect that shows underline */
+        .navbar-nav .nav-link:hover::after {
+            display: none;
         }
 
         .mobile-nav-link i {
@@ -122,7 +296,7 @@
             padding: 0 1.25rem;
         }
 
-        .mobile-logout-btn {
+        /* .mobile-logout-btn {
             display: flex;
             align-items: center;
             width: 100%;
@@ -138,7 +312,7 @@
         .mobile-logout-btn:hover {
             background: #1f2937;
             border-color: #4b5563;
-        }
+        } */
 
         @media (min-width: 992px) {
             .mobile-sidebar,
@@ -150,9 +324,11 @@
 </head>
 <body class="{{ in_array(request()->route()->getName(), ['login', 'register']) ? 'auth-page' : '' }}">
     @if(!in_array(request()->route()->getName(), ['login', 'register']))
-    <nav class="navbar navbar-expand-lg navbar-dark fixed-top">
-        <div class="container">
-            <a class="navbar-brand" href="{{ route('home') }}">JK Silver</a>
+    <nav class="navbar navbar-expand-lg navbar-dark fixed-top" style="background: #0b0d12;">
+        <div class="container px-3 px-lg-0">
+            <a class="navbar-brand fw-bold" href="{{ route('home') }}" style="font-size: 1.5rem; letter-spacing: 1px;">
+                <i class="fas fa-gem me-2" style="color: #ffffff;"></i> JK Silver
+            </a>
             
             <!-- Mobile Menu Toggle -->
             <button class="navbar-toggler d-lg-none" type="button" id="mobileMenuToggle">
@@ -172,20 +348,22 @@
                 </div>
                 <nav class="mobile-nav">
                     <a href="{{ route('home') }}" class="mobile-nav-link {{ request()->routeIs('home') ? 'active' : '' }}">
-                        <i class="fas fa-home me-2"></i>Home
+                        <i class="fas fa-home me-2"></i> Home
                     </a>
                     <a href="{{ route('products.index') }}" class="mobile-nav-link {{ request()->routeIs('products.*') ? 'active' : '' }}">
-                        <i class="fas fa-box me-2"></i>All Products
+                        <i class="fas fa-box me-2"></i> All Products
                     </a>
                     <a href="{{ route('categories.index') }}" class="mobile-nav-link {{ request()->routeIs('categories.*') ? 'active' : '' }}">
-                        <i class="fas fa-tags me-2"></i>Categories
+                        <i class="fas fa-tags me-2"></i> Categories
                     </a>
                     <a href="{{ route('about') }}" class="mobile-nav-link {{ request()->routeIs('about') ? 'active' : '' }}">
-                        <i class="fas fa-info-circle me-2"></i>About
+                        <i class="fas fa-info-circle me-2"></i> About
                     </a>
                     <a href="{{ route('contact') }}" class="mobile-nav-link {{ request()->routeIs('contact') ? 'active' : '' }}">
-                        <i class="fas fa-envelope me-2"></i>Contact
+                        <i class="fas fa-envelope me-2"></i> Contact
                     </a>
+                    
+                    <!-- Auth Section -->
                     @auth
                         <div class="mobile-user-info">
                             <div class="mobile-user-name">{{ auth()->user()->name }}</div>
@@ -193,39 +371,65 @@
                         </div>
                         <form method="post" action="{{ route('logout') }}" class="mobile-logout-form">
                             @csrf
-                            <button type="submit" class="mobile-logout-btn">
-                                <i class="fas fa-sign-out-alt me-2"></i>Logout
+                            <button class="mobile-nav-link" style="padding: 1rem 1.25rem; margin: 1rem 0; border-top: 1px solid #1f2430; border-bottom: 1px solid #1f2430; background-color: #0b0d12; border-left: none; border-right: none;">
+                                <i class="fas fa-user me-2"></i>Logout
                             </button>
                         </form>
+                    @else
+                        <a href="{{ route('login') }}" class="mobile-nav-link" style="padding: 1rem 1.25rem; margin: 1rem 0; border-top: 1px solid #1f2430; border-bottom: 1px solid #1f2430;">
+                            <i class="fas fa-user me-2"></i>Register / Login
+                        </a>
                     @endauth
                 </nav>
             </div>
 
             <!-- Desktop Menu -->
             <div class="collapse navbar-collapse" id="navbarNav">
-                <ul class="navbar-nav mr-auto">
-                    <li class="nav-item"><a class="nav-link" href="{{ route('home') }}">Home</a></li>
-                    <li class="nav-item"><a class="nav-link" href="{{ route('products.index') }}">All Products</a></li>
-                    <li class="nav-item"><a class="nav-link" href="{{ route('categories.index') }}">Categories</a></li>
-                    <li class="nav-item"><a class="nav-link" href="{{ route('about') }}">About</a></li>
-                    <li class="nav-item"><a class="nav-link" href="{{ route('contact') }}">Contact</a></li>
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item mx-2">
+                        <a class="nav-link px-3 py-2 {{ request()->routeIs('home') ? 'active' : '' }}" href="{{ route('home') }}">
+                            Home
+                        </a>
+                    </li>
+                    <li class="nav-item mx-2">
+                        <a class="nav-link px-3 py-2 {{ request()->routeIs('products.*') ? 'active' : '' }}" href="{{ route('products.index') }}">
+                            All Products
+                        </a>
+                    </li>
+                    <li class="nav-item mx-2">
+                        <a class="nav-link px-3 py-2 {{ request()->routeIs('categories.*') ? 'active' : '' }}" href="{{ route('categories.index') }}">
+                            Categories
+                        </a>
+                    </li>
+                    <li class="nav-item mx-2">
+                        <a class="nav-link px-3 py-2 {{ request()->routeIs('about') ? 'active' : '' }}" href="{{ route('about') }}">
+                            About
+                        </a>
+                    </li>
+                    <li class="nav-item mx-2">
+                        <a class="nav-link px-3 py-2 {{ request()->routeIs('contact') ? 'active' : '' }}" href="{{ route('contact') }}">
+                            Contact
+                        </a>
+                    </li>
                 </ul>
-                <ul class="navbar-nav">
+                <!-- Auth Buttons - Aligned to the right -->
+                <div class="ms-auto">
                     @auth
-                        <li class="nav-item d-flex align-items-center mr-2"><span class="muted">Hi, {{ auth()->user()->name }}</span></li>
-                        <li class="nav-item">
-                            <form class="form-inline" method="post" action="{{ route('logout') }}" id="logout-form">
-                                @csrf
-                                <button type="button" class="btn btn-outline-secondary logout-btn">
-                                    <i class="fas fa-sign-out-alt mr-1"></i> Logout
-                                </button>
-                            </form>
-                        </li>
+                        <form method="post" action="{{ route('logout') }}" class="d-inline">
+                            @csrf
+                            <button type="button" class="btn btn-outline-dark px-4 py-2 logout-btn" 
+                                    style="border-width: 1.5px; transition: all 0.3s ease;">
+                                <i class="fas fa-sign-out-alt me-2"></i> Logout
+                            </button>
+                        </form>
                     @else
-                        <li class="nav-item"><a class="btn btn-outline-secondary mr-2" href="{{ route('login') }}">Login</a></li>
-                        <li class="nav-item"><a class="btn btn-dark" href="{{ route('register') }}">Register</a></li>
+                        <a class="btn btn-outline-dark px-4 py-2" 
+                           href="{{ route('login') }}" 
+                           style="min-width: 140px; text-align: center; border-width: 1.5px;">
+                            <i class="fas fa-user me-2"></i> Login / Register
+                        </a>
                     @endauth
-                </ul>
+                </div>
             </div>
         </div>
     </nav>
@@ -282,9 +486,22 @@
             mobileMenuClose.addEventListener('click', closeMobileMenu);
             mobileOverlay.addEventListener('click', closeMobileMenu);
 
-            // Close menu when clicking on a nav link
+            // Handle navigation links with smooth menu close
             document.querySelectorAll('.mobile-nav-link').forEach(link => {
-                link.addEventListener('click', closeMobileMenu);
+                link.addEventListener('click', function(e) {
+                    // Only prevent default if it's not a hash link
+                    if (!this.getAttribute('href').startsWith('#')) {
+                        e.preventDefault();
+                        // Add a small delay to allow the menu to close smoothly
+                        closeMobileMenu();
+                        // Navigate after the menu has closed
+                        setTimeout(() => {
+                            window.location.href = this.href;
+                        }, 300); // Match this with your CSS transition time
+                    } else {
+                        closeMobileMenu();
+                    }
+                });
             });
 
             // Close menu when pressing Escape key

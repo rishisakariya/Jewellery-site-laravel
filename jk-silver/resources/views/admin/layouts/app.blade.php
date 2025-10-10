@@ -9,6 +9,9 @@
     <link rel="stylesheet" href="/css/site.css">
     <!-- Alpine.js for alert animations -->
     <script src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
+    
+    <!-- Include the main alert component styles -->
+    @stack('styles')
     <style>
         :root {
             --sidebar-width: 240px;
@@ -78,55 +81,67 @@
         body.admin-page label, body.admin-page .form-label { font-size: 1.05rem; }
         body.admin-page .form-control { font-size: 1.05rem; padding: .7rem .85rem; }
 
-        /* Buttons: make small buttons a bit larger in admin for readability */
-        body.admin-page .btn { font-size: 1.05rem; }
-        body.admin-page .btn-sm { font-size: 1rem; padding: .4rem .7rem; }
-        
-        /* Admin alerts */
-        .alert {
-            position: fixed;
-            top: 20px;
-            right: 20px;
-            max-width: 400px;
-            z-index: 1100;
-            border: none;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-            opacity: 0.95;
-            transition: all 0.3s ease-in-out;
+        /* Buttons with consistent hover effect */
+        body.admin-page .btn {
+            font-size: 1.05rem;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
         }
         
-        .alert-success {
-            background-color: #1a5f2b;
-            color: #fff;
-            border-left: 4px solid #2ecc71;
+        body.admin-page .btn:hover {
+            background: linear-gradient(135deg, #01ffd5 0%, #00b3ff 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(1, 255, 213, 0.2);
+            color: #000000 !important;
+            border-color: transparent;
         }
         
-        .alert-danger {
-            background-color: #7f1d1d;
-            color: #fff;
-            border-left: 4px solid #e74c3c;
+        /* Specific button types */
+        body.admin-page .btn-primary {
+            background-color: #000000;
+            border-color: #000000;
         }
         
-        .alert-warning {
-            background-color: #7c2d12;
-            color: #fff;
-            border-left: 4px solid #f39c12;
+        body.admin-page .btn-outline-primary {
+            color: #000000;
+            border-color: #000000;
+            background-color: transparent;
         }
         
-        .alert-info {
-            background-color: #1e3a8a;
-            color: #fff;
-            border-left: 4px solid #3498db;
+        body.admin-page .btn-outline-primary:hover {
+            background: linear-gradient(135deg, #01ffd5 0%, #00b3ff 100%);
+            color: #000000 !important;
+            border-color: transparent;
         }
         
-        .alert .btn-close {
-            filter: invert(1);
+        body.admin-page .btn-danger:hover {
+            background: linear-gradient(135deg, #ff416c 0%, #ff4b2b 100%);
+            color: #ffffff !important;
+            border-color: transparent;
+        }
+        
+        /* Small buttons */
+        body.admin-page .btn-sm { 
+            font-size: 1rem; 
+            padding: .4rem .7rem;
+        }
+        
+        /* Close button in alerts */
+        body.admin-page .alert .close {
+            color: #000000;
             opacity: 0.8;
+            text-shadow: none;
+            transition: all 0.3s ease;
         }
         
-        .alert .btn-close:hover {
+        body.admin-page .alert .close:hover {
+            color: #000000;
             opacity: 1;
+            transform: scale(1.1);
         }
+        
+        /* Alert styles are now handled by the main alert component */
 
         .admin-wrapper {
             display: flex;
@@ -249,7 +264,7 @@
 <body class="admin-page">
 
 <!-- Alert Messages -->
-@include('components.alert')
+<x-alert />
 
 <div class="admin-wrapper">
     <aside class="admin-sidebar" id="adminSidebar">
@@ -266,7 +281,7 @@
     <div class="sidebar-overlay" id="sidebarOverlay"></div>
 
     <section class="admin-content">
-        <header class="admin-topbar">
+        <header class="admin-topbar" style="background-color: #0b0d12;">
             <button class="sidebar-toggle" id="sidebarToggle"><i class="fa fa-bars"></i></button>
             <div class="text-muted">Welcome, {{ auth()->user()->name }}</div>
             <form method="post" action="{{ route('logout') }}" class="m-0">

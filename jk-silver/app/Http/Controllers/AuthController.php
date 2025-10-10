@@ -71,9 +71,12 @@ class AuthController extends Controller
                 }
                 
                 $target = auth()->user()->isAdmin() ? route('admin.dashboard') : route('home');
-                return redirect()
-                    ->intended($target)
-                    ->with('success', 'Welcome back, ' . auth()->user()->name . '!');
+                $redirect = redirect()->intended($target);
+                // Only add welcome message if there isn't already a success message
+                if (!$request->session()->has('success')) {
+                    $redirect->with('success', 'Welcome back, ' . auth()->user()->name . '!');
+                }
+                return $redirect;
             }
 
             return back()

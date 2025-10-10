@@ -48,7 +48,7 @@ Route::middleware(['auth', 'active', 'admin'])->prefix('admin')->name('admin.')-
     Route::get('/banners/{banner}/edit', [AdminBannerController::class, 'edit'])->name('banners.edit');
     Route::put('/banners/{banner}', [AdminBannerController::class, 'update'])->name('banners.update');
     Route::delete('/banners/{banner}', [AdminBannerController::class, 'destroy'])->name('banners.destroy');
-    Route::get('/', function () { return view('admin.dashboard'); })->name('dashboard');
+    Route::get('/', function () { return view('admin.dashboard.index'); })->name('dashboard');
 
     Route::get('/categories', [AdminCategoryController::class, 'index'])->name('categories.index');
     Route::get('/categories/create', [AdminCategoryController::class, 'create'])->name('categories.create');

@@ -2,8 +2,8 @@
 
 @section('content')
 <!-- Alert Messages -->
-@include('components.alert', ['type' => 'success'])
-@include('components.alert', ['type' => 'error'])
+<x-alert type="success" position="right" />
+<x-alert type="error" position="right" />
 
 <div class="container min-vh-100 d-flex align-items-center justify-content-center">
     <div class="row justify-content-center w-100">
@@ -47,7 +47,7 @@
                                 </div>
                             @enderror
                         </div>
-                        <button type="submit" class="btn btn-dark w-100 py-2">
+                        <button type="submit" class="btn btn-outline-dark w-100 py-2">
                             <i class="fas fa-sign-in-alt me-2"></i> Login
                         </button>
                     </form>

@@ -1,4 +1,4 @@
-@extends('admin.layout')
+@extends('admin.layouts.app')
 
 @section('content')
     <div class="d-flex align-items-center justify-content-between mb-3">

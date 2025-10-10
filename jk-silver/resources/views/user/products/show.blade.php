@@ -5,6 +5,7 @@
         <div class="col-md-6 mb-4">
             <nav aria-label="breadcrumb">
                 <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{{ route('home') }}">Home</a></li>
                     <li class="breadcrumb-item"><a href="{{ route('categories.index') }}">All Categories</a></li>
                     <li class="breadcrumb-item"><a
                             href="{{ route('categories.show', $product->category->slug) }}">{{ $product->category->name }}</a>

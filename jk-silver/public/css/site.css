@@ -1,3 +1,15 @@
+/* Animations */
+@keyframes slideIn {
+    from {
+        transform: translateY(-20px);
+        opacity: 0;
+    }
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
 /* Typography */
 body {
 	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", sans-serif;
@@ -103,7 +115,7 @@ table tbody tr:hover { background: #0f141d; }
 /* Breadcrumb (product path) */
 .breadcrumb { background:#0b0d12; border:1px solid #1f2430; border-radius:.5rem; padding:.5rem .75rem; }
 .breadcrumb .breadcrumb-item + .breadcrumb-item::before { color:#6b7280; }
-.breadcrumb .breadcrumb-item a { color:#d1d5db; }
-.breadcrumb .breadcrumb-item a:hover { color:#ffffff; text-decoration:none; }
+.breadcrumb .breadcrumb-item a { color:#f4f7fc; }
+.breadcrumb .breadcrumb-item a:hover { color:#d3f5f7; text-decoration:none; }
 .breadcrumb .breadcrumb-item.active { color:#9ca3af; }
 
