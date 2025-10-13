@@ -44,13 +44,75 @@
                     <span class="badge bg-secondary">Out of Stock</span>
                 @endif
             </div>
-            <form method="post" action="#" class="mt-4">
-                @csrf
-                <button type="button" class="btn btn-dark btn-lg px-4" {{ $product->stock <= 0 ? 'disabled' : '' }}>
-                    <i class="fa fa-shopping-cart me-2"></i>
-                    {{ $product->stock > 0 ? 'Add to Cart' : 'Out of Stock' }}
-                </button>
-            </form>
+            @if(session('success'))
+                <div class="alert alert-success">
+                    {{ session('success') }}
+                </div>
+            @endif
+            
+            @if($product->stock > 0)
+                <form method="POST" action="{{ route('cart.add', $product) }}" class="mt-4">
+                    @csrf
+                    <div class="row g-3 align-items-center mb-3">
+                        <div class="col-auto">
+                            <label for="quantity" class="col-form-label">Quantity:</label>
+                        </div>
+                        <div class="col-auto">
+                            <div class="input-group" style="width: 120px;">
+                                <button type="button" class="btn btn-outline-secondary quantity-btn" data-action="decrement">-</button>
+                                <input type="number" name="quantity" id="quantity" class="form-control text-center" value="1" min="1" max="{{ $product->stock }}">
+                                <button type="button" class="btn btn-outline-secondary quantity-btn" data-action="increment">+</button>
+                            </div>
+                        </div>
+                        <div class="col-auto">
+                            <span class="form-text">{{ $product->stock }} available</span>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-dark btn-lg px-4">
+                        <i class="fa fa-shopping-cart me-2"></i>
+                        Add to Cart
+                    </button>
+                </form>
+            @else
+                <div class="alert alert-warning mt-4">
+                    <i class="fas fa-exclamation-circle me-2"></i>
+                    This product is currently out of stock. Please check back later.
+                </div>
+            @endif
+
+            @push('scripts')
+            <script>
+                document.addEventListener('DOMContentLoaded', function() {
+                    const quantityInput = document.getElementById('quantity');
+                    const maxQuantity = parseInt(quantityInput.getAttribute('max'));
+                    
+                    document.querySelectorAll('.quantity-btn').forEach(button => {
+                        button.addEventListener('click', function() {
+                            const action = this.getAttribute('data-action');
+                            let newValue = parseInt(quantityInput.value);
+                            
+                            if (action === 'increment' && newValue < maxQuantity) {
+                                newValue++;
+                            } else if (action === 'decrement' && newValue > 1) {
+                                newValue--;
+                            }
+                            
+                            quantityInput.value = newValue;
+                        });
+                    });
+
+                    // Ensure quantity stays within bounds when manually entered
+                    quantityInput.addEventListener('change', function() {
+                        let value = parseInt(this.value);
+                        if (isNaN(value) || value < 1) {
+                            this.value = 1;
+                        } else if (value > maxQuantity) {
+                            this.value = maxQuantity;
+                        }
+                    });
+                });
+            </script>
+            @endpush
         </div>
     </div>
 @endsection

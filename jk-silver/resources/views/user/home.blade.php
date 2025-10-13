@@ -252,12 +252,7 @@
                 @endforeach
             </div>
 
-            @if ($categories->isEmpty())
-                <div class="col-12">
-                    <div class="alert alert-secondary text-center">No categories available at the moment. Please check back
-                        later.</div>
-                </div>
-            @endif
+            {{-- Categories section without empty state message --}}
         </div>
 
         <!-- Section Header -->
@@ -354,7 +349,184 @@
                     View All Products <i class="fas fa-arrow-right ms-3"></i>
                 </a>
             </div>
-        @else
-            <div class="alert alert-secondary">No products available at the moment.</div>
         @endif
+
+        <div class="text-center mb-5">
+            <h2 class="display-5 fw-bold mb-3">Our Exquisite Collections</h2>
+            <p class="lead text-muted">Discover our handcrafted jewelry pieces, each telling a unique story of elegance and
+                craftsmanship</p>
+            <div class="divider mx-auto" style="width: 80px; height: 3px; background: #01ffd5; margin: 20px auto;"></div>
+        </div>
+        <!-- Stack Section -->
+        <div class="stack-section py-5 bg-dark mb-5">
+            <div class="container">
+                <div class="text-center mb-5">
+                    <h2 class="display-5 fw-bold mb-3">Tech Stack</h2>
+                    <p class="text-muted">Technologies we work with</p>
+                </div>
+
+                <!-- Marquee Container -->
+                <div class="marquee-container">
+                    <div class="marquee-track">
+                        <!-- First Set -->
+                        <div class="marquee-item">
+                            <img src="{{ asset('images/stack/html5.svg') }}" alt="HTML5" title="HTML5">
+                            <span>HTML5</span>
+                        </div>
+                        <div class="marquee-item">
+                            <img src="{{ asset('images/stack/css3.svg') }}" alt="CSS3" title="CSS3">
+                            <span>CSS3</span>
+                        </div>
+                        <div class="marquee-item">
+                            <img src="{{ asset('images/stack/javascript.svg') }}" alt="JavaScript" title="JavaScript">
+                            <span>JavaScript</span>
+                        </div>
+                        <div class="marquee-item">
+                            <img src="{{ asset('images/stack/php.svg') }}" alt="PHP" title="PHP">
+                            <span>PHP</span>
+                        </div>
+                        <div class="marquee-item">
+                            <img src="{{ asset('storage/stack/laravel.svg') }}" alt="Laravel" title="Laravel">
+                            <span>Laravel</span>
+                        </div>
+                        <div class="marquee-item">
+                            <img src="{{ asset('images/stack/vuejs.svg') }}" alt="Vue.js" title="Vue.js">
+                            <span>Vue.js</span>
+                        </div>
+                        <div class="marquee-item">
+                            <img src="{{ asset('images/stack/react.svg') }}" alt="React" title="React">
+                            <span>React</span>
+                        </div>
+
+                        <!-- Duplicate for infinite loop effect -->
+                        <div class="marquee-item">
+                            <img src="{{ asset('images/stack/html5.svg') }}" alt="HTML5" title="HTML5">
+                            <span>HTML5</span>
+                        </div>
+                        <div class="marquee-item">
+                            <img src="{{ asset('images/stack/css3.svg') }}" alt="CSS3" title="CSS3">
+                            <span>CSS3</span>
+                        </div>
+                        <div class="marquee-item">
+                            <img src="{{ asset('images/stack/javascript.svg') }}" alt="JavaScript" title="JavaScript">
+                            <span>JavaScript</span>
+                        </div>
+                        <div class="marquee-item">
+                            <img src="{{ asset('images/stack/php.svg') }}" alt="PHP" title="PHP">
+                            <span>PHP</span>
+                        </div>
+                        <div class="marquee-item">
+                            <img src="{{ asset('storage/stack/laravel.svg') }}" alt="Laravel" title="Laravel">
+                            <span>Laravel</span>
+                        </div>
+                        <div class="marquee-item">
+                            <img src="{{ asset('images/stack/vuejs.svg') }}" alt="Vue.js" title="Vue.js">
+                            <span>Vue.js</span>
+                        </div>
+                        <div class="marquee-item">
+                            <img src="{{ asset('images/stack/react.svg') }}" alt="React" title="React">
+                            <span>React</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <style>
+            .stack-section {
+                overflow: hidden;
+                position: relative;
+                padding: 4rem 0;
+            }
+
+            .marquee-container {
+                width: 100%;
+                overflow: hidden;
+                position: relative;
+            }
+
+            .marquee-track {
+                display: flex;
+                width: max-content;
+                animation: scroll 40s linear infinite;
+                padding: 1.5rem 0;
+            }
+
+            .marquee-item {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                min-width: 120px;
+                padding: 0 1.5rem;
+                transition: all 0.3s ease;
+            }
+
+            .marquee-item img {
+                width: 50px;
+                height: 50px;
+                object-fit: contain;
+                margin-bottom: 0.75rem;
+                transition: transform 0.3s ease;
+            }
+
+            .marquee-item span {
+                font-size: 0.9rem;
+                font-weight: 500;
+                color: #4a5568;
+                text-align: center;
+                transition: color 0.3s ease;
+            }
+
+            .marquee-item:hover {
+                transform: translateY(-5px);
+            }
+
+            .marquee-item:hover img {
+                transform: scale(1.1);
+            }
+
+            .marquee-item:hover span {
+                color: #3182ce;
+            }
+
+            @keyframes scroll {
+                0% {
+                    transform: translateX(0);
+                }
+
+                100% {
+                    transform: translateX(calc(-120px * 7));
+                    /* Width of one set of items */
+                }
+            }
+
+            /* Pause on hover */
+            .marquee-container:hover .marquee-track {
+                animation-play-state: paused;
+            }
+
+            @media (max-width: 768px) {
+                .marquee-item {
+                    min-width: 100px;
+                }
+
+                .marquee-item img {
+                    width: 40px;
+                    height: 40px;
+                }
+
+                @keyframes scroll {
+                    0% {
+                        transform: translateX(0);
+                    }
+
+                    100% {
+                        transform: translateX(calc(-100px * 7));
+                        /* Adjusted for mobile */
+                    }
+                }
+            }
+        </style>
+
     @endsection

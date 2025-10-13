@@ -148,10 +148,7 @@
                     </div>
                 </div>
             @empty
-                <div class="col-12">
-                    <div class="alert alert-secondary text-center">No categories available at the moment. Please check back
-                        later.</div>
-                </div>
+                {{-- No categories message removed --}}
             @endforelse
         </div>
 

@@ -10,6 +10,7 @@ use App\Http\Controllers\PublicProductController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\UserDashboardController;
 use App\Http\Controllers\AdminBannerController;
+use App\Http\Controllers\CartController;
 
 /*
 |--------------------------------------------------------------------------
@@ -38,6 +39,20 @@ Route::get('/categories', [PublicCategoryController::class, 'index'])->name('cat
 Route::get('/category/{slug}', [PublicCategoryController::class, 'show'])->name('categories.show');
 Route::get('/products', [PublicProductController::class, 'index'])->name('products.index');
 Route::get('/product/{slug}', [PublicProductController::class, 'show'])->name('products.show');
+
+// Cart Routes
+Route::middleware(['auth'])->group(function () {
+    Route::get('/cart', [CartController::class, 'index'])->name('cart.index');
+    Route::post('/cart/add/{product}', [CartController::class, 'addToCart'])->name('cart.add');
+    Route::put('/cart/update/{cart}', [CartController::class, 'update'])->name('cart.update');
+    Route::delete('/cart/remove/{cart}', [CartController::class, 'remove'])->name('cart.remove');
+    
+    // Checkout
+    Route::get('/checkout', function () {
+        return view('user.checkout.index');
+    })->name('checkout');
+});
+
 
 // Admin routes (role protected)
 Route::middleware(['auth', 'active', 'admin'])->prefix('admin')->name('admin.')->group(function () {
@@ -73,5 +88,3 @@ Route::middleware(['auth', 'active', 'admin'])->prefix('admin')->name('admin.')-
     Route::post('/users/{user}/activate', [AdminUserController::class, 'activate'])->name('users.activate');
     Route::post('/users/{user}/deactivate', [AdminUserController::class, 'deactivate'])->name('users.deactivate');
 });
-
-// (Removed user dashboard route; users go to public home after login)

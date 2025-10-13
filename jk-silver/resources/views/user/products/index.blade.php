@@ -131,9 +131,7 @@
                 </div>
             </div>
         @empty
-            <div class="col-12">
-                <div class="alert alert-secondary">No products yet.</div>
-            </div>
+            {{-- No products message removed --}}
         @endforelse
     </div>
     @if ($products->hasPages())

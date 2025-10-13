@@ -43,7 +43,7 @@
                     </div>
                 </div>
             @empty
-                <div class="p-3 text-center text-muted">No products yet.</div>
+                {{-- No products message removed --}}
             @endforelse
         </div>
 
@@ -98,7 +98,7 @@
                     </td>
                 </tr>
                 @empty
-                <tr><td colspan="6" class="text-center text-muted">No products yet.</td></tr>
+                {{-- No products message removed --}}
                 @endforelse
             </tbody>
         </table>
