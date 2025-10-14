@@ -12,10 +12,22 @@
             box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1) !important;
         }
 
-        /* Custom divider */
-        .divider {
-            background: linear-gradient(90deg, transparent, #d4af37, transparent);
-            height: 2px;
+        /* Product Card Styling */
+        .product-card {
+            border: 1px solid #1f2430 !important;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.25) !important;
+            border-radius: .75rem !important;
+            background: #0044f1 !important;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .product-card .card-body {
+            background: #0044f1 !important;
+        }
+
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3) !important;
         }
 
         @media (max-width: 767.98px) {
@@ -344,88 +356,208 @@
             @endif
 
             <!-- View All Button for Mobile -->
-            <div class="d-block d-md-none text-center mt-3">
+            <div class="d-block d-md-none text-center mt-3 mb-5">
                 <a href="{{ route('products.index') }}" class="btn btn-dark w-100">
                     View All Products <i class="fas fa-arrow-right ms-3"></i>
                 </a>
             </div>
         @endif
 
-        <div class="text-center mb-5">
-            <h2 class="display-5 fw-bold mb-3">Our Exquisite Collections</h2>
-            <p class="lead text-muted">Discover our handcrafted jewelry pieces, each telling a unique story of elegance and
-                craftsmanship</p>
+        <div class="text-center">
+            <h2 class="display-5 fw-bold mb-3">Customer Reviews</h2>
+            <p class="lead text-muted">What our customers say about our products</p>
             <div class="divider mx-auto" style="width: 80px; height: 3px; background: #01ffd5; margin: 20px auto;"></div>
         </div>
         <!-- Stack Section -->
-        <div class="stack-section py-5 bg-dark mb-5">
+        <div class="stack-section py-5 mb-5">
             <div class="container">
-                <div class="text-center mb-5">
-                    <h2 class="display-5 fw-bold mb-3">Tech Stack</h2>
-                    <p class="text-muted">Technologies we work with</p>
-                </div>
-
                 <!-- Marquee Container -->
                 <div class="marquee-container">
                     <div class="marquee-track">
-                        <!-- First Set -->
+                        <!-- First Set of Reviews (7 unique) -->
                         <div class="marquee-item">
-                            <img src="{{ asset('images/stack/html5.svg') }}" alt="HTML5" title="HTML5">
-                            <span>HTML5</span>
+                            <div class="review-content">
+                                <div class="star-rating mb-2">
+                                    <i class="fas fa-star text-warning"></i>
+                                    <i class="fas fa-star text-warning"></i>
+                                    <i class="fas fa-star text-warning"></i>
+                                    <i class="fas fa-star text-warning"></i>
+                                    <i class="fas fa-star text-warning"></i>
+                                </div>
+                                <p class="review-text mb-1">"Excellent product! High quality and fast delivery."</p>
+                                <small class="reviewer">- John Doe</small>
+                            </div>
                         </div>
                         <div class="marquee-item">
-                            <img src="{{ asset('images/stack/css3.svg') }}" alt="CSS3" title="CSS3">
-                            <span>CSS3</span>
+                            <div class="review-content">
+                                <div class="star-rating mb-2">
+                                    <i class="fas fa-star text-warning"></i>
+                                    <i class="fas fa-star text-warning"></i>
+                                    <i class="fas fa-star text-warning"></i>
+                                    <i class="fas fa-star text-warning"></i>
+                                    <i class="far fa-star text-muted"></i>
+                                </div>
+                                <p class="review-text mb-1">"Great value for money. Very satisfied."</p>
+                                <small class="reviewer">- Jane Smith</small>
+                            </div>
                         </div>
                         <div class="marquee-item">
-                            <img src="{{ asset('images/stack/javascript.svg') }}" alt="JavaScript" title="JavaScript">
-                            <span>JavaScript</span>
+                            <div class="review-content">
+                                <div class="star-rating mb-2">
+                                    <i class="fas fa-star text-warning"></i>
+                                    <i class="fas fa-star text-warning"></i>
+                                    <i class="fas fa-star text-warning"></i>
+                                    <i class="fas fa-star text-warning"></i>
+                                    <i class="fas fa-star text-warning"></i>
+                                </div>
+                                <p class="review-text mb-1">"Beautiful design and perfect fit. Highly recommend!"</p>
+                                <small class="reviewer">- Mike Johnson</small>
+                            </div>
                         </div>
                         <div class="marquee-item">
-                            <img src="{{ asset('images/stack/php.svg') }}" alt="PHP" title="PHP">
-                            <span>PHP</span>
+                            <div class="review-content">
+                                <div class="star-rating mb-2">
+                                    <i class="fas fa-star text-warning"></i>
+                                    <i class="fas fa-star text-warning"></i>
+                                    <i class="fas fa-star text-warning"></i>
+                                    <i class="fas fa-star text-warning"></i>
+                                    <i class="fas fa-star text-warning"></i>
+                                </div>
+                                <p class="review-text mb-1">"Absolutely stunning! Exceeded my expectations."</p>
+                                <small class="reviewer">- Sarah Wilson</small>
+                            </div>
                         </div>
                         <div class="marquee-item">
-                            <img src="{{ asset('storage/stack/laravel.svg') }}" alt="Laravel" title="Laravel">
-                            <span>Laravel</span>
+                            <div class="review-content">
+                                <div class="star-rating mb-2">
+                                    <i class="fas fa-star text-warning"></i>
+                                    <i class="fas fa-star text-warning"></i>
+                                    <i class="fas fa-star text-warning"></i>
+                                    <i class="fas fa-star text-warning"></i>
+                                    <i class="far fa-star text-muted"></i>
+                                </div>
+                                <p class="review-text mb-1">"Good quality, but could be more affordable."</p>
+                                <small class="reviewer">- David Brown</small>
+                            </div>
                         </div>
                         <div class="marquee-item">
-                            <img src="{{ asset('images/stack/vuejs.svg') }}" alt="Vue.js" title="Vue.js">
-                            <span>Vue.js</span>
+                            <div class="review-content">
+                                <div class="star-rating mb-2">
+                                    <i class="fas fa-star text-warning"></i>
+                                    <i class="fas fa-star text-warning"></i>
+                                    <i class="fas fa-star text-warning"></i>
+                                    <i class="fas fa-star text-warning"></i>
+                                    <i class="fas fa-star text-warning"></i>
+                                </div>
+                                <p class="review-text mb-1">"Perfect for special occasions. Love the craftsmanship!"</p>
+                                <small class="reviewer">- Emily Davis</small>
+                            </div>
                         </div>
                         <div class="marquee-item">
-                            <img src="{{ asset('images/stack/react.svg') }}" alt="React" title="React">
-                            <span>React</span>
+                            <div class="review-content">
+                                <div class="star-rating mb-2">
+                                    <i class="fas fa-star text-warning"></i>
+                                    <i class="fas fa-star text-warning"></i>
+                                    <i class="fas fa-star text-warning"></i>
+                                    <i class="fas fa-star text-warning"></i>
+                                    <i class="fas fa-star text-warning"></i>
+                                </div>
+                                <p class="review-text mb-1">"Fast shipping and excellent customer service."</p>
+                                <small class="reviewer">- Robert Miller</small>
+                            </div>
                         </div>
 
                         <!-- Duplicate for infinite loop effect -->
                         <div class="marquee-item">
-                            <img src="{{ asset('images/stack/html5.svg') }}" alt="HTML5" title="HTML5">
-                            <span>HTML5</span>
+                            <div class="review-content">
+                                <div class="star-rating mb-2">
+                                    <i class="fas fa-star text-warning"></i>
+                                    <i class="fas fa-star text-warning"></i>
+                                    <i class="fas fa-star text-warning"></i>
+                                    <i class="fas fa-star text-warning"></i>
+                                    <i class="fas fa-star text-warning"></i>
+                                </div>
+                                <p class="review-text mb-1">"Excellent product! High quality and fast delivery."</p>
+                                <small class="reviewer">- John Doe</small>
+                            </div>
                         </div>
                         <div class="marquee-item">
-                            <img src="{{ asset('images/stack/css3.svg') }}" alt="CSS3" title="CSS3">
-                            <span>CSS3</span>
+                            <div class="review-content">
+                                <div class="star-rating mb-2">
+                                    <i class="fas fa-star text-warning"></i>
+                                    <i class="fas fa-star text-warning"></i>
+                                    <i class="fas fa-star text-warning"></i>
+                                    <i class="fas fa-star text-warning"></i>
+                                    <i class="far fa-star text-muted"></i>
+                                </div>
+                                <p class="review-text mb-1">"Great value for money. Very satisfied."</p>
+                                <small class="reviewer">- Jane Smith</small>
+                            </div>
                         </div>
                         <div class="marquee-item">
-                            <img src="{{ asset('images/stack/javascript.svg') }}" alt="JavaScript" title="JavaScript">
-                            <span>JavaScript</span>
+                            <div class="review-content">
+                                <div class="star-rating mb-2">
+                                    <i class="fas fa-star text-warning"></i>
+                                    <i class="fas fa-star text-warning"></i>
+                                    <i class="fas fa-star text-warning"></i>
+                                    <i class="fas fa-star text-warning"></i>
+                                    <i class="fas fa-star text-warning"></i>
+                                </div>
+                                <p class="review-text mb-1">"Beautiful design and perfect fit. Highly recommend!"</p>
+                                <small class="reviewer">- Mike Johnson</small>
+                            </div>
                         </div>
                         <div class="marquee-item">
-                            <img src="{{ asset('images/stack/php.svg') }}" alt="PHP" title="PHP">
-                            <span>PHP</span>
+                            <div class="review-content">
+                                <div class="star-rating mb-2">
+                                    <i class="fas fa-star text-warning"></i>
+                                    <i class="fas fa-star text-warning"></i>
+                                    <i class="fas fa-star text-warning"></i>
+                                    <i class="fas fa-star text-warning"></i>
+                                    <i class="fas fa-star text-warning"></i>
+                                </div>
+                                <p class="review-text mb-1">"Absolutely stunning! Exceeded my expectations."</p>
+                                <small class="reviewer">- Sarah Wilson</small>
+                            </div>
                         </div>
                         <div class="marquee-item">
-                            <img src="{{ asset('storage/stack/laravel.svg') }}" alt="Laravel" title="Laravel">
-                            <span>Laravel</span>
+                            <div class="review-content">
+                                <div class="star-rating mb-2">
+                                    <i class="fas fa-star text-warning"></i>
+                                    <i class="fas fa-star text-warning"></i>
+                                    <i class="fas fa-star text-warning"></i>
+                                    <i class="fas fa-star text-warning"></i>
+                                    <i class="far fa-star text-muted"></i>
+                                </div>
+                                <p class="review-text mb-1">"Good quality, but could be more affordable."</p>
+                                <small class="reviewer">- David Brown</small>
+                            </div>
                         </div>
                         <div class="marquee-item">
-                            <img src="{{ asset('images/stack/vuejs.svg') }}" alt="Vue.js" title="Vue.js">
-                            <span>Vue.js</span>
+                            <div class="review-content">
+                                <div class="star-rating mb-2">
+                                    <i class="fas fa-star text-warning"></i>
+                                    <i class="fas fa-star text-warning"></i>
+                                    <i class="fas fa-star text-warning"></i>
+                                    <i class="fas fa-star text-warning"></i>
+                                    <i class="fas fa-star text-warning"></i>
+                                </div>
+                                <p class="review-text mb-1">"Perfect for special occasions. Love the craftsmanship!"</p>
+                                <small class="reviewer">- Emily Davis</small>
+                            </div>
                         </div>
                         <div class="marquee-item">
-                            <img src="{{ asset('images/stack/react.svg') }}" alt="React" title="React">
-                            <span>React</span>
+                            <div class="review-content">
+                                <div class="star-rating mb-2">
+                                    <i class="fas fa-star text-warning"></i>
+                                    <i class="fas fa-star text-warning"></i>
+                                    <i class="fas fa-star text-warning"></i>
+                                    <i class="fas fa-star text-warning"></i>
+                                    <i class="fas fa-star text-warning"></i>
+                                </div>
+                                <p class="review-text mb-1">"Fast shipping and excellent customer service."</p>
+                                <small class="reviewer">- Robert Miller</small>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -448,7 +580,7 @@
             .marquee-track {
                 display: flex;
                 width: max-content;
-                animation: scroll 40s linear infinite;
+                animation: scroll 80s linear infinite;
                 padding: 1.5rem 0;
             }
 
@@ -457,7 +589,7 @@
                 flex-direction: column;
                 align-items: center;
                 justify-content: center;
-                min-width: 120px;
+                min-width: 300px;
                 padding: 0 1.5rem;
                 transition: all 0.3s ease;
             }
@@ -478,6 +610,28 @@
                 transition: color 0.3s ease;
             }
 
+            .review-content {
+                text-align: center;
+            }
+
+            .star-rating {
+                font-size: 1rem;
+                margin-bottom: 0.5rem;
+            }
+
+            .review-text {
+                font-size: 0.9rem;
+                color: #fff;
+                margin-bottom: 0.25rem;
+                line-height: 1.3;
+            }
+
+            .reviewer {
+                font-size: 0.8rem;
+                color: #ccc;
+                font-weight: 500;
+            }
+
             .marquee-item:hover {
                 transform: translateY(-5px);
             }
@@ -496,8 +650,8 @@
                 }
 
                 100% {
-                    transform: translateX(calc(-120px * 7));
-                    /* Width of one set of items */
+                    transform: translateX(calc(-300px * 7));
+                    /* Width of one set of review items (7 unique) */
                 }
             }
 
@@ -508,7 +662,7 @@
 
             @media (max-width: 768px) {
                 .marquee-item {
-                    min-width: 100px;
+                    min-width: 250px;
                 }
 
                 .marquee-item img {
@@ -522,8 +676,8 @@
                     }
 
                     100% {
-                        transform: translateX(calc(-100px * 7));
-                        /* Adjusted for mobile */
+                        transform: translateX(calc(-250px * 7));
+                        /* Adjusted for mobile (7 unique) */
                     }
                 }
             }

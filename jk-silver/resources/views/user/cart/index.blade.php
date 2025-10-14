@@ -1,5 +1,9 @@
 @extends('layouts.app')
 
+@push('styles')
+<link rel="stylesheet" href="{{ asset('css/alert.css') }}">
+@endpush
+
 @section('content')
 <div class="container py-5">
     <h1 class="mb-4">Shopping Cart</h1>
@@ -14,11 +18,6 @@
             session()->forget('success');
         @endphp
     @else
-        <form id="cart-form" method="POST" action="{{ route('cart.update', ['cart' => 0]) }}" style="display: none;">
-            @csrf
-            @method('PUT')
-            <input type="hidden" name="quantity" value="1">
-        </form>
         <!-- Desktop View -->
         <div class="d-none d-md-block">
             <div class="container-fluid px-0">
@@ -27,7 +26,12 @@
                         <div class="card shadow-sm mb-4">
                             <div class="card-body p-3">
                                 @foreach($cartItems as $item)
-                                    <div class="row align-items-center cart-item py-2">
+                                    @php
+                                        $isOutOfStock = $item->product->stock <= 0;
+                                        $isInsufficientStock = $item->product->stock < $item->quantity;
+                                        $isMaxQuantity = $item->quantity >= $item->product->stock && $item->product->stock > 0;
+                                    @endphp
+                                    <div class="row align-items-center cart-item py-2 {{ $isOutOfStock ? 'disabled-item' : '' }}">
                                         <div class="col-2">
                                             <div class="product-image">
                                                 @if($item->product->image_url)
@@ -44,26 +48,40 @@
                                         <div class="col-4">
                                             <h5 class="mb-1 text-truncate">{{ $item->product->name }}</h5>
                                             <p class="text-muted small mb-0">{{ $item->product->category->name }}</p>
+                                            <span class="stock-badge" data-cart-id="{{ $item->id }}" data-stock="{{ $item->product->stock }}">
+                                                @if($isOutOfStock)
+                                                    <span class="badge bg-danger">Out of Stock</span>
+                                                @elseif($isInsufficientStock)
+                                                    <span class="badge bg-warning text-dark">Only {{ $item->product->stock }} left</span>
+                                                @elseif($isMaxQuantity)
+                                                    <span class="badge bg-warning text-dark">Maximum quantity reached</span>
+                                                @endif
+                                            </span>
                                         </div>
                                         <div class="col-3">
                                             <div class="d-flex align-items-center justify-content-center">
                                                 <button type="button" 
-                                                        class="btn btn-sm btn-outline-secondary quantity-btn quantity-decrement" 
-                                                        data-cart-id="{{ $item->id }}">
+                                                        class="btn btn-sm btn-outline-dark quantity-btn quantity-decrement" 
+                                                        data-cart-id="{{ $item->id }}"
+                                                        data-view="desktop"
+                                                        {{ $isOutOfStock ? 'disabled' : '' }}>
                                                     <i class="fas fa-minus"></i>
                                                 </button>
                                                 <input type="text" 
-                                                       id="quantity-{{ $item->id }}"
+                                                       id="quantity-desktop-{{ $item->id }}"
                                                        class="form-control text-center mx-2 quantity-input" 
                                                        value="{{ $item->quantity }}" 
                                                        data-min="1" 
-                                                       data-max="{{ $item->product->stock_quantity }}" 
+                                                       data-max="{{ $item->product->stock }}" 
                                                        data-cart-id="{{ $item->id }}"
                                                        style="width: 60px;"
+                                                       {{ $isOutOfStock ? 'disabled' : '' }}
                                                        oninput="this.value = this.value.replace(/[^0-9]/g, '');">
                                                 <button type="button" 
-                                                        class="btn btn-sm btn-outline-secondary quantity-btn quantity-increment" 
-                                                        data-cart-id="{{ $item->id }}">
+                                                        class="btn btn-sm btn-outline-dark quantity-btn quantity-increment" 
+                                                        data-cart-id="{{ $item->id }}"
+                                                        data-view="desktop"
+                                                        {{ ($isOutOfStock || $isMaxQuantity) ? 'disabled' : '' }}>
                                                     <i class="fas fa-plus"></i>
                                                 </button>
                                             </div>
@@ -73,16 +91,13 @@
                                             <small class="text-muted">₹{{ number_format($item->price, 2) }} each</small>
                                         </div>
                                         <div class="col-1 text-end">
-                                            <form method="POST" action="{{ route('cart.remove', $item->id) }}" class="d-inline" id="delete-cart-item-{{ $item->id }}">
-                                                @csrf
-                                                @method('DELETE')
-                                                <button type="button" 
-                                                        class="btn btn-sm btn-outline-danger" 
-                                                        title="Remove from cart"
-                                                        onclick="confirmDelete('delete-cart-item-{{ $item->id }}', 'Remove Item', 'Are you sure you want to remove {{ addslashes($item->product->name) }} from your cart?')">
-                                                    <i class="fas fa-trash"></i>
-                                                </button>
-                                            </form>
+                                            <button type="button" 
+                                                    class="btn btn-sm btn-outline-danger btn-remove-item" 
+                                                    title="Remove from cart"
+                                                    data-cart-id="{{ $item->id }}"
+                                                    data-product-name="{{ addslashes($item->product->name) }}">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
                                         </div>
                                     </div>
                                     @if(!$loop->last)
@@ -99,7 +114,12 @@
         <!-- Mobile View -->
         <div class="d-md-none">
             @foreach($cartItems as $item)
-                <div class="card shadow-sm mb-3">
+                @php
+                    $isOutOfStock = $item->product->stock <= 0;
+                    $isInsufficientStock = $item->product->stock < $item->quantity;
+                    $isMaxQuantity = $item->quantity >= $item->product->stock && $item->product->stock > 0;
+                @endphp
+                <div class="card shadow-sm mb-3 {{ $isOutOfStock ? 'disabled-item' : '' }}">
                     <div class="card-body p-3">
                         <div class="row g-2">
                             <!-- Product Image -->
@@ -122,17 +142,20 @@
                                 <div class="d-flex justify-content-between">
                                     <div>
                                         <h6 class="mb-1">{{ $item->product->name }}</h6>
-                                        <p class="text-muted small mb-1">{{ $item->product->category->name }}</p>
+                                        {{-- <p class="text-muted small mb-1">{{ $item->product->category->name }}</p> --}}
                                         <div class="d-flex align-items-center mb-2">
                                             <span class="fw-bold me-2">₹{{ number_format($item->price, 2) }} <small>each</small></span>
                                             {{-- <small class="text-muted"> each</small> --}}
                                         </div>
                                         <h6 class="mb-2">Total: ₹{{ number_format($item->total, 2) }}</h6>
                                     </div>
-                                    <form method="POST" action="{{ route('cart.remove', $item->id) }}" class="ms-2">
+                                    <form method="POST" action="{{ route('cart.remove', $item->id) }}" class="ms-2 d-inline mobile-delete-form" id="mobile-delete-cart-item-{{ $item->id }}">
                                         @csrf
                                         @method('DELETE')
-                                        <button type="submit" class="btn btn-sm btn-outline-danger" title="Remove">
+                                        <button type="button" 
+                                                class="btn btn-sm btn-outline-danger" 
+                                                title="Remove"
+                                                onclick="confirmDelete('mobile-delete-cart-item-{{ $item->id }}', 'Remove Item', 'Are you sure you want to remove {{ addslashes($item->product->name) }} from your cart?')">
                                             <i class="fas fa-trash"></i>
                                         </button>
                                     </form>
@@ -141,24 +164,41 @@
                                 <!-- Quantity Controls -->
                                 <div class="d-flex align-items-center mt-2">
                                     <button type="button" 
-                                            class="btn btn-sm btn-outline-secondary quantity-btn quantity-decrement" 
-                                            data-cart-id="{{ $item->id }}">
+                                            class="btn btn-sm btn-outline-dark quantity-btn quantity-decrement" 
+                                            data-cart-id="{{ $item->id }}"
+                                            data-view="mobile"
+                                            {{ $isOutOfStock ? 'disabled' : '' }}>
                                         <i class="fas fa-minus"></i>
                                     </button>
                                     <input type="text" 
-                                           id="quantity-{{ $item->id }}"
+                                           id="quantity-mobile-{{ $item->id }}"
                                            class="form-control text-center mx-2 quantity-input" 
                                            value="{{ $item->quantity }}" 
                                            data-min="1" 
-                                           data-max="{{ $item->product->stock_quantity }}" 
+                                           data-max="{{ $item->product->stock }}" 
                                            data-cart-id="{{ $item->id }}"
                                            style="width: 50px;"
+                                           {{ $isOutOfStock ? 'disabled' : '' }}
                                            oninput="this.value = this.value.replace(/[^0-9]/g, '');">
                                     <button type="button" 
-                                            class="btn btn-sm btn-outline-secondary quantity-btn quantity-increment" 
-                                            data-cart-id="{{ $item->id }}">
+                                            class="btn btn-sm btn-outline-dark quantity-btn quantity-increment" 
+                                            data-cart-id="{{ $item->id }}"
+                                            data-view="mobile"
+                                            {{ ($isOutOfStock || $isMaxQuantity) ? 'disabled' : '' }}>
                                         <i class="fas fa-plus"></i>
                                     </button>
+                                </div>
+                                <!-- Stock Badge -->
+                                <div class="mt-2">
+                                    <span class="stock-badge" data-cart-id="{{ $item->id }}" data-stock="{{ $item->product->stock }}">
+                                        @if($isOutOfStock)
+                                            <span class="badge bg-danger">Out of Stock</span>
+                                        @elseif($isInsufficientStock)
+                                            <span class="badge bg-warning text-dark">Only {{ $item->product->stock }} left</span>
+                                        @elseif($isMaxQuantity)
+                                            <span class="badge bg-warning text-dark">Maximum quantity reached</span>
+                                        @endif
+                                    </span>
                                 </div>
                             </div>
                         </div>
@@ -172,9 +212,15 @@
                     <div class="card-body">
                         <h5 class="card-title mb-4">Order Summary</h5>
                         <div class="d-flex justify-content-between mb-3">
-                            <span>Subtotal (<span class="item-count">{{ $cartItems->sum('quantity') }}</span> items)</span>
+                            <span>Subtotal (<span class="item-count">{{ $cartItems->filter(fn($item) => $item->product->stock > 0)->sum('quantity') }}</span> items)</span>
                             <span class="order-summary-subtotal">₹{{ number_format($total, 2) }}</span>
                         </div>
+                        @if($cartItems->filter(fn($item) => $item->product->stock <= 0)->count() > 0)
+                            <div class=" mb-3" role="alert">
+                                <i class="fas fa-exclamation-triangle me-2"></i>
+                                Some items are out of stock and excluded from total.
+                            </div>
+                        @endif
                         <div class="d-flex justify-content-between mb-3">
                             <span>Shipping</span>
                             <span>Free</span>
@@ -184,7 +230,7 @@
                             <strong>Total</strong>
                             <strong class="order-summary-total">₹{{ number_format($total, 2) }}</strong>
                         </div>
-                        <a href="{{ route('checkout') }}" class="btn btn-primary w-100 py-3">Proceed to Checkout</a>
+                        <a href="{{ route('checkout') }}" class="btn btn-primary w-100 py-2">Proceed to Checkout</a>
                         <div class="text-center mt-3">
                             <a href="{{ route('products.index') }}" class="text-decoration-none">
                                 <i class="fas fa-arrow-left me-2"></i> Continue Shopping
@@ -250,6 +296,8 @@
         -moz-appearance: textfield !important;
         -webkit-appearance: textfield !important;
         appearance: textfield !important;
+        background-color: transparent !important;
+        background: transparent !important;
     }
     
     /* Hide spinners on all number inputs */
@@ -309,68 +357,295 @@
     .order-summary .card-body {
         padding: 1.5rem;
     }
+    
+    /* Disabled Item Styles */
+    .disabled-item {
+        opacity: 0.5;
+        position: relative;
+    }
+    
+    .disabled-item::after {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(255, 1, 1, 0.3);
+        pointer-events: none;
+    }
+    
+    .disabled-item .quantity-btn,
+    .disabled-item .quantity-input {
+        cursor: not-allowed;
+    }
 </style>
 @endpush
 
 @push('scripts')
+<script src="{{ asset('js/alert.js') }}"></script>
 <script>
     document.addEventListener('DOMContentLoaded', function() {
-        // Function to update cart item
-        function updateCartItem(cartId, quantity) {
-            const form = document.getElementById('cart-form');
-            form.action = `/cart/update/${cartId}`;
-            form.querySelector('input[name="quantity"]').value = quantity;
-            form.submit();
+        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
+
+        // Show loading state
+        function showLoading(button) {
+            button.disabled = true;
+            button.style.opacity = '0.6';
         }
 
-        // Handle increment button
-        document.querySelectorAll('.quantity-increment').forEach(button => {
-            button.addEventListener('click', function(e) {
-                e.preventDefault();
-                const cartId = this.dataset.cartId;
-                const input = document.getElementById(`quantity-${cartId}`);
-                const max = parseInt(input.max) || 999;
-                const newValue = Math.min(max, parseInt(input.value) + 1);
-                
-                if (newValue !== parseInt(input.value)) {
-                    input.value = newValue;
-                    updateCartItem(cartId, newValue);
+        // Hide loading state
+        function hideLoading(button) {
+            button.disabled = false;
+            button.style.opacity = '1';
+        }
+
+        // Update cart UI after successful update
+        function updateCartUI(data, cartId) {
+            const quantity = data.quantity;
+            
+            // Update item total for both desktop and mobile
+            document.querySelectorAll(`input[data-cart-id="${cartId}"]`).forEach(input => {
+                const cartItem = input.closest('.cart-item') || input.closest('.card');
+                if (cartItem) {
+                    const totalElements = cartItem.querySelectorAll('h6');
+                    totalElements.forEach(el => {
+                        if (el.textContent.includes('₹') || el.textContent.includes('Total')) {
+                            if (el.textContent.includes('Total')) {
+                                el.textContent = 'Total: ₹' + parseFloat(data.item_total).toFixed(2);
+                            } else if (!el.classList.contains('mb-1')) {
+                                el.textContent = '₹' + parseFloat(data.item_total).toFixed(2);
+                            }
+                        }
+                    });
                 }
             });
+
+            // Update stock badges based on new quantity
+            document.querySelectorAll(`.stock-badge[data-cart-id="${cartId}"]`).forEach(badge => {
+                const stock = parseInt(badge.dataset.stock);
+                let badgeHtml = '';
+                
+                if (stock <= 0) {
+                    badgeHtml = '<span class="badge bg-danger mb-1">Out of Stock</span>';
+                } else if (stock < quantity) {
+                    badgeHtml = `<span class="badge bg-warning text-dark mb-1">Only ${stock} left</span>`;
+                } else if (quantity >= stock) {
+                    badgeHtml = '<span class="badge bg-warning text-dark mb-1">Maximum quantity reached</span>';
+                }
+                
+                badge.innerHTML = badgeHtml;
+            });
+
+            // Update increment button states
+            document.querySelectorAll(`.quantity-increment[data-cart-id="${cartId}"]`).forEach(btn => {
+                const input = document.querySelector(`input[data-cart-id="${cartId}"]`);
+                if (input) {
+                    const max = parseInt(input.dataset.max);
+                    btn.disabled = (quantity >= max);
+                }
+            });
+
+            // Update order summary
+            const subtotalEl = document.querySelector('.order-summary-subtotal');
+            const totalEl = document.querySelector('.order-summary-total');
+            const countEl = document.querySelector('.item-count');
+            
+            if (subtotalEl) subtotalEl.textContent = '₹' + parseFloat(data.cart_total).toFixed(2);
+            if (totalEl) totalEl.textContent = '₹' + parseFloat(data.cart_total).toFixed(2);
+            if (countEl) countEl.textContent = data.item_count;
+
+            // Show message if any
+            if (data.message) {
+                showAlert(data.message, 'info');
+            }
+        }
+
+        // Update cart item quantity via AJAX
+        function updateCartItem(cartId, quantity, button) {
+            if (!csrfToken) {
+                showAlert('Security token missing. Please refresh the page.', 'error');
+                return;
+            }
+
+            showLoading(button);
+
+            fetch(`/cart/update/${cartId}`, {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': csrfToken,
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                body: JSON.stringify({ quantity: quantity })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    updateCartUI(data, cartId);
+                } else {
+                    showAlert(data.message || 'Failed to update cart', 'error');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                showAlert('An error occurred. Please try again.', 'error');
+            })
+            .finally(() => {
+                hideLoading(button);
+            });
+        }
+
+        // Handle quantity buttons (increment/decrement)
+        function handleQuantityButton(button, isIncrement) {
+            button.addEventListener('click', function(e) {
+                e.preventDefault();
+                if (this.disabled) return;
+
+                const cartId = this.dataset.cartId;
+                const view = this.dataset.view || 'desktop';
+                const input = document.getElementById(`quantity-${view}-${cartId}`);
+                if (!input) return;
+
+                const currentValue = parseInt(input.value) || 1;
+                const max = parseInt(input.dataset.max) || 999;
+                
+                const newValue = isIncrement 
+                    ? Math.min(max, currentValue + 1)
+                    : Math.max(1, currentValue - 1);
+                
+                if (newValue !== currentValue) {
+                    // Update both desktop and mobile inputs
+                    document.querySelectorAll(`input[data-cart-id="${cartId}"]`).forEach(inp => {
+                        inp.value = newValue;
+                    });
+                    updateCartItem(cartId, newValue, this);
+                }
+            });
+        }
+
+        // Attach increment handlers
+        document.querySelectorAll('.quantity-increment').forEach(button => {
+            handleQuantityButton(button, true);
         });
 
-        // Handle decrement button
+        // Attach decrement handlers
         document.querySelectorAll('.quantity-decrement').forEach(button => {
-            button.addEventListener('click', function(e) {
-                e.preventDefault();
-                const cartId = this.dataset.cartId;
-                const input = document.getElementById(`quantity-${cartId}`);
-                const newValue = Math.max(1, parseInt(input.value) - 1);
-                
-                if (newValue !== parseInt(input.value)) {
-                    input.value = newValue;
-                    updateCartItem(cartId, newValue);
-                }
-            });
+            handleQuantityButton(button, false);
         });
 
         // Handle direct input changes
         document.querySelectorAll('.quantity-input').forEach(input => {
-            input.addEventListener('change', function() {
-                const cartId = this.dataset.cartId;
-                const max = parseInt(this.max) || 999;
-                let newValue = parseInt(this.value) || 1;
-                
-                // Ensure value is within bounds
-                newValue = Math.max(1, Math.min(max, newValue));
-                
-                if (newValue !== parseInt(this.value)) {
-                    this.value = newValue;
-                }
-                
-                updateCartItem(cartId, newValue);
+            let timeoutId;
+            input.addEventListener('input', function() {
+                clearTimeout(timeoutId);
+                timeoutId = setTimeout(() => {
+                    const cartId = this.dataset.cartId;
+                    const max = parseInt(this.dataset.max) || 999;
+                    let newValue = parseInt(this.value) || 1;
+                    
+                    // Ensure value is within bounds
+                    newValue = Math.max(1, Math.min(max, newValue));
+                    
+                    // Update both desktop and mobile inputs
+                    document.querySelectorAll(`input[data-cart-id="${cartId}"]`).forEach(inp => {
+                        inp.value = newValue;
+                    });
+                    
+                    const button = this.closest('.d-flex')?.querySelector('.quantity-btn');
+                    updateCartItem(cartId, newValue, button || this);
+                }, 800);
             });
         });
+
+        // Handle remove item with confirmation
+        document.querySelectorAll('.btn-remove-item').forEach(button => {
+            button.addEventListener('click', function() {
+                const cartId = this.dataset.cartId;
+                const productName = this.dataset.productName;
+
+                if (typeof Swal !== 'undefined') {
+                    Swal.fire({
+                        title: 'Remove Item',
+                        text: `Are you sure you want to remove ${productName} from your cart?`,
+                        icon: 'warning',
+                        showCancelButton: true,
+                        confirmButtonColor: '#d33',
+                        cancelButtonColor: '#3085d6',
+                        confirmButtonText: 'Yes, remove it!',
+                        cancelButtonText: 'Cancel'
+                    }).then((result) => {
+                        if (result.isConfirmed) {
+                            removeCartItem(cartId);
+                        }
+                    });
+                } else {
+                    if (confirm(`Are you sure you want to remove ${productName} from your cart?`)) {
+                        removeCartItem(cartId);
+                    }
+                }
+            });
+        });
+
+        // Remove cart item via AJAX
+        function removeCartItem(cartId) {
+            if (!csrfToken) {
+                showAlert('Security token missing. Please refresh the page.', 'error');
+                return;
+            }
+
+            fetch(`/cart/remove/${cartId}`, {
+                method: 'DELETE',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': csrfToken,
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    showAlert(data.message, 'success');
+                    
+                    if (data.cart_empty) {
+                        // Reload page if cart is empty
+                        setTimeout(() => location.reload(), 1000);
+                    } else {
+                        // Remove the item from DOM (both desktop and mobile)
+                        document.querySelectorAll(`button[data-cart-id="${cartId}"]`).forEach(btn => {
+                            const cartItem = btn.closest('.cart-item') || btn.closest('.card');
+                            if (cartItem) {
+                                cartItem.style.transition = 'opacity 0.3s';
+                                cartItem.style.opacity = '0';
+                                setTimeout(() => {
+                                    cartItem.remove();
+                                    // Remove associated hr if it exists
+                                    const nextHr = cartItem.nextElementSibling;
+                                    if (nextHr && nextHr.tagName === 'HR') {
+                                        nextHr.remove();
+                                    }
+                                }, 300);
+                            }
+                        });
+
+                        // Update order summary
+                        const subtotalEl = document.querySelector('.order-summary-subtotal');
+                        const totalEl = document.querySelector('.order-summary-total');
+                        const countEl = document.querySelector('.item-count');
+                        
+                        if (subtotalEl) subtotalEl.textContent = '₹' + parseFloat(data.cart_total).toFixed(2);
+                        if (totalEl) totalEl.textContent = '₹' + parseFloat(data.cart_total).toFixed(2);
+                        if (countEl) countEl.textContent = data.item_count;
+                    }
+                } else {
+                    showAlert(data.message || 'Failed to remove item', 'error');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                showAlert('An error occurred. Please try again.', 'error');
+            });
+        }
     });
 </script>
 @endpush

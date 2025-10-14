@@ -23,8 +23,7 @@
         <div class="form-group">
             <label>Current Image</label>
             <div class="mb-2">
-                <img src="{{ asset('storage/' . $banner->image_path) }}" alt="{{ $banner->title }}"
-                    style="max-width: 100%; max-height: 200px; object-fit: cover; border-radius:6px;">
+                <img src="{{ asset('storage/' . $banner->image_path) }}" alt="{{ $banner->title }}" style="max-width: 100%; max-height: 200px; object-fit: cover; border-radius:6px;">
             </div>
             <label>Replace Image</label>
             <input type="file" name="image" class="form-control" accept="image/*">
@@ -32,22 +31,21 @@
 
         <div class="form-group">
             <label>Link URL (optional)</label>
-            <input type="url" name="link_url" class="form-control" value="{{ old('link_url', $banner->link_url) }}"
-                placeholder="https://...">
+            <input type="url" name="link_url" class="form-control" value="{{ old('link_url', $banner->link_url) }}" placeholder="https://...">
         </div>
 
         <div class="form-group">
             <label>Position</label>
-            <input type="number" name="position" class="form-control" value="{{ old('position', $banner->position) }}"
-                min="0">
+            <input type="number" name="position" class="form-control" value="{{ old('position', $banner->position) }}" min="0">
         </div>
 
         <div class="form-group form-check">
-            <input type="checkbox" name="is_active" id="is_active" class="form-check-input" value="1"
-                @checked(old('is_active', $banner->is_active))>
+            <input type="checkbox" name="is_active" id="is_active" class="form-check-input" value="1" @checked(old('is_active', $banner->is_active))>
             <label class="form-check-label" for="is_active">Active</label>
         </div>
 
         <button type="submit" class="btn btn-dark">Save</button>
     </form>
 @endsection
+
+

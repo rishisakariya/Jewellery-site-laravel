@@ -1,5 +1,9 @@
 @extends('layouts.app')
 
+@push('styles')
+<link rel="stylesheet" href="{{ asset('css/alert.css') }}">
+@endpush
+
 @section('content')
     <div class="row">
         <div class="col-md-6 mb-4">
@@ -14,6 +18,7 @@
                 </ol>
             </nav>
             @if ($product->image_url)
+            <span class="text-muted mb-2 d-block font-weight-bold"> Product Images </span>
                 <img class="img-fluid rounded shadow-sm"
                     src="{{ str_starts_with($product->image_url, 'http') ? $product->image_url : asset('storage/' . $product->image_url) }}"
                     alt="{{ $product->name }}" style="max-height: 500px; width: 100%; object-fit: contain;">
@@ -28,90 +33,251 @@
             @endif
         </div>
         <div class="col-md-6">
-            <h1 class="h3 mb-3">{{ $product->name }}</h1>
-            <div class="h4 text-primary mb-4">₹ {{ number_format($product->price, 2) }}</div>
-            @if ($product->description)
-                <div class="mb-4">
-                    <h5 class="h6 text-uppercase text-muted mb-2">Description</h5>
-                    <p class="text-muted">{{ $product->description }}</p>
+            <!-- Product Header -->
+            <div class="product-header mb-md-4">
+                <h4 class="text-muted mb-2 d-block font-weight-bold text-center text-uppercase mb-4 border-bottom border-dark p-2">Product Details</h4>
+                <span class="h3 fw-bold"><span class="text-muted ">Name : </span>{{ $product->name }}</span>
+                
+                <div class="price mb-2 mb-md-4 mt-0">
+                    <div class="d-flex flex-wrap align-items-center gap-2 gap-md-3">
+                        <span class="h5 fw-bold mb-0 mt-2"><span class="text-muted">Price : </span> ₹{{ number_format($product->price, 2) }}</span>
+                        @if($product->compare_price > $product->price)
+                            <span class="text-decoration-line-through text-muted">₹{{ number_format($product->compare_price, 2) }}</span>
+                            <span class="badge bg-danger px-2 py-1">
+                                {{ round((($product->compare_price - $product->price) / $product->compare_price) * 100) }}% OFF
+                            </span>
+                        @endif
+                    </div>
+                    @if($product->stock > 0)
+                        <div class="text-success mt-3">
+                            <i class="fas fa-check-circle"></i> In Stock & Ready to Ship
+                        </div>
+                    @endif
                 </div>
-            @endif
-            <div class="mb-4">
-                <h5 class="h6 text-uppercase text-muted mb-2">Availability</h5>
-                @if ($product->stock > 0)
-                    <span class="badge bg-success">In Stock ({{ $product->stock }} available)</span>
-                @else
-                    <span class="badge bg-secondary">Out of Stock</span>
-                @endif
             </div>
-            @if(session('success'))
-                <div class="alert alert-success">
-                    {{ session('success') }}
-                </div>
-            @endif
-            
-            @if($product->stock > 0)
-                <form method="POST" action="{{ route('cart.add', $product) }}" class="mt-4">
-                    @csrf
-                    <div class="row g-3 align-items-center mb-3">
-                        <div class="col-auto">
-                            <label for="quantity" class="col-form-label">Quantity:</label>
-                        </div>
-                        <div class="col-auto">
-                            <div class="input-group" style="width: 120px;">
-                                <button type="button" class="btn btn-outline-secondary quantity-btn" data-action="decrement">-</button>
-                                <input type="number" name="quantity" id="quantity" class="form-control text-center" value="1" min="1" max="{{ $product->stock }}">
-                                <button type="button" class="btn btn-outline-secondary quantity-btn" data-action="increment">+</button>
-                            </div>
-                        </div>
-                        <div class="col-auto">
-                            <span class="form-text">{{ $product->stock }} available</span>
+
+            <!-- Action Buttons -->
+    @if ($product->stock > 0)
+    <div class="action-buttons mt-4">
+        <div class="d-flex flex-wrap gap-3">
+            <!-- Add to Cart Button -->
+            <form method="POST" action="{{ route('cart.add', $product) }}" style="flex-grow: 1;">
+                @csrf
+                <input type="hidden" name="quantity" value="1">
+                <button type="submit" class="btn btn-outline-dark btn-md fw-bold" style="min-width: 140px; padding: 0.5rem 1rem;">
+                    <i class="fas fa-shopping-cart me-2" aria-hidden="true"></i>
+                    <span>Add to Cart</span>
+                </button>
+            </form>
+
+            <!-- Like Button -->
+            <button type="button" 
+                    class="btn btn-outline-dark btn-md btn-wishlist-toggle {{ $isInWishlist ? 'liked' : '' }}" 
+                    data-product-slug="{{ $product->slug }}"
+                    style="padding: 0.5rem 1.25rem;"
+                    title="{{ $isInWishlist ? 'Remove from wishlist' : 'Add to wishlist' }}">
+                <i class="{{ $isInWishlist ? 'fas' : 'far' }} fa-heart me-2" aria-hidden="true"></i>
+                <span class="like-text">{{ $isInWishlist ? 'Liked' : 'Like' }}</span>
+            </button>
+        </div>
+    </div>
+@else
+    <div class="mb-0 mt-4 text-danger">
+        <i class="fas fa-exclamation-circle me-2 mb-4"></i>
+        This product is currently out of stock.
+    </div>
+@endif
+            <!-- Product Description -->
+            @if ($product->description)
+                <div class="product-description mb-4 mb-lg-5">
+                    <h5 class="h6 text-uppercase text-muted mb-3 mt-4">Product Description</h5>
+                    <div class="border-top py-3 border-dark p-2">
+                        <div class="product-text">
+                            {!! nl2br(e($product->description)) !!}
                         </div>
                     </div>
-                    <button type="submit" class="btn btn-dark btn-lg px-4">
-                        <i class="fa fa-shopping-cart me-2"></i>
-                        Add to Cart
-                    </button>
-                </form>
-            @else
-                <div class="alert alert-warning mt-4">
-                    <i class="fas fa-exclamation-circle me-2"></i>
-                    This product is currently out of stock. Please check back later.
                 </div>
-            @endif
+                @endif
+            
+            <!-- Additional Product Info -->
+            <div class="mt-4 pt-3 border-top">
+                <div class="row g-2">
+                    <div class="col-6">
+                        <div class="text-center p-2">
+                            <div class="text-primary mb-1"><i class="fas fa-truck"></i></div>
+                            <div class="small">Free Shipping</div>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="text-center p-2">
+                            <div class="text-primary mb-1"><i class="fas fa-shield-alt"></i></div>
+                            <div class="small">Secure Payment</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <style>
+                /* Base Styles */
+                .product-header {
+                    /* padding-bottom: 0.75rem; */
+                    padding-top: 6rem;
+                }
+                
+                .price-section {
+                    background: #f8f9fa;
+                    border-radius: 0.5rem;
+                }
+                
+                .product-text {
+                    line-height: 1.6;
+                    color: #ffffffd3;
+                    font-size: 0.95rem;
+                }
+                
+                .action-buttons {
+                    margin: 1.5rem 0;
+                }
+                
+                /* Button Styles */
+                .btn-lg {
+                    font-size: 0.95rem;
+                    padding: 0.65rem 1rem;
+                    border-radius: 0.5rem;
+                    transition: all 0.2s ease;
+                }
+                
+                .btn:hover {
+                    transform: translateY(-1px);
+                    box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+                }
+                
+                /* Desktop Styles */
+                @media (min-width: 768px) {
+                    .h1-lg {
+                        font-size: 2.25rem;
+                    }
+                    
+                    .price-section {
+                        padding: 1.25rem !important;
+                        border-radius: 0.75rem;
+                    }
+                    
+                    .product-text {
+                        font-size: 1.05rem;
+                        line-height: 1.7;
+                    }
+                    
+                    .btn-lg {
+                        padding: 0.75rem 1.25rem;
+                        font-size: 1rem;
+                    }
+                }
+                
+                /* Mobile Optimizations */
+                @media (max-width: 767.98px) {
+                    .product-header {
+                        /* margin-top: -0.5rem; */
+                        padding-top: 0;
+                    }
+                    
+                    .price-section {
+                        margin: 0 -1rem;
+                        border-radius: 0;
+                        padding: 1rem !important;
+                    }
+                    
+                    .btn-lg {
+                        font-size: 0.9rem;
+                        padding: 0.6rem 1rem;
+                    }
+                    
+                    .action-buttons {
+                        margin: 1.25rem 0;
+                    }
+                }
+                
+                /* Touch Feedback */
+                .btn:active {
+                    transform: translateY(0);
+                    box-shadow: none;
+                }
+            </style>
 
             @push('scripts')
+            <script src="{{ asset('js/alert.js') }}"></script>
             <script>
                 document.addEventListener('DOMContentLoaded', function() {
-                    const quantityInput = document.getElementById('quantity');
-                    const maxQuantity = parseInt(quantityInput.getAttribute('max'));
-                    
-                    document.querySelectorAll('.quantity-btn').forEach(button => {
-                        button.addEventListener('click', function() {
-                            const action = this.getAttribute('data-action');
-                            let newValue = parseInt(quantityInput.value);
-                            
-                            if (action === 'increment' && newValue < maxQuantity) {
-                                newValue++;
-                            } else if (action === 'decrement' && newValue > 1) {
-                                newValue--;
-                            }
-                            
-                            quantityInput.value = newValue;
-                        });
-                    });
+                    const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
 
-                    // Ensure quantity stays within bounds when manually entered
-                    quantityInput.addEventListener('change', function() {
-                        let value = parseInt(this.value);
-                        if (isNaN(value) || value < 1) {
-                            this.value = 1;
-                        } else if (value > maxQuantity) {
-                            this.value = maxQuantity;
-                        }
-                    });
+                    // Handle wishlist toggle
+                    const wishlistBtn = document.querySelector('.btn-wishlist-toggle');
+                    if (wishlistBtn) {
+                        wishlistBtn.addEventListener('click', function() {
+                            const productSlug = this.dataset.productSlug;
+                            const isLiked = this.classList.contains('liked');
+                            const heartIcon = this.querySelector('i');
+                            const likeText = this.querySelector('.like-text');
+
+                            if (!csrfToken) {
+                                showAlert('Please login to add items to wishlist', 'info');
+                                window.location.href = '/login';
+                                return;
+                            }
+
+                            this.disabled = true;
+
+                            fetch(`/wishlist/toggle/${productSlug}`, {
+                                method: 'POST',
+                                headers: {
+                                    'Content-Type': 'application/json',
+                                    'X-CSRF-TOKEN': csrfToken,
+                                    'X-Requested-With': 'XMLHttpRequest'
+                                }
+                            })
+                            .then(response => response.json())
+                            .then(data => {
+                                if (data.success) {
+                                    if (data.is_liked) {
+                                        this.classList.add('liked');
+                                        heartIcon.classList.remove('far');
+                                        heartIcon.classList.add('fas');
+                                        likeText.textContent = 'Liked';
+                                        this.title = 'Remove from wishlist';
+                                    } else {
+                                        this.classList.remove('liked');
+                                        heartIcon.classList.remove('fas');
+                                        heartIcon.classList.add('far');
+                                        likeText.textContent = 'Like';
+                                        this.title = 'Add to wishlist';
+                                    }
+                                    showAlert(data.message, 'success');
+                                } else {
+                                    showAlert(data.message || 'Failed to update wishlist', 'error');
+                                }
+                            })
+                            .catch(error => {
+                                console.error('Error:', error);
+                                showAlert('Please login to add items to wishlist', 'info');
+                            })
+                            .finally(() => {
+                                this.disabled = false;
+                            });
+                        });
+                    }
                 });
             </script>
+
+            <style>
+            .btn-wishlist-toggle.liked i {
+                color: #ff4757;
+            }
+
+            .btn-wishlist-toggle:hover i {
+                transform: scale(1.1);
+                transition: transform 0.2s ease;
+            }
+            </style>
             @endpush
         </div>
     </div>

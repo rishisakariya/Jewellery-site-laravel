@@ -4,6 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>JK Silver</title>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css"
         integrity="sha384-xOolHFLEh07PJGoPkLv1IbcEPTNtaed2xpHsD9ESMhqIYd0nLMwNLD69Npy4HI+N" crossorigin="anonymous">
@@ -355,12 +356,6 @@
             }
         }
 
-
-
-
-
-
-
         .grid-slider-marquee {
             overflow: hidden;
             white-space: nowrap;
@@ -453,21 +448,40 @@
                             class="mobile-nav-link {{ request()->routeIs('contact') ? 'active' : '' }}">
                             <i class="fas fa-envelope me-2"></i> Contact
                         </a>
-                      
-                            <a class="nav-link px-3 py-2 {{ request()->routeIs('cart.*') ? 'active' : '' }}" href="{{ route('cart.index') }}">
-                                <div class="position-relative">
-                                    <i class="fas fa-shopping-cart me-1"></i>
-                                    @php
-                                        $cartCount = \App\Models\Cart::where('user_id', auth()->id())->count();
-                                    @endphp
-                                    @if($cartCount > 0)
-                                        <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style="font-size: 0.6rem;">
-                                            {{ $cartCount }}
-                                        </span>
-                                    @endif
-                                </div>
-                            </a>
-                  
+
+                        <a class="nav-link px-3 py-2 {{ request()->routeIs('cart.*') ? 'active' : '' }}"
+                            href="{{ route('cart.index') }}">
+                            <div class="position-relative">
+                                <i class="fas fa-shopping-cart me-1"></i>
+                                @php
+                                    $cartCount = \App\Models\Cart::where('user_id', auth()->id())->count();
+                                @endphp
+                                @if ($cartCount > 0)
+                                    <span
+                                        class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger"
+                                        style="font-size: 0.6rem;">
+                                        {{ $cartCount }}
+                                    </span>
+                                @endif
+                            </div>
+                        </a>
+
+                        <a class="nav-link px-3 py-2 {{ request()->routeIs('wishlist.*') ? 'active' : '' }}"
+                            href="{{ route('wishlist.index') }}">
+                            <div class="position-relative">
+                                <i class="fas fa-heart me-1"></i>
+                                @php
+                                    $wishlistCount = \App\Models\Wishlist::where('user_id', auth()->id())->count();
+                                @endphp
+                                @if ($wishlistCount > 0)
+                                    <span
+                                        class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger"
+                                        style="font-size: 0.6rem;">
+                                        {{ $wishlistCount }}
+                                    </span>
+                                @endif
+                            </div>
+                        </a>
 
                         <!-- Auth Section -->
                         @auth
@@ -477,9 +491,9 @@
                             </div>
                             <form method="post" action="{{ route('logout') }}" class="mobile-logout-form">
                                 @csrf
-                                <button class="mobile-nav-link"
-                                    style="padding: 1rem 1.25rem; margin: 1rem 0; border-top: 1px solid #1f2430; border-bottom: 1px solid #1f2430; background-color: #0b0d12; border-left: none; border-right: none;">
-                                    <i class="fas fa-user me-2"></i>Logout
+                                <button type="button" class="mobile-nav-link logout-btn"
+                                    style="padding: 1rem 1.25rem; margin: 1rem 0; border-top: 1px solid #1f2430; border-bottom: 1px solid #1f2430; background-color: #0b0d12; border-left: none; border-right: none; width: 100%; text-align: left;">
+                                    <i class="fas fa-sign-out-alt me-2"></i>Logout
                                 </button>
                             </form>
                         @else
@@ -489,7 +503,7 @@
                             </a>
                         @endauth
 
-                     
+
                     </nav>
                 </div>
 
@@ -498,19 +512,21 @@
                     <ul class="navbar-nav me-auto">
                         @auth
                             <li class="nav-item mx-2">
-                                <a class="nav-link px-3 py-2 {{ request()->routeIs('home') ? 'active' : '' }}" href="{{ route('home') }}">
+                                <a class="nav-link px-3 py-2 {{ request()->routeIs('home') ? 'active' : '' }}"
+                                    href="{{ route('home') }}">
                                     <i class="fas fa-home me-1"></i> Home
                                 </a>
                             </li>
-                            @endauth
-                            @guest
+                        @endauth
+                        @guest
                             <li class="nav-item mx-2">
-                                <a class="nav-link px-3 py-2 {{ request()->routeIs('home') ? 'active' : '' }}" href="{{ route('home') }}">
+                                <a class="nav-link px-3 py-2 {{ request()->routeIs('home') ? 'active' : '' }}"
+                                    href="{{ route('home') }}">
                                     <i class="fas fa-home me-1"></i> Home
                                 </a>
                             </li>
-                            @endguest
-                            <li class="nav-item mx-2">
+                        @endguest
+                        <li class="nav-item mx-2">
                             <a class="nav-link px-3 py-2 {{ request()->routeIs('products.*') ? 'active' : '' }}"
                                 href="{{ route('products.index') }}">
                                 All Products
@@ -535,39 +551,60 @@
                             </a>
                         </li>
                         <li class="nav-item mx-2">
-                            <a class="nav-link px-3 py-2 {{ request()->routeIs('cart.*') ? 'active' : '' }}" href="{{ route('cart.index') }}">
+                            <a class="nav-link px-3 py-2 {{ request()->routeIs('cart.*') ? 'active' : '' }}"
+                                href="{{ route('cart.index') }}">
                                 <div class="position-relative">
                                     <i class="fas fa-shopping-cart me-1"></i>
                                     @php
                                         $cartCount = \App\Models\Cart::where('user_id', auth()->id())->count();
                                     @endphp
-                                    @if($cartCount > 0)
-                                        <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style="font-size: 0.6rem;">
+                                    @if ($cartCount > 0)
+                                        <span
+                                            class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger"
+                                            style="font-size: 0.6rem;">
                                             {{ $cartCount }}
                                         </span>
                                     @endif
                                 </div>
                             </a>
                         </li>
-                    </ul>
-                    
-                        <!-- Auth Buttons -->
-                        @auth
-                            <form method="post" action="{{ route('logout') }}" class="d-inline">
-                                @csrf
-                                <button type="button" class="btn btn-outline-dark px-4 py-2 logout-btn"
-                                    style="border-width: 1.5px; transition: all 0.3s ease;">
-                                    <i class="fas fa-sign-out-alt me-2"></i> Logout
-                                </button>
-                            </form>
-                        @else
-                            <a class="btn btn-outline-dark px-4 py-2" href="{{ route('login') }}"
-                                style="min-width: 140px; text-align: center; border-width: 1.5px;">
-                                <i class="fas fa-user me-2"></i> Login / Register
+                        <li class="nav-item mx-2">
+                            <a class="nav-link px-3 py-2 {{ request()->routeIs('wishlist.*') ? 'active' : '' }}"
+                                href="{{ route('wishlist.index') }}">
+                                <div class="position-relative">
+                                    <i class="fas fa-heart me-1"></i>
+                                    @php
+                                        $wishlistCount = \App\Models\Wishlist::where('user_id', auth()->id())->count();
+                                    @endphp
+                                    @if ($wishlistCount > 0)
+                                        <span
+                                            class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger"
+                                            style="font-size: 0.6rem;">
+                                            {{ $wishlistCount }}
+                                        </span>
+                                    @endif
+                                </div>
                             </a>
-                        @endauth
-                    </div>
+                        </li>
+                    </ul>
+
+                    <!-- Auth Buttons -->
+                    @auth
+                        <form method="post" action="{{ route('logout') }}" class="d-inline">
+                            @csrf
+                            <button type="button" class="btn btn-outline-dark px-4 py-2 logout-btn"
+                                style="border-width: 1.5px; transition: all 0.3s ease;">
+                                <i class="fas fa-sign-out-alt me-2"></i> Logout
+                            </button>
+                        </form>
+                    @else
+                        <a class="btn btn-outline-dark px-4 py-2" href="{{ route('login') }}"
+                            style="min-width: 140px; text-align: center; border-width: 1.5px;">
+                            <i class="fas fa-user me-2"></i> Login / Register
+                        </a>
+                    @endauth
                 </div>
+            </div>
             </div>
         </nav>
     @endif
@@ -594,7 +631,7 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
-    
+
     <!-- Delete Confirmation Script -->
     <script>
         // Delete confirmation
