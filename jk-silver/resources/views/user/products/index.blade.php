@@ -107,9 +107,9 @@
         <div class="divider mx-auto" style="width: 80px; height: 3px; background: #01ffd5; margin: 20px auto;">
         </div>
     </div>
-    <div class="row">
+    <div class="row px-2">
         @forelse($products as $product)
-            <div class="col-6 col-sm-4 col-md-3 col-lg-2 mb-3">
+            <div class="col-6 col-sm-4 col-md-3 col-lg-2 mb-3 px-2">
                 <div class="card h-100">
                     @if ($product->image_url)
                         <img class="card-img-top"

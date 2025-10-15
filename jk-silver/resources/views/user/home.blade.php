@@ -115,7 +115,7 @@
             #mainCarousel .carousel-inner,
             #mainCarousel .carousel-item,
             #mainCarousel .carousel-item.active {
-                height: 400px;
+                height: 600px;
                 /* Default height for mobile */
             }
 
@@ -207,7 +207,7 @@
             <div class="row">
                 @foreach ($categories as $category)
                     <!-- Mobile View -->
-                    <div class="col-6 d-md-none mb-4">
+                    <div class="col-6 d-md-none mb-4 px-1">
                         <div class="card h-100 border-0 shadow-sm" style="height: 340px;">
                             @if ($category->image_path)
                                 <img src="{{ asset('storage/' . $category->image_path) }}" class="card-img-top"
@@ -284,9 +284,10 @@
 
         @if ($latestProducts->isNotEmpty())
             <!-- First row of products -->
-            <div class="row mb-3">
+            <div class="row px-2">
                 @foreach ($latestProducts->take(6) as $product)
-                    <div class="col-6 col-sm-4 col-md-3 col-lg-2 mb-3">
+                    <div class="col-6 col-sm-4 col-md-3 col-lg-2 mb-3"
+                        style="padding-right: 6px !important; padding-left: 6px !important;">
                         <div class="card h-100 product-card d-flex flex-column">
                             <div class="position-relative">
                                 @if ($product->image_url)
@@ -317,9 +318,10 @@
 
             <!-- Second row of products (if available) -->
             @if ($latestProducts->count() > 6)
-                <div class="row">
+                <div class="row px-2">
                     @foreach ($latestProducts->skip(6)->take(6) as $product)
-                        <div class="col-6 col-sm-4 col-md-3 col-lg-2 mb-3">
+                        <div class="col-6 col-sm-4 col-md-3 col-lg-2 mb-3"
+                            style="padding-right: 6px !important; padding-left: 6px !important;">
                             <div class="card h-100 product-card d-flex flex-column">
                                 <div class="position-relative">
                                     @if ($product->image_url)

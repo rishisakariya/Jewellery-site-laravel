@@ -51,8 +51,10 @@
             color: #000000;
         }
 
-        @media (max-width: 767.98px) {
-            .alert {
+        @media (max-width: 768px) {
+
+            /* Only apply to Blade component alerts, not JS alerts */
+            .alert:not(.js-alert-mobile) {
                 left: 10px !important;
                 right: 10px !important;
                 max-width: calc(100% - 20px) !important;
@@ -145,8 +147,8 @@
         .site-container {
             max-width: 1600px;
             margin: 0 auto;
-            padding-left: 30px;
-            padding-right: 30px;
+            padding-left: 15px;
+            padding-right: 15px;
             width: 100%;
         }
 
@@ -632,6 +634,9 @@
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
 
+    <!-- Alert JS for mobile-responsive alerts -->
+    <script src="{{ asset('js/alert.js') }}?v={{ time() }}"></script>
+
     <!-- Delete Confirmation Script -->
     <script>
         // Delete confirmation
@@ -661,6 +666,11 @@
             const mobileMenuClose = document.getElementById('mobileMenuClose');
             const mobileSidebar = document.getElementById('mobileSidebar');
             const mobileOverlay = document.getElementById('mobileMenuOverlay');
+
+            // Check if mobile menu elements exist (they won't exist on auth pages)
+            if (!mobileMenuToggle || !mobileMenuClose || !mobileSidebar || !mobileOverlay) {
+                return; // Exit early if elements don't exist
+            }
 
             function openMobileMenu() {
                 mobileSidebar.classList.add('show');

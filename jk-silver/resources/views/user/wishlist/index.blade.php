@@ -5,60 +5,152 @@
 @endpush
 
 @section('content')
-<div class="container py-5">
+<div class="container py-5 px-0">
     <h1 class="mb-4">My Wishlist</h1>
     
     @if($wishlistItems->isEmpty())
-        <div class="alert alert-info">
-            Your wishlist is empty. <a href="{{ route('products.index') }}" class="alert-link">Start shopping</a>
+        <div>
+            Your wishlist is empty. <a href="{{ route('products.index') }}" class="alert-link text-info">Start shopping</a>
         </div>
     @else
-        <div class="row">
-            @foreach($wishlistItems as $item)
-                <div class="col-6 col-sm-4 col-md-3 col-lg-2 mb-4" id="wishlist-item-{{ $item->id }}">
-                    <div class="card h-100">
-                        <div class="position-relative">
-                            @if($item->product->image_url)
-                                <img class="card-img-top"
-                                    src="{{ str_starts_with($item->product->image_url, 'http') ? $item->product->image_url : asset('storage/' . $item->product->image_url) }}"
-                                    alt="{{ $item->product->name }}"
-                                    style="height: 180px; object-fit: cover;">
-                            @else
-                                <div class="bg-light d-flex align-items-center justify-content-center" style="height: 180px;">
-                                    <i class="fa fa-image fa-2x text-muted"></i>
-                                </div>
-                            @endif
-                            <!-- Remove button -->
-                            <button type="button"
-                                    class="btn btn-sm btn-danger position-absolute top-0 end-0 m-2 btn-remove-wishlist"
-                                    data-wishlist-id="{{ $item->id }}"
-                                    data-product-name="{{ $item->product->name }}"
-                                    title="Remove from wishlist">
-                                <i class="fas fa-times"></i>
-                            </button>
+        <!-- Desktop View -->
+        <div class="d-none d-md-block">
+            <div class="container-fluid px-0">
+                <div class="row g-0">
+                    <div class="col-12">
+                        <div class="card shadow-sm mb-4">
+                            <div class="card-body p-3">
+                                @foreach($wishlistItems as $item)
+                                    <div class="row align-items-center wishlist-item py-2" id="wishlist-item-{{ $item->id }}">
+                                        <div class="col-2">
+                                            <div class="product-image">
+                                                @if($item->product->image_url)
+                                                    <img src="{{ str_starts_with($item->product->image_url, 'http') ? $item->product->image_url : asset('storage/' . $item->product->image_url) }}" 
+                                                         alt="{{ $item->product->name }}" 
+                                                         class="img-fluid rounded">
+                                                @else
+                                                    <div class="no-image">
+                                                        <i class="fas fa-image text-muted"></i>
+                                                    </div>
+                                                @endif
+                                            </div>
+                                        </div>
+                                        <div class="col-4">
+                                            <h5 class="mb-1">{{ $item->product->name }}</h5>
+                                            <p class="text-muted small mb-0">{{ $item->product->category->name ?? 'Uncategorized' }}</p>
+                                            @if($item->product->stock <= 0)
+                                                <span class="badge bg-danger mt-1">Out of Stock</span>
+                                            @elseif($item->product->stock < 5)
+                                                <span class="badge bg-warning text-dark mt-1">Only {{ $item->product->stock }} left</span>
+                                            @endif
+                                        </div>
+                                        <div class="col-2 text-center">
+                                            <h6 class="mb-0">₹{{ number_format($item->product->sale_price ?? $item->product->price, 2) }}</h6>
+                                            @if($item->product->sale_price)
+                                                <small class="text-muted text-decoration-line-through">₹{{ number_format($item->product->price, 2) }}</small>
+                                            @endif
+                                        </div>
+                                        <div class="col-3 text-center">
+                                            @if($item->product->stock > 0)
+                                                <form action="{{ route('cart.add', $item->product) }}" method="POST" class="add-to-cart-form d-inline">
+                                                    @csrf
+                                                    <input type="hidden" name="quantity" value="1">
+                                                    <button type="submit" class="btn btn-outline-dark">
+                                                        <i class="fas fa-shopping-cart me-1"></i> Add to Cart
+                                                    </button>
+                                                </form>
+                                            @else
+                                                <button class="btn btn-lg btn-secondary" disabled>
+                                                    Out of Stock
+                                                </button>
+                                            @endif
+                                        </div>
+                                        <div class="col-1 text-end">
+                                            <button type="button" 
+                                                    class="btn btn-sm btn-outline-danger btn-remove-wishlist" 
+                                                    title="Remove from wishlist"
+                                                    data-wishlist-id="{{ $item->id }}"
+                                                    data-product-name="{{ addslashes($item->product->name) }}">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                    @if(!$loop->last)
+                                        <hr class="my-2">
+                                    @endif
+                                @endforeach
+                            </div>
                         </div>
-                        <div class="card-body d-flex flex-column p-2">
-                            <h5 class="card-title mb-2 text-truncate" style="font-size: 1.2rem;">{{ $item->product->name }}</h5>
-                            <p class="card-text text-muted mb-2" style="font-size: 1rem;">
-                                ₹{{ number_format($item->product->price, 2) }}
-                            </p>
-                            <div class="mt-auto">
-                                <a href="{{ route('products.show', $item->product->slug) }}" class="btn btn-outline-dark btn-sm w-100 mb-2">
-                                    <i class="fas fa-eye me-1"></i> View
-                                </a>
-                                @if($item->product->stock > 0)
-                                    <form action="{{ route('cart.add', $item->product) }}" method="POST" class="add-to-cart-form">
-                                        @csrf
-                                        <input type="hidden" name="quantity" value="1">
-                                        <button type="submit" class="btn btn-dark btn-sm w-100">
-                                            <i class="fas fa-shopping-cart me-1"></i> Add to Cart
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile View -->
+        <div class="d-md-none">
+            @foreach($wishlistItems as $item)
+                <div class="card shadow-sm mb-3" id="wishlist-item-mobile-{{ $item->id }}">
+                    <div class="card-body p-3">
+                        <div class="row g-2">
+                            <!-- Product Image -->
+                            <div class="col-4">
+                                <div class="product-image" style="height: 100px; overflow: hidden; border-radius: 8px;">
+                                    @if($item->product->image_url)
+                                        <img src="{{ str_starts_with($item->product->image_url, 'http') ? $item->product->image_url : asset('storage/' . $item->product->image_url) }}" 
+                                             alt="{{ $item->product->name }}" 
+                                             class="img-fluid h-100 w-100" style="object-fit: cover;">
+                                    @else
+                                        <div class="h-100 d-flex align-items-center justify-content-center bg-light">
+                                            <i class="fas fa-image text-muted fa-2x"></i>
+                                        </div>
+                                    @endif
+                                </div>
+                            </div>
+                            
+                            <!-- Product Info -->
+                            <div class="col-8">
+                                <div class="d-flex justify-content-between">
+                                    <div>
+                                        <h6 class="mb-1">{{ $item->product->name }}</h6>
+                                        <div class="d-flex align-items-center mb-2">
+                                            <span class="fw-bold me-2">₹{{ number_format($item->product->sale_price ?? $item->product->price, 2) }}</span>
+                                        </div>
+                                        @if($item->product->stock <= 0)
+                                            <span class="badge bg-danger">Out of Stock</span>
+                                        @elseif($item->product->stock < 5)
+                                            <span class="badge bg-warning text-dark">Only {{ $item->product->stock }} left</span>
+                                        @endif
+                                    </div>
+                                    <div class="ms-2">
+                                        <button type="button" 
+                                                class="btn btn-outline-danger btn-remove-wishlist" 
+                                                title="Remove"
+                                                data-wishlist-id="{{ $item->id }}"
+                                                data-product-name="{{ addslashes($item->product->name) }}">
+                                            <i class="fas fa-trash"></i>
                                         </button>
-                                    </form>
-                                @else
-                                    <button class="btn btn-secondary btn-sm w-100" disabled>
-                                        Out of Stock
-                                    </button>
-                                @endif
+                                    </div>
+                                </div>
+                                
+                                <!-- Action Buttons -->
+                                <div class="mt-2">
+                                    <a href="{{ route('products.show', $item->product->slug) }}" class="btn btn-outline-dark me-2">
+                                        <i class="fas fa-eye"></i>
+                                    </a>
+                                    @if($item->product->stock > 0)
+                                        <form action="{{ route('cart.add', $item->product) }}" method="POST" class="add-to-cart-form d-inline px-2">
+                                            @csrf
+                                            <input type="hidden" name="quantity" value="1">
+                                            <button type="submit" class="btn btn-outline-dark">
+                                                <i class="fas fa-shopping-cart me-1"></i> Add to Cart
+                                            </button>
+                                        </form>
+                                    @else
+                                        <button class="btn btn-secondary btn-sm" disabled>
+                                            Out of Stock
+                                        </button>
+                                    @endif
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -69,7 +161,7 @@
 </div>
 
 @push('scripts')
-<script src="{{ asset('js/alert.js') }}"></script>
+<script src="{{ asset('js/alert.js') }}?v={{ time() }}"></script>
 <script>
     document.addEventListener('DOMContentLoaded', function() {
         const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
@@ -122,21 +214,31 @@
                 if (data.success) {
                     showAlert(data.message, 'success');
                     
-                    // Remove item from DOM
-                    const item = document.getElementById(`wishlist-item-${wishlistId}`);
-                    if (item) {
-                        item.style.transition = 'opacity 0.3s';
-                        item.style.opacity = '0';
-                        setTimeout(() => {
-                            item.remove();
-                            
-                            // Check if wishlist is empty
-                            const remainingItems = document.querySelectorAll('[id^="wishlist-item-"]');
-                            if (remainingItems.length === 0) {
-                                location.reload();
-                            }
-                        }, 300);
-                    }
+                    // Remove item from DOM (both desktop and mobile)
+                    const desktopItem = document.getElementById(`wishlist-item-${wishlistId}`);
+                    const mobileItem = document.getElementById(`wishlist-item-mobile-${wishlistId}`);
+                    
+                    [desktopItem, mobileItem].forEach(item => {
+                        if (item) {
+                            item.style.transition = 'opacity 0.3s';
+                            item.style.opacity = '0';
+                            setTimeout(() => {
+                                item.remove();
+                                
+                                // Remove associated hr if it exists (desktop view)
+                                const nextHr = item.nextElementSibling;
+                                if (nextHr && nextHr.tagName === 'HR') {
+                                    nextHr.remove();
+                                }
+                                
+                                // Check if wishlist is empty
+                                const remainingItems = document.querySelectorAll('[id^="wishlist-item-"]');
+                                if (remainingItems.length === 0) {
+                                    location.reload();
+                                }
+                            }, 300);
+                        }
+                    });
                 } else {
                     showAlert(data.message || 'Failed to remove item', 'error');
                 }

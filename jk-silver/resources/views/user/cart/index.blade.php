@@ -10,7 +10,7 @@
     
     @if($cartItems->isEmpty())
         <div>
-            Your cart is empty. <a href="{{ route('products.index') }}" class="alert-link">Continue shopping</a>
+            Your cart is empty. <a href="{{ route('products.index') }}" class="alert-link text-info">Continue shopping</a>
         </div>
         
         @php
@@ -383,7 +383,7 @@
 @endpush
 
 @push('scripts')
-<script src="{{ asset('js/alert.js') }}"></script>
+<script src="{{ asset('js/alert.js') }}?v={{ time() }}"></script>
 <script>
     document.addEventListener('DOMContentLoaded', function() {
         const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');

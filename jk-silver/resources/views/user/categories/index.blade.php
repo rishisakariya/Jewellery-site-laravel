@@ -94,7 +94,7 @@
         <div class="row">
             @forelse($categories as $category)
                 <!-- Mobile View -->
-                <div class="col-6 d-md-none mb-4">
+                <div class="col-6 d-md-none mb-4 px-2">
                     <div class="card h-100 border-0 shadow-sm" style="height: 340px;">
                         @if ($category->image_path)
                             <img src="{{ asset('storage/' . $category->image_path) }}" class="card-img-top"

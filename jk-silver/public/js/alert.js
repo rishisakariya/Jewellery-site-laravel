@@ -25,17 +25,24 @@ function showAlert(message, type = 'success') {
 
     const alertStyle = alertTypes[type] || alertTypes['info'];
     const alertId = 'alert-' + Date.now();
+    
+    // Detect mobile view
+    const isMobile = window.innerWidth <= 768;
+    
+    // Remove all existing alerts before showing new one
+    const existingAlerts = document.querySelectorAll('.js-alert-mobile');
+    existingAlerts.forEach(alert => alert.remove());
 
     const alertHtml = `
-        <div id="${alertId}" class="alert alert-dismissible fade show" 
+        <div id="${alertId}" class="alert alert-dismissible fade show js-alert-mobile" 
              style="position: fixed;
-                    top: 70px;
-                    right: 20px;
-                    left: auto;
-                    max-width: 400px;
-                    padding: 1rem 2.5rem 1rem 1.25rem;
+                    top: ${isMobile ? '80px' : '70px'};
+                    right: ${isMobile ? '10px' : '20px'};
+                    left: ${isMobile ? '10px' : 'auto'};
+                    max-width: ${isMobile ? 'calc(100% - 20px)' : '400px'};
+                    padding: ${isMobile ? '0.75rem 2rem 0.75rem 1rem' : '1rem 2.5rem 1rem 1.25rem'};
                     display: flex;
-                    align-items: flex-start;
+                    align-items: ${isMobile ? 'center' : 'flex-start'};
                     gap: 0.75rem;
                     z-index: 9999;
                     background: ${alertStyle.gradient} !important;
@@ -46,16 +53,18 @@ function showAlert(message, type = 'success') {
                     word-wrap: break-word;
                     overflow-wrap: break-word;
                     line-height: 1.5;
+                    font-size: ${isMobile ? '0.9rem' : '1rem'};
                     animation: slideInRight 0.3s ease-out;"
              role="alert">
-            <i class="fas fa-${alertStyle.icon}" style="font-size: 1.25rem; margin-top: 0.25rem;"></i>
-            <div style="flex-grow: 1; overflow: hidden; padding-right: 1.5rem;">
+            <i class="fas fa-${alertStyle.icon}" style="font-size: ${isMobile ? '1.1rem' : '1.25rem'}; margin-top: ${isMobile ? '0' : '0.25rem'}; flex-shrink: 0;"></i>
+            <div style="flex-grow: 1; overflow: hidden; padding-right: ${isMobile ? '1rem' : '1.5rem'};">
                 ${message}
             </div>
             <button type="button" class="close" onclick="document.getElementById('${alertId}').remove()"
                     style="position: absolute;
                            right: 0.5rem;
-                           top: 0.5rem;
+                           top: ${isMobile ? '50%' : '0.5rem'};
+                           transform: ${isMobile ? 'translateY(-50%)' : 'none'};
                            color: ${alertStyle.textColor};
                            opacity: 0.8;
                            border: none;
@@ -63,7 +72,8 @@ function showAlert(message, type = 'success') {
                            font-size: 1.5rem;
                            line-height: 1;
                            cursor: pointer;
-                           padding: 0.25rem;">
+                           padding: 0.25rem;
+                           margin: 0;">
                 <span>&times;</span>
             </button>
         </div>
