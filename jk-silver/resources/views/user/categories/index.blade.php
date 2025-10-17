@@ -20,40 +20,6 @@
             overflow: hidden;
         }
 
-        /* Pagination Styles */
-        .pagination {
-            margin: 2.5rem 0;
-        }
-
-        .page-link {
-            color: #4a5568;
-            border: 1px solid #e2e8f0;
-            padding: 0.4rem 0.8rem;
-            margin: 0 2px;
-            min-width: 36px;
-            text-align: center;
-            transition: all 0.2s;
-        }
-
-        .page-link:hover {
-            background-color: #f8f9fa;
-            border-color: #dee2e6;
-            color: #2d3748;
-        }
-
-        .page-item.active .page-link {
-            background-color: #0b0d12;
-            border-color: #0b0d12;
-            color: white;
-        }
-
-        .page-item.disabled .page-link {
-            color: #a0aec0;
-            pointer-events: none;
-            background-color: #f7fafc;
-            border-color: #e2e8f0;
-        }
-
         @media (max-width: 767.98px) {
             .category-card {
                 margin-bottom: 1.5rem;
@@ -64,24 +30,11 @@
                 -webkit-line-clamp: 2;
             }
         }
-
-        @media (max-width: 576px) {
-            .page-link {
-                padding: 0.3rem 0.6rem;
-                min-width: 32px;
-                font-size: 0.9rem;
-            }
-
-            /* Show only first, last, current, and adjacent pages on mobile */
-            .page-item:not(:first-child):not(:last-child):not(.active):not(.active + li):not(.active + li + li):not(li + .active) {
-                display: none;
-            }
-        }
     </style>
 @endpush
 
 @section('content')
-    <div class="text-center mb-5">
+    <div class="text-center mb-5" data-aos="fade-up" data-aos-duration="800">
         <h2 class="display-5 fw-bold mb-3">Our Exquisite Collections</h2>
         <p class="lead text-muted">Discover our handcrafted jewelry pieces, each telling a unique story of elegance
             and craftsmanship</p>
@@ -94,7 +47,7 @@
         <div class="row">
             @forelse($categories as $category)
                 <!-- Mobile View -->
-                <div class="col-6 d-md-none mb-4 px-2">
+                <div class="col-6 d-md-none mb-4 px-2" data-aos="zoom-in" data-aos-delay="{{ $loop->index * 100 }}">
                     <div class="card h-100 border-0 shadow-sm" style="height: 340px;">
                         @if ($category->image_path)
                             <img src="{{ asset('storage/' . $category->image_path) }}" class="card-img-top"
@@ -111,14 +64,13 @@
                             <a href="{{ route('categories.show', $category->slug) }}"
                                 class="btn btn-outline-dark w-100 mb-1">View Collections <i
                                     class="fas fa-arrow-right ms-3"></i>
-                                {{-- For Dark Button class="btn btn-dark w-100" --}}
                             </a>
                         </div>
                     </div>
                 </div>
 
                 <!-- Desktop View -->
-                <div class="col-md-6 d-none d-md-block mb-4">
+                <div class="col-md-6 d-none d-md-block mb-4" data-aos="fade-up" data-aos-delay="{{ $loop->index * 150 }}">
                     <div class="card h-100 border-0 shadow-sm">
                         <div class="row g-0">
                             <div class="col-md-5">
@@ -148,50 +100,12 @@
                     </div>
                 </div>
             @empty
-                {{-- No categories message removed --}}
             @endforelse
         </div>
 
         <!-- Pagination -->
-        @if (isset($categories) && $categories->hasPages())
-            <nav class="mt-5">
-                <ul class="pagination justify-content-center">
-                    {{-- Previous Page Link --}}
-                    @if ($categories->onFirstPage())
-                        <li class="page-item disabled" aria-disabled="true">
-                            <span class="page-link">&laquo;</span>
-                        </li>
-                    @else
-                        <li class="page-item">
-                            <a class="page-link" href="{{ $categories->previousPageUrl() }}" rel="prev">&laquo;</a>
-                        </li>
-                    @endif
-
-                    {{-- Pagination Elements --}}
-                    @foreach ($categories->getUrlRange(1, $categories->lastPage()) as $page => $url)
-                        @if ($page == $categories->currentPage())
-                            <li class="page-item active" aria-current="page">
-                                <span class="page-link">{{ $page }}</span>
-                            </li>
-                        @else
-                            <li class="page-item">
-                                <a class="page-link" href="{{ $url }}">{{ $page }}</a>
-                            </li>
-                        @endif
-                    @endforeach
-
-                    {{-- Next Page Link --}}
-                    @if ($categories->hasMorePages())
-                        <li class="page-item">
-                            <a class="page-link" href="{{ $categories->nextPageUrl() }}" rel="next">&raquo;</a>
-                        </li>
-                    @else
-                        <li class="page-item disabled" aria-disabled="true">
-                            <span class="page-link">&raquo;</span>
-                        </li>
-                    @endif
-                </ul>
-            </nav>
-        @endif
+        <div class="mt-4" data-aos="fade-up">
+            @include('partials.pagination', ['paginator' => $categories])
+        </div>
     </div>
 @endsection

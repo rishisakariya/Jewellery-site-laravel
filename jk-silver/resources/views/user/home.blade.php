@@ -17,12 +17,18 @@
             border: 1px solid #1f2430 !important;
             box-shadow: 0 2px 12px rgba(0, 0, 0, 0.25) !important;
             border-radius: .75rem !important;
-            background: #0044f1 !important;
+            background: #0b0d12 !important;
             transition: transform 0.2s ease, box-shadow 0.2s ease;
+            overflow: hidden;
+        }
+
+        .product-card .card-img-top {
+            border-top-left-radius: .75rem !important;
+            border-top-right-radius: .75rem !important;
         }
 
         .product-card .card-body {
-            background: #0044f1 !important;
+            background: #0b0d12 !important;
         }
 
         .product-card:hover {
@@ -138,7 +144,7 @@
             }
         </style>
         <div id="mainCarousel" class="carousel slide hero-carousel mb-4" data-ride="carousel" data-interval="4000"
-            data-wrap="true" data-touch="true" data-keyboard="true">
+            data-wrap="true" data-touch="true" data-keyboard="true" data-aos="fade-down" data-aos-duration="1000">
             <ol class="carousel-indicators">
                 <li data-target="#mainCarousel" data-slide-to="0" class="active"></li>
                 <li data-target="#mainCarousel" data-slide-to="1"></li>
@@ -187,7 +193,7 @@
         <!-- Categories Section -->
         <div class="container my-5">
             <!-- Section Header -->
-            <div class="text-center mb-5">
+            <div class="text-center mb-5" data-aos="fade-up" data-aos-duration="800">
                 <h2 class="display-5 fw-bold mb-3">Our Exquisite Collections</h2>
                 <p class="lead text-muted">Discover our handcrafted jewelry pieces, each telling a unique story of elegance
                     and
@@ -195,7 +201,7 @@
                 <div class="divider mx-auto" style="width: 80px; height: 3px; background: #01ffd5; margin: 20px auto;">
                 </div>
             </div>
-            <div class="d-flex justify-content-between align-items-center mb-3">
+            <div class="d-flex justify-content-between align-items-center mb-3" data-aos="fade-up" data-aos-delay="100">
 
                 <h2 class="h4 mb-0">Categories</h2>
                 <a href="{{ route('categories.index') }}" class="btn btn-outline-dark">
@@ -207,7 +213,7 @@
             <div class="row">
                 @foreach ($categories as $category)
                     <!-- Mobile View -->
-                    <div class="col-6 d-md-none mb-4 px-1">
+                    <div class="col-6 d-md-none mb-4 px-1" data-aos="zoom-in" data-aos-delay="{{ $loop->index * 100 }}">
                         <div class="card h-100 border-0 shadow-sm" style="height: 340px;">
                             @if ($category->image_path)
                                 <img src="{{ asset('storage/' . $category->image_path) }}" class="card-img-top"
@@ -224,14 +230,13 @@
                                 <a href="{{ route('categories.show', $category->slug) }}"
                                     class="btn btn-outline-dark w-100 mb-1">Collections <i
                                         class="fas fa-arrow-right ms-3"></i>
-                                    {{-- For Dark Button class="btn btn-dark w-100" --}}
                                 </a>
                             </div>
                         </div>
                     </div>
 
                     <!-- Desktop View -->
-                    <div class="col-md-6 d-none d-md-block mb-4">
+                    <div class="col-md-6 d-none d-md-block mb-4" data-aos="fade-up" data-aos-delay="{{ $loop->index * 150 }}">
                         <div class="card h-100 border-0 shadow-sm">
                             <div class="row g-0">
                                 <div class="col-md-5">
@@ -263,18 +268,16 @@
                     </div>
                 @endforeach
             </div>
-
-            {{-- Categories section without empty state message --}}
         </div>
 
         <!-- Section Header -->
-        <div class="text-center mb-5">
+        <div class="text-center mb-5" data-aos="fade-up" data-aos-duration="800">
             <h2 class="display-5 fw-bold mb-3">Our Exquisite Collections</h2>
             <p class="lead text-muted">Discover our handcrafted jewelry pieces, each telling a unique story of elegance and
                 craftsmanship</p>
             <div class="divider mx-auto" style="width: 80px; height: 3px; background: #01ffd5; margin: 20px auto;"></div>
         </div>
-        <div class="d-flex justify-content-between align-items-center mb-3">
+        <div class="d-flex justify-content-between align-items-center mb-3" data-aos="fade-up" data-aos-delay="100">
 
             <h2 class="h4 mb-0">Latest Products</h2>
             <a href="{{ route('products.index') }}" class="btn btn-outline-dark">
@@ -287,7 +290,8 @@
             <div class="row px-2">
                 @foreach ($latestProducts->take(6) as $product)
                     <div class="col-6 col-sm-4 col-md-3 col-lg-2 mb-3"
-                        style="padding-right: 6px !important; padding-left: 6px !important;">
+                        style="padding-right: 6px !important; padding-left: 6px !important;"
+                        data-aos="fade-up" data-aos-delay="{{ $loop->index * 100 }}">
                         <div class="card h-100 product-card d-flex flex-column">
                             <div class="position-relative">
                                 @if ($product->image_url)
@@ -321,7 +325,8 @@
                 <div class="row px-2">
                     @foreach ($latestProducts->skip(6)->take(6) as $product)
                         <div class="col-6 col-sm-4 col-md-3 col-lg-2 mb-3"
-                            style="padding-right: 6px !important; padding-left: 6px !important;">
+                            style="padding-right: 6px !important; padding-left: 6px !important;"
+                            data-aos="fade-up" data-aos-delay="{{ $loop->index * 100 }}">
                             <div class="card h-100 product-card d-flex flex-column">
                                 <div class="position-relative">
                                     @if ($product->image_url)
@@ -334,11 +339,6 @@
                                             <i class="fa fa-image fa-3x text-muted"></i>
                                         </div>
                                     @endif
-                                    {{-- @if ($product->category)
-                                        <span class="badge bg-dark position-absolute" style="top: 10px; right: 10px;">
-                                            {{ $product->category->name }}
-                                        </span>
-                                    @endif --}}
                                 </div>
                                 <div class="card-body d-flex flex-column p-2">
                                     <h5 class="card-title mb-2 text-truncate" style="font-size: 1.2rem;">
@@ -365,13 +365,13 @@
             </div>
         @endif
 
-        <div class="text-center">
+        <div class="text-center" data-aos="fade-up" data-aos-duration="800">
             <h2 class="display-5 fw-bold mb-3">Customer Reviews</h2>
             <p class="lead text-muted">What our customers say about our products</p>
             <div class="divider mx-auto" style="width: 80px; height: 3px; background: #01ffd5; margin: 20px auto;"></div>
         </div>
         <!-- Stack Section -->
-        <div class="stack-section py-5 mb-5">
+        <div class="stack-section py-5 mb-5" data-aos="fade-up" data-aos-delay="200">
             <div class="container">
                 <!-- Marquee Container -->
                 <div class="marquee-container">

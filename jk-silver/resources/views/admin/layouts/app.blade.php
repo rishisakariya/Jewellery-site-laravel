@@ -259,6 +259,59 @@
                 display: block;
             }
         }
+
+        /* Pagination Styles - Dark theme with admin cyan accent */
+        .pagination {
+            margin: 1.5rem 0;
+            gap: 0.25rem;
+        }
+
+        .page-link {
+            color: #e5e7eb;
+            background: #0b0d12;
+            border: 1px solid #1f2430;
+            padding: 0.4rem 0.8rem;
+            margin: 0;
+            min-width: 36px;
+            text-align: center;
+            transition: all 0.2s;
+            border-radius: 0.4rem;
+            font-size: 1.25rem;
+        }
+
+        .page-link:hover {
+            background-color: rgba(1, 255, 213, 0.1);
+            border-color: #01ffd5;
+            color: #01ffd5;
+            transform: translateY(-1px);
+        }
+
+        .page-item.active .page-link {
+            background: #111827;
+            border-color: #111827;
+            color: #fff;
+        }
+
+        .page-item.disabled .page-link {
+            color: #6b7280;
+            background: #0b0d12;
+            border-color: #1f2430;
+            pointer-events: none;
+            opacity: 0.6;
+        }
+
+        @media (max-width: 576px) {
+            .page-link {
+                padding: 0.3rem 0.6rem;
+                min-width: 32px;
+                font-size: 1.1rem;
+            }
+
+            /* Show only first, last, current, and adjacent pages on mobile */
+            .page-item:not(:first-child):not(:last-child):not(.active):not(.active + li):not(.active + li + li):not(li + .active) {
+                display: none;
+            }
+        }
     </style>
 </head>
 <body class="admin-page">

@@ -91,6 +91,9 @@
         </div>
         </div>
     </div>
+    <div class="mt-4">
+        @include('partials.pagination', ['paginator' => $categories])
+    </div>
 @endsection
 
 

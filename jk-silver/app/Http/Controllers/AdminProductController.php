@@ -13,7 +13,7 @@ class AdminProductController extends Controller
 {
     public function index(): View
     {
-        $products = Product::with('category')->orderBy('name')->get();
+        $products = Product::with('category')->orderBy('name')->paginate(15);
         return view('admin.products.index', compact('products'));
     }
 

@@ -12,7 +12,7 @@ class AdminBannerController extends Controller
 {
     public function index(): View
     {
-        $banners = Banner::orderBy('position')->orderBy('id')->get();
+        $banners = Banner::orderBy('position')->orderBy('id')->paginate(15);
         return view('admin.banners.index', compact('banners'));
     }
 

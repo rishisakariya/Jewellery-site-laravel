@@ -59,7 +59,7 @@ body { padding-top: 70px; }
 /* Buttons */
 .btn-dark { background:#111827; border-color:#111827; color:#e5e7eb; }
 .btn-dark:hover { background:#0b1220; border-color:#0b1220; color:#fff; }
-.btn-outline-dark { color:#e5e7eb; border-color:#2a2f3a; }
+.btn-outline-dark { color:#e5e7eb; border: none; background: #1e202a;  }
 .btn-outline-dark:hover { background:#1f2937; color:#fff; border-color:#1f2937; }
 .btn, .form-control { border-radius: .5rem; }
 
@@ -76,12 +76,6 @@ table th { font-weight: 600; color:#d1d5db; background:#0b0d12; }
 
 /* Alerts */
 .alert { border-radius: .5rem; background:#0b0d12; border-color:#1f2430; color:#e5e7eb; }
-
-/* Pagination */
-.pagination { gap: .25rem; }
-.page-link { border-radius: .4rem; color:#e5e7eb; background:#0b0d12; border-color:#1f2430; }
-.page-link:hover { color:#fff; background:#111318; }
-.page-item.active .page-link { background:#111827; border-color:#111827; }
 
 /* Utilities */
 .shadow-soft { box-shadow: 0 8px 30px rgba(17,24,39,.08) !important; }
@@ -111,10 +105,8 @@ a:hover { color:#ffffff; text-decoration: none; }
 
 table tbody tr:hover { background: #0f141d; }
 
-.page-link:hover { transform: translateY(-1px); }
-
 /* Breadcrumb (product path) */
-.breadcrumb { background:#0b0d12; border:1px solid #1f2430; border-radius:.5rem; padding:.5rem .75rem; }
+.breadcrumb { background:#0b0d12; border:1px solid #1f2430; border-radius:.5rem; padding:.5rem .75rem; margin-top: 1rem; }
 .breadcrumb .breadcrumb-item + .breadcrumb-item::before { color:#6b7280; }
 .breadcrumb .breadcrumb-item a { color:#f4f7fc; }
 .breadcrumb .breadcrumb-item a:hover { color:#d3f5f7; text-decoration:none; }

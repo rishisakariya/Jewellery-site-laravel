@@ -17,9 +17,6 @@ class PublicCategoryController extends Controller
     {
         $category = Category::where('slug', $slug)->firstOrFail();
         
-        // Get the current page from the request
-        $currentPage = request()->input('page', 1);
-        
         // Get products with pagination
         $products = $category->products()
             ->where('is_active', true)

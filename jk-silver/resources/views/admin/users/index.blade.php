@@ -107,7 +107,9 @@
         </table>
         </div>
         </div>
-        <!-- <div class="p-3">{{ $users->links() }}</div> -->
+    </div>
+    <div class="mt-4">
+        @include('partials.pagination', ['paginator' => $users])
     </div>
 @push('scripts')
 <script>

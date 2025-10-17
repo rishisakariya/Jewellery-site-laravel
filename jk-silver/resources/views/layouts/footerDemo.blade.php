@@ -88,7 +88,6 @@
 
             <!-- Contact Button - Mobile: Right side (col-6), Desktop: Hidden in this column -->
             <div class="col-6 d-md-none mb-4">
-                {{-- <h5 class="text-uppercase mb-4 opacity-0">Button</h5> --}}
                 <a href="{{ route('contact') }}" class="btn btn-outline-dark d-inline-flex align-items-center mt-4" 
                    style="border-width: 2px; padding: 0.4rem 1rem; transition: all 0.3s ease; font-size: 0.85rem;">
                     <i class="fas fa-envelope me-2"></i> Contact Us
@@ -97,7 +96,6 @@
 
             <!-- Contact Button - Desktop only -->
             <div class="col-md-3 d-none d-md-block mb-4 mb-md-0">
-                {{-- <h5 class="text-uppercase mb-4 opacity-0">Action</h5> --}}
                 <a href="{{ route('contact') }}" class="btn btn-outline-dark d-inline-flex align-items-center px-4" 
                    style="border-width: 2px; padding: 0.5rem 1.5rem; transition: all 0.3s ease;">
                     <i class="fas fa-envelope me-2"></i> Contact Us

@@ -6,7 +6,7 @@
 
 @section('content')
 <div class="container py-5 px-0">
-    <h1 class="mb-4">My Wishlist</h1>
+    <h1 class="mb-4" data-aos="fade-down" data-aos-duration="600">My Wishlist</h1>
     
     @if($wishlistItems->isEmpty())
         <div>
@@ -14,7 +14,7 @@
         </div>
     @else
         <!-- Desktop View -->
-        <div class="d-none d-md-block">
+        <div class="d-none d-md-block" data-aos="fade-up" data-aos-duration="800">
             <div class="container-fluid px-0">
                 <div class="row g-0">
                     <div class="col-12">
@@ -75,8 +75,8 @@
                                             </button>
                                         </div>
                                     </div>
-                                    @if(!$loop->last)
-                                        <hr class="my-2">
+                                      @if(!$loop->last)
+                                        <div class="my-3" style="height: 1px; background-color: #1f2430;"></div>
                                     @endif
                                 @endforeach
                             </div>
@@ -87,7 +87,7 @@
         </div>
 
         <!-- Mobile View -->
-        <div class="d-md-none">
+        <div class="d-md-none" data-aos="fade-up" data-aos-duration="800">
             @foreach($wishlistItems as $item)
                 <div class="card shadow-sm mb-3" id="wishlist-item-mobile-{{ $item->id }}">
                     <div class="card-body p-3">

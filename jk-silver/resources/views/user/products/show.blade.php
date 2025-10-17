@@ -6,7 +6,7 @@
 
 @section('content')
     <div class="row">
-        <div class="col-md-6 mb-4">
+        <div class="col-md-6 mb-4" data-aos="fade-up" data-aos-duration="800">
             <nav aria-label="breadcrumb">
                 <ol class="breadcrumb">
                     <li class="breadcrumb-item"><a href="{{ route('home') }}">Home</a></li>
@@ -32,7 +32,7 @@
                 </div>
             @endif
         </div>
-        <div class="col-md-6">
+        <div class="col-md-6" data-aos="fade-up" data-aos-duration="800" data-aos-delay="100">
             <!-- Product Header -->
             <div class="product-header mb-md-4">
                 <h4 class="text-muted mb-2 d-block font-weight-bold text-center text-uppercase mb-4 border-bottom border-dark p-2">Product Details</h4>

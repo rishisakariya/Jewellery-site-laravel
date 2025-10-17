@@ -2,248 +2,6 @@
 
 @push('styles')
 <link rel="stylesheet" href="{{ asset('css/alert.css') }}">
-@endpush
-
-@section('content')
-<div class="container py-5">
-    <h1 class="mb-4">Shopping Cart</h1>
-    
-    @if($cartItems->isEmpty())
-        <div>
-            Your cart is empty. <a href="{{ route('products.index') }}" class="alert-link text-info">Continue shopping</a>
-        </div>
-        
-        @php
-            // Clear any success message when cart is empty to prevent duplicate alerts
-            session()->forget('success');
-        @endphp
-    @else
-        <!-- Desktop View -->
-        <div class="d-none d-md-block">
-            <div class="container-fluid px-0">
-                <div class="row g-0">
-                    <div class="col-12">
-                        <div class="card shadow-sm mb-4">
-                            <div class="card-body p-3">
-                                @foreach($cartItems as $item)
-                                    @php
-                                        $isOutOfStock = $item->product->stock <= 0;
-                                        $isInsufficientStock = $item->product->stock < $item->quantity;
-                                        $isMaxQuantity = $item->quantity >= $item->product->stock && $item->product->stock > 0;
-                                    @endphp
-                                    <div class="row align-items-center cart-item py-2 {{ $isOutOfStock ? 'disabled-item' : '' }}">
-                                        <div class="col-2">
-                                            <div class="product-image">
-                                                @if($item->product->image_url)
-                                                    <img src="{{ str_starts_with($item->product->image_url, 'http') ? $item->product->image_url : asset('storage/' . $item->product->image_url) }}" 
-                                                         alt="{{ $item->product->name }}" 
-                                                         class="img-fluid rounded">
-                                                @else
-                                                    <div class="no-image">
-                                                        <i class="fas fa-image text-muted"></i>
-                                                    </div>
-                                                @endif
-                                            </div>
-                                        </div>
-                                        <div class="col-4">
-                                            <h5 class="mb-1 text-truncate">{{ $item->product->name }}</h5>
-                                            <p class="text-muted small mb-0">{{ $item->product->category->name }}</p>
-                                            <span class="stock-badge" data-cart-id="{{ $item->id }}" data-stock="{{ $item->product->stock }}">
-                                                @if($isOutOfStock)
-                                                    <span class="badge bg-danger">Out of Stock</span>
-                                                @elseif($isInsufficientStock)
-                                                    <span class="badge bg-warning text-dark">Only {{ $item->product->stock }} left</span>
-                                                @elseif($isMaxQuantity)
-                                                    <span class="badge bg-warning text-dark">Maximum quantity reached</span>
-                                                @endif
-                                            </span>
-                                        </div>
-                                        <div class="col-3">
-                                            <div class="d-flex align-items-center justify-content-center">
-                                                <button type="button" 
-                                                        class="btn btn-sm btn-outline-dark quantity-btn quantity-decrement" 
-                                                        data-cart-id="{{ $item->id }}"
-                                                        data-view="desktop"
-                                                        {{ $isOutOfStock ? 'disabled' : '' }}>
-                                                    <i class="fas fa-minus"></i>
-                                                </button>
-                                                <input type="text" 
-                                                       id="quantity-desktop-{{ $item->id }}"
-                                                       class="form-control text-center mx-2 quantity-input" 
-                                                       value="{{ $item->quantity }}" 
-                                                       data-min="1" 
-                                                       data-max="{{ $item->product->stock }}" 
-                                                       data-cart-id="{{ $item->id }}"
-                                                       style="width: 60px;"
-                                                       {{ $isOutOfStock ? 'disabled' : '' }}
-                                                       oninput="this.value = this.value.replace(/[^0-9]/g, '');">
-                                                <button type="button" 
-                                                        class="btn btn-sm btn-outline-dark quantity-btn quantity-increment" 
-                                                        data-cart-id="{{ $item->id }}"
-                                                        data-view="desktop"
-                                                        {{ ($isOutOfStock || $isMaxQuantity) ? 'disabled' : '' }}>
-                                                    <i class="fas fa-plus"></i>
-                                                </button>
-                                            </div>
-                                        </div>
-                                        <div class="col-2 text-end">
-                                            <h6 class="mb-0">₹{{ number_format($item->total, 2) }}</h6>
-                                            <small class="text-muted">₹{{ number_format($item->price, 2) }} each</small>
-                                        </div>
-                                        <div class="col-1 text-end">
-                                            <button type="button" 
-                                                    class="btn btn-sm btn-outline-danger btn-remove-item" 
-                                                    title="Remove from cart"
-                                                    data-cart-id="{{ $item->id }}"
-                                                    data-product-name="{{ addslashes($item->product->name) }}">
-                                                <i class="fas fa-trash"></i>
-                                            </button>
-                                        </div>
-                                    </div>
-                                    @if(!$loop->last)
-                                        <hr class="my-2">
-                                    @endif
-                                @endforeach
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Mobile View -->
-        <div class="d-md-none">
-            @foreach($cartItems as $item)
-                @php
-                    $isOutOfStock = $item->product->stock <= 0;
-                    $isInsufficientStock = $item->product->stock < $item->quantity;
-                    $isMaxQuantity = $item->quantity >= $item->product->stock && $item->product->stock > 0;
-                @endphp
-                <div class="card shadow-sm mb-3 {{ $isOutOfStock ? 'disabled-item' : '' }}">
-                    <div class="card-body p-3">
-                        <div class="row g-2">
-                            <!-- Product Image -->
-                            <div class="col-4">
-                                <div class="product-image" style="height: 100px; overflow: hidden; border-radius: 8px;">
-                                    @if($item->product->image_url)
-                                        <img src="{{ str_starts_with($item->product->image_url, 'http') ? $item->product->image_url : asset('storage/' . $item->product->image_url) }}" 
-                                             alt="{{ $item->product->name }}" 
-                                             class="img-fluid h-100 w-100" style="object-fit: cover;">
-                                    @else
-                                        <div class="h-100 d-flex align-items-center justify-content-center bg-light">
-                                            <i class="fas fa-image text-muted fa-2x"></i>
-                                        </div>
-                                    @endif
-                                </div>
-                            </div>
-                            
-                            <!-- Product Info -->
-                            <div class="col-8">
-                                <div class="d-flex justify-content-between">
-                                    <div>
-                                        <h6 class="mb-1">{{ $item->product->name }}</h6>
-                                        {{-- <p class="text-muted small mb-1">{{ $item->product->category->name }}</p> --}}
-                                        <div class="d-flex align-items-center mb-2">
-                                            <span class="fw-bold me-2">₹{{ number_format($item->price, 2) }} <small>each</small></span>
-                                            {{-- <small class="text-muted"> each</small> --}}
-                                        </div>
-                                        <h6 class="mb-2">Total: ₹{{ number_format($item->total, 2) }}</h6>
-                                    </div>
-                                    <form method="POST" action="{{ route('cart.remove', $item->id) }}" class="ms-2 d-inline mobile-delete-form" id="mobile-delete-cart-item-{{ $item->id }}">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button type="button" 
-                                                class="btn btn-sm btn-outline-danger" 
-                                                title="Remove"
-                                                onclick="confirmDelete('mobile-delete-cart-item-{{ $item->id }}', 'Remove Item', 'Are you sure you want to remove {{ addslashes($item->product->name) }} from your cart?')">
-                                            <i class="fas fa-trash"></i>
-                                        </button>
-                                    </form>
-                                </div>
-                                
-                                <!-- Quantity Controls -->
-                                <div class="d-flex align-items-center mt-2">
-                                    <button type="button" 
-                                            class="btn btn-sm btn-outline-dark quantity-btn quantity-decrement" 
-                                            data-cart-id="{{ $item->id }}"
-                                            data-view="mobile"
-                                            {{ $isOutOfStock ? 'disabled' : '' }}>
-                                        <i class="fas fa-minus"></i>
-                                    </button>
-                                    <input type="text" 
-                                           id="quantity-mobile-{{ $item->id }}"
-                                           class="form-control text-center mx-2 quantity-input" 
-                                           value="{{ $item->quantity }}" 
-                                           data-min="1" 
-                                           data-max="{{ $item->product->stock }}" 
-                                           data-cart-id="{{ $item->id }}"
-                                           style="width: 50px;"
-                                           {{ $isOutOfStock ? 'disabled' : '' }}
-                                           oninput="this.value = this.value.replace(/[^0-9]/g, '');">
-                                    <button type="button" 
-                                            class="btn btn-sm btn-outline-dark quantity-btn quantity-increment" 
-                                            data-cart-id="{{ $item->id }}"
-                                            data-view="mobile"
-                                            {{ ($isOutOfStock || $isMaxQuantity) ? 'disabled' : '' }}>
-                                        <i class="fas fa-plus"></i>
-                                    </button>
-                                </div>
-                                <!-- Stock Badge -->
-                                <div class="mt-2">
-                                    <span class="stock-badge" data-cart-id="{{ $item->id }}" data-stock="{{ $item->product->stock }}">
-                                        @if($isOutOfStock)
-                                            <span class="badge bg-danger">Out of Stock</span>
-                                        @elseif($isInsufficientStock)
-                                            <span class="badge bg-warning text-dark">Only {{ $item->product->stock }} left</span>
-                                        @elseif($isMaxQuantity)
-                                            <span class="badge bg-warning text-dark">Maximum quantity reached</span>
-                                        @endif
-                                    </span>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            @endforeach
-        </div>
-            
-            <div class="col-lg-4">
-                <div class="card shadow-sm">
-                    <div class="card-body">
-                        <h5 class="card-title mb-4">Order Summary</h5>
-                        <div class="d-flex justify-content-between mb-3">
-                            <span>Subtotal (<span class="item-count">{{ $cartItems->filter(fn($item) => $item->product->stock > 0)->sum('quantity') }}</span> items)</span>
-                            <span class="order-summary-subtotal">₹{{ number_format($total, 2) }}</span>
-                        </div>
-                        @if($cartItems->filter(fn($item) => $item->product->stock <= 0)->count() > 0)
-                            <div class=" mb-3" role="alert">
-                                <i class="fas fa-exclamation-triangle me-2"></i>
-                                Some items are out of stock and excluded from total.
-                            </div>
-                        @endif
-                        <div class="d-flex justify-content-between mb-3">
-                            <span>Shipping</span>
-                            <span>Free</span>
-                        </div>
-                        <hr>
-                        <div class="d-flex justify-content-between mb-4">
-                            <strong>Total</strong>
-                            <strong class="order-summary-total">₹{{ number_format($total, 2) }}</strong>
-                        </div>
-                        <a href="{{ route('checkout') }}" class="btn btn-primary w-100 py-2">Proceed to Checkout</a>
-                        <div class="text-center mt-3">
-                            <a href="{{ route('products.index') }}" class="text-decoration-none">
-                                <i class="fas fa-arrow-left me-2"></i> Continue Shopping
-                            </a>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    @endif
-</div>
-
-@push('styles')
 <style>
     /* Product Image */
     .product-image {
@@ -326,7 +84,6 @@
     @media (max-width: 767.98px) {
         .cart-item {
             padding: 1rem 0;
-            border-bottom: 1px solid #eee;
         }
         
         .cart-item:last-child {
@@ -347,10 +104,6 @@
     /* Cart Item */
     .cart-item {
         padding: 1rem 0;
-    }
-    
-    .cart-item:not(:last-child) {
-        border-bottom: 1px solid #dee2e6;
     }
     
     /* Order Summary */
@@ -381,6 +134,243 @@
     }
 </style>
 @endpush
+
+@section('content')
+<div class="container py-5">
+    <h1 class="mb-4" data-aos="fade-down" data-aos-duration="600">Shopping Cart</h1>
+    
+    @if($cartItems->isEmpty())
+        <div>
+            Your cart is empty. <a href="{{ route('products.index') }}" class="alert-link text-info">Continue shopping</a>
+        </div>
+        
+        @php
+            // Clear any success message when cart is empty to prevent duplicate alerts
+            session()->forget('success');
+        @endphp
+    @else
+        <!-- Desktop View -->
+        <div class="d-none d-md-block" data-aos="fade-up" data-aos-duration="800">
+            <div class="container-fluid px-0">
+                <div class="row g-0">
+                    <div class="col-12">
+                        <div class="card shadow-sm mb-4">
+                            <div class="card-body p-3">
+                                @foreach($cartItems as $item)
+                                    @php
+                                        $isOutOfStock = $item->product->stock <= 0;
+                                        $isInsufficientStock = $item->product->stock < $item->quantity;
+                                        $isMaxQuantity = $item->quantity >= $item->product->stock && $item->product->stock > 0;
+                                    @endphp
+                                    <div class="row align-items-center cart-item py-2 {{ $isOutOfStock ? 'disabled-item' : '' }}">
+                                        <div class="col-2">
+                                            <div class="product-image">
+                                                @if($item->product->image_url)
+                                                    <img src="{{ str_starts_with($item->product->image_url, 'http') ? $item->product->image_url : asset('storage/' . $item->product->image_url) }}" 
+                                                         alt="{{ $item->product->name }}" 
+                                                         class="img-fluid rounded">
+                                                @else
+                                                    <div class="no-image">
+                                                        <i class="fas fa-image text-muted"></i>
+                                                    </div>
+                                                @endif
+                                            </div>
+                                        </div>
+                                        <div class="col-4">
+                                            <h5 class="mb-1 text-truncate">{{ $item->product->name }}</h5>
+                                            <p class="text-muted small mb-0">{{ $item->product->category->name }}</p>
+                                            <span class="stock-badge" data-cart-id="{{ $item->id }}" data-stock="{{ $item->product->stock }}">
+                                                @if($isOutOfStock)
+                                                    <span class="badge bg-danger">Out of Stock</span>
+                                                @elseif($isInsufficientStock)
+                                                    <span class="badge bg-warning text-dark">Only {{ $item->product->stock }} left</span>
+                                                @elseif($isMaxQuantity)
+                                                    <span class="badge bg-warning text-dark">Maximum quantity reached</span>
+                                                @endif
+                                            </span>
+                                        </div>
+                                        <div class="col-3">
+                                            <div class="d-flex align-items-center justify-content-center">
+                                                <button type="button" 
+                                                        class="btn btn-sm btn-outline-dark quantity-btn quantity-decrement" 
+                                                        data-cart-id="{{ $item->id }}"
+                                                        data-view="desktop"
+                                                        {{ $isOutOfStock ? 'disabled' : '' }}>
+                                                    <i class="fas fa-minus"></i>
+                                                </button>
+                                                <input type="text" 
+                                                       id="quantity-desktop-{{ $item->id }}"
+                                                       class="form-control text-center mx-2 quantity-input" 
+                                                       value="{{ $item->quantity }}" 
+                                                       data-min="1" 
+                                                       data-max="{{ $item->product->stock }}" 
+                                                       data-cart-id="{{ $item->id }}"
+                                                       style="width: 60px;"
+                                                       {{ $isOutOfStock ? 'disabled' : '' }}
+                                                       oninput="this.value = this.value.replace(/[^0-9]/g, '');">
+                                                <button type="button" 
+                                                        class="btn btn-sm btn-outline-dark quantity-btn quantity-increment" 
+                                                        data-cart-id="{{ $item->id }}"
+                                                        data-view="desktop"
+                                                        {{ ($isOutOfStock || $isMaxQuantity) ? 'disabled' : '' }}>
+                                                    <i class="fas fa-plus"></i>
+                                                </button>
+                                            </div>
+                                        </div>
+                                        <div class="col-2 text-end">
+                                            <h6 class="mb-0">₹{{ number_format($item->total, 2) }}</h6>
+                                            <small class="text-muted">₹{{ number_format($item->price, 2) }} each</small>
+                                        </div>
+                                        <div class="col-1 text-end">
+                                            <button type="button" 
+                                                    class="btn btn-sm btn-outline-danger btn-remove-item" 
+                                                    title="Remove from cart"
+                                                    data-cart-id="{{ $item->id }}"
+                                                    data-product-name="{{ addslashes($item->product->name) }}">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                    @if(!$loop->last)
+                                        <div class="my-3" style="height: 1px; background-color: #1f2430;"></div>
+                                    @endif
+                                @endforeach
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile View -->
+        <div class="d-md-none" data-aos="fade-up" data-aos-duration="800">
+            @foreach($cartItems as $item)
+                @php
+                    $isOutOfStock = $item->product->stock <= 0;
+                    $isInsufficientStock = $item->product->stock < $item->quantity;
+                    $isMaxQuantity = $item->quantity >= $item->product->stock && $item->product->stock > 0;
+                @endphp
+                <div class="card shadow-sm mb-3 {{ $isOutOfStock ? 'disabled-item' : '' }}">
+                    <div class="card-body p-3">
+                        <div class="row g-2">
+                            <!-- Product Image -->
+                            <div class="col-4">
+                                <div class="product-image" style="height: 100px; overflow: hidden; border-radius: 8px;">
+                                    @if($item->product->image_url)
+                                        <img src="{{ str_starts_with($item->product->image_url, 'http') ? $item->product->image_url : asset('storage/' . $item->product->image_url) }}" 
+                                             alt="{{ $item->product->name }}" 
+                                             class="img-fluid h-100 w-100" style="object-fit: cover;">
+                                    @else
+                                        <div class="h-100 d-flex align-items-center justify-content-center bg-light">
+                                            <i class="fas fa-image text-muted fa-2x"></i>
+                                        </div>
+                                    @endif
+                                </div>
+                            </div>
+                            
+                            <!-- Product Info -->
+                            <div class="col-8">
+                                <div class="d-flex justify-content-between">
+                                    <div>
+                                        <h6 class="mb-1">{{ $item->product->name }}</h6>
+                                        <div class="d-flex align-items-center mb-2">
+                                            <span class="fw-bold me-2">₹{{ number_format($item->price, 2) }} <small>each</small></span>
+                                        </div>
+                                        <h6 class="mb-2">Total: ₹{{ number_format($item->total, 2) }}</h6>
+                                    </div>
+                                    <form method="POST" action="{{ route('cart.remove', $item->id) }}" class="ms-2 d-inline mobile-delete-form" id="mobile-delete-cart-item-{{ $item->id }}">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="button" 
+                                                class="btn btn-sm btn-outline-danger" 
+                                                title="Remove"
+                                                onclick="confirmDelete('mobile-delete-cart-item-{{ $item->id }}', 'Remove Item', 'Are you sure you want to remove {{ addslashes($item->product->name) }} from your cart?')">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                                
+                                <!-- Quantity Controls -->
+                                <div class="d-flex align-items-center mt-2">
+                                    <button type="button" 
+                                            class="btn btn-sm btn-outline-dark quantity-btn quantity-decrement" 
+                                            data-cart-id="{{ $item->id }}"
+                                            data-view="mobile"
+                                            {{ $isOutOfStock ? 'disabled' : '' }}>
+                                        <i class="fas fa-minus"></i>
+                                    </button>
+                                    <input type="text" 
+                                           id="quantity-mobile-{{ $item->id }}"
+                                           class="form-control text-center mx-2 quantity-input" 
+                                           value="{{ $item->quantity }}" 
+                                           data-min="1" 
+                                           data-max="{{ $item->product->stock }}" 
+                                           data-cart-id="{{ $item->id }}"
+                                           style="width: 50px;"
+                                           {{ $isOutOfStock ? 'disabled' : '' }}
+                                           oninput="this.value = this.value.replace(/[^0-9]/g, '');">
+                                    <button type="button" 
+                                            class="btn btn-sm btn-outline-dark quantity-btn quantity-increment" 
+                                            data-cart-id="{{ $item->id }}"
+                                            data-view="mobile"
+                                            {{ ($isOutOfStock || $isMaxQuantity) ? 'disabled' : '' }}>
+                                        <i class="fas fa-plus"></i>
+                                    </button>
+                                </div>
+                                <!-- Stock Badge -->
+                                <div class="mt-2">
+                                    <span class="stock-badge" data-cart-id="{{ $item->id }}" data-stock="{{ $item->product->stock }}">
+                                        @if($isOutOfStock)
+                                            <span class="badge bg-danger">Out of Stock</span>
+                                        @elseif($isInsufficientStock)
+                                            <span class="badge bg-warning text-dark">Only {{ $item->product->stock }} left</span>
+                                        @elseif($isMaxQuantity)
+                                            <span class="badge bg-warning text-dark">Maximum quantity reached</span>
+                                        @endif
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            @endforeach
+        </div>
+            
+            <div class="col-lg-4" data-aos="fade-up" data-aos-duration="800" data-aos-delay="100">
+                <div class="card shadow-sm">
+                    <div class="card-body">
+                        <h5 class="card-title mb-4">Order Summary</h5>
+                        <div class="d-flex justify-content-between mb-3">
+                            <span>Subtotal (<span class="item-count">{{ $cartItems->filter(fn($item) => $item->product->stock > 0)->sum('quantity') }}</span> items)</span>
+                            <span class="order-summary-subtotal">₹{{ number_format($total, 2) }}</span>
+                        </div>
+                        @if($cartItems->filter(fn($item) => $item->product->stock <= 0)->count() > 0)
+                            <div class=" mb-3" role="alert">
+                                <i class="fas fa-exclamation-triangle me-2"></i>
+                                Some items are out of stock and excluded from total.
+                            </div>
+                        @endif
+                        <div class="d-flex justify-content-between mb-3">
+                            <span>Shipping</span>
+                            <span>Free</span>
+                        </div>
+                        <hr>
+                        <div class="d-flex justify-content-between mb-4">
+                            <strong>Total</strong>
+                            <strong class="order-summary-total">₹{{ number_format($total, 2) }}</strong>
+                        </div>
+                        <a href="{{ route('checkout') }}" class="btn btn-primary w-100 py-2">Proceed to Checkout</a>
+                        <div class="text-center mt-3">
+                            <a href="{{ route('products.index') }}" class="text-decoration-none">
+                                <i class="fas fa-arrow-left me-2"></i> Continue Shopping
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    @endif
+</div>
 
 @push('scripts')
 <script src="{{ asset('js/alert.js') }}?v={{ time() }}"></script>

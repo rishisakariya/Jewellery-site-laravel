@@ -43,7 +43,6 @@
                     </div>
                 </div>
             @empty
-                {{-- No products message removed --}}
             @endforelse
         </div>
 
@@ -98,11 +97,13 @@
                     </td>
                 </tr>
                 @empty
-                {{-- No products message removed --}}
                 @endforelse
             </tbody>
         </table>
         </div>
         </div>
+    </div>
+    <div class="mt-4">
+        @include('partials.pagination', ['paginator' => $products])
     </div>
 @endsection

@@ -49,58 +49,11 @@
                 object-fit: cover;
             }
         }
-
-        /* Pagination Styles */
-        .pagination {
-            margin: 1.5rem 0;
-        }
-
-        .page-link {
-            color: #4a5568;
-            border: 1px solid #e2e8f0;
-            padding: 0.4rem 0.8rem;
-            margin: 0 2px;
-            min-width: 36px;
-            text-align: center;
-            transition: all 0.2s;
-        }
-
-        .page-link:hover {
-            background-color: #f8f9fa;
-            border-color: #dee2e6;
-            color: #2d3748;
-        }
-
-        .page-item.active .page-link {
-            background-color: #0b0d12;
-            border-color: #0b0d12;
-            color: white;
-        }
-
-        .page-item.disabled .page-link {
-            color: #a0aec0;
-            pointer-events: none;
-            background-color: #f7fafc;
-            border-color: #e2e8f0;
-        }
-
-        @media (max-width: 576px) {
-            .page-link {
-                padding: 0.3rem 0.6rem;
-                min-width: 32px;
-                font-size: 0.9rem;
-            }
-
-            /* Show only first, last, current, and adjacent pages on mobile */
-            .page-item:not(:first-child):not(:last-child):not(.active):not(.active + li):not(.active + li + li):not(li + .active) {
-                display: none;
-            }
-        }
     </style>
 @endpush
 
 @section('content')
-    <div class="text-center mb-5">
+    <div class="text-center mb-5" data-aos="fade-up" data-aos-duration="800">
         <h2 class="display-5 fw-bold mb-3">Our Exquisite Collections</h2>
         <p class="lead text-muted">Discover our handcrafted jewelry pieces, each telling a unique story of elegance
             and craftsmanship</p>
@@ -109,7 +62,7 @@
     </div>
     <div class="row px-2">
         @forelse($products as $product)
-            <div class="col-6 col-sm-4 col-md-3 col-lg-2 mb-3 px-2">
+            <div class="col-6 col-sm-4 col-md-3 col-lg-2 mb-3 px-2" data-aos="fade-up" data-aos-delay="{{ $loop->index * 50 }}">
                 <div class="card h-100">
                     @if ($product->image_url)
                         <img class="card-img-top"
@@ -131,47 +84,9 @@
                 </div>
             </div>
         @empty
-            {{-- No products message removed --}}
         @endforelse
     </div>
-    @if ($products->hasPages())
-        <nav class="mt-4">
-            <ul class="pagination justify-content-center">
-                {{-- Previous Page Link --}}
-                @if ($products->onFirstPage())
-                    <li class="page-item disabled" aria-disabled="true">
-                        <span class="page-link">&laquo;</span>
-                    </li>
-                @else
-                    <li class="page-item">
-                        <a class="page-link" href="{{ $products->previousPageUrl() }}" rel="prev">&laquo;</a>
-                    </li>
-                @endif
-
-                {{-- Pagination Elements --}}
-                @foreach ($products->getUrlRange(1, $products->lastPage()) as $page => $url)
-                    @if ($page == $products->currentPage())
-                        <li class="page-item active" aria-current="page">
-                            <span class="page-link">{{ $page }}</span>
-                        </li>
-                    @else
-                        <li class="page-item">
-                            <a class="page-link" href="{{ $url }}">{{ $page }}</a>
-                        </li>
-                    @endif
-                @endforeach
-
-                {{-- Next Page Link --}}
-                @if ($products->hasMorePages())
-                    <li class="page-item">
-                        <a class="page-link" href="{{ $products->nextPageUrl() }}" rel="next">&raquo;</a>
-                    </li>
-                @else
-                    <li class="page-item disabled" aria-disabled="true">
-                        <span class="page-link">&raquo;</span>
-                    </li>
-                @endif
-            </ul>
-        </nav>
-    @endif
+    <div class="mt-4">
+        @include('partials.pagination', ['paginator' => $products])
+    </div>
 @endsection

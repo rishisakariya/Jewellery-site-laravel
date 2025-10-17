@@ -5,7 +5,7 @@
     <div class="row">
         <div class="col-md-8">
             <div class="card mb-4">
-                <div class="card-header bg-white">
+                <div class="card-header">
                     <h4 class="mb-0">Shipping Information</h4>
                 </div>
                 <div class="card-body">
@@ -51,8 +51,8 @@
                 </div>
             </div>
 
-            <div class="card">
-                <div class="card-header bg-white">
+            <div class="card mb-2">
+                <div class="card-header">
                     <h4 class="mb-0">Payment Information</h4>
                 </div>
                 <div class="card-body">
@@ -74,7 +74,7 @@
 
         <div class="col-md-4">
             <div class="card">
-                <div class="card-header bg-white">
+                <div class="card-header">
                     <h4 class="mb-0">Order Summary</h4>
                 </div>
                 <div class="card-body">
@@ -107,7 +107,7 @@
 
                     <div class="text-center mt-3">
                         <a href="{{ route('cart.index') }}" class="text-decoration-none">
-                            <i class="fas fa-arrow-left me-2"></i>Back to Cart
+                            <i class="fas fa-arrow-left me-2"></i> Back to Cart
                         </a>
                     </div>
                 </div>

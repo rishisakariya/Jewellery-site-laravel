@@ -11,7 +11,7 @@ class AdminCategoryController extends Controller
 {
     public function index(): View
     {
-        $categories = Category::orderBy('name')->get();
+        $categories = Category::orderBy('name')->paginate(15);
         return view('admin.categories.index', compact('categories'));
     }
 
