@@ -15,6 +15,26 @@
     <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
     <link rel="stylesheet" href="/css/site.css">
     <style>
+        /* Body and HTML for sticky footer */
+        html, body {
+            height: 100%;
+            margin: 0;
+        }
+        
+        body {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+        
+        main.site-container {
+            flex: 1 0 auto;
+        }
+        
+        footer {
+            flex-shrink: 0;
+        }
+        
         /* Alert Styles */
         .alert {
             position: fixed;
@@ -111,6 +131,25 @@
             padding: 0.8rem 1rem;
         }
 
+        /* Mobile navbar responsiveness */
+        @media (max-width: 575.98px) {
+            .navbar-brand {
+                font-size: 1.25rem !important;
+                letter-spacing: 0.5px;
+            }
+            
+            .navbar>.container {
+                padding-left: 10px !important;
+                padding-right: 10px !important;
+            }
+        }
+        
+        @media (max-width: 375px) {
+            .navbar-brand {
+                font-size: 1.1rem !important;
+            }
+        }
+
         .navbar-nav .nav-link {
             font-weight: 500;
             transition: all 0.3s ease;
@@ -162,13 +201,13 @@
         /* Optimized spacing for medium screens (992-1199px) - same fonts, less spacing */
         @media (min-width: 992px) and (max-width: 1199.98px) {
             .navbar>.container {
-                max-width: 90% !important;
+                max-width: 95% !important;
                 padding-right: 10px;
                 padding-left: 10px;
             }
 
             .navbar-brand {
-                margin-right: 0.5rem !important;
+                margin-right: 4rem !important;
             }
 
             .navbar-nav .nav-item {
@@ -198,6 +237,9 @@
                 display: flex;
                 justify-content: space-between;
                 font-size: 1.1rem;
+            }
+            .navbar-brand {
+                margin-right: 4rem !important;
             }
         }
 

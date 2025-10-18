@@ -4,6 +4,7 @@
 <!-- Alert Messages -->
 <x-alert type="success" position="right" />
 <x-alert type="error" position="right" />
+<x-alert type="info" position="right" />
 
 <div class="container min-vh-100 d-flex align-items-center justify-content-center">
     <div class="row justify-content-center w-100">
@@ -17,6 +18,15 @@
                     
                     <form method="POST" action="{{ route('login.post') }}" id="login-form">
                         @csrf
+                        @if(request('redirect'))
+                            <input type="hidden" name="redirect" value="{{ request('redirect') }}">
+                        @endif
+                        @if(request('wishlist_add'))
+                            <input type="hidden" name="wishlist_add" value="{{ request('wishlist_add') }}">
+                        @endif
+                        @if(request('cart_add'))
+                            <input type="hidden" name="cart_add" value="{{ request('cart_add') }}">
+                        @endif
                         @if(session('status'))
                             <div class="alert alert-success">
                                 {{ session('status') }}

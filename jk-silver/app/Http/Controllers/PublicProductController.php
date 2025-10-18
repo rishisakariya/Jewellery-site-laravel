@@ -5,13 +5,25 @@ namespace App\Http\Controllers;
 use App\Models\Product;
 use App\Models\Wishlist;
 use Illuminate\View\View;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 class PublicProductController extends Controller
 {
-    public function index(): View
+    public function index(Request $request): View
     {
-        $products = Product::where('is_active', true)->orderBy('name')->paginate(18);
+        $search = $request->input('search');
+        
+        $products = Product::where('is_active', true)
+            ->when($search, function ($query, $search) {
+                return $query->where(function ($q) use ($search) {
+                    $q->where('name', 'like', '%' . $search . '%')
+                      ->orWhere('description', 'like', '%' . $search . '%');
+                });
+            })
+            ->orderBy('name')
+            ->paginate(12)
+            ->appends(['search' => $search]);
         
         // Get wishlist product IDs for authenticated user
         $wishlistProductIds = [];
@@ -21,7 +33,7 @@ class PublicProductController extends Controller
                 ->toArray();
         }
         
-        return view('user.products.index', compact('products', 'wishlistProductIds'));
+        return view('user.products.index', compact('products', 'wishlistProductIds', 'search'));
     }
 
     public function show(string $slug): View

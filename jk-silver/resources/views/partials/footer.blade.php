@@ -36,7 +36,7 @@
         }
     }
 </style>
-<footer class="text-white py-5 footer-mobile" style="background-color: #0b0d12 !important;">  
+<footer class="text-white py-5 footer-mobile" style="background-color: #0b0d12 !important; margin-top: auto;">  
     <div class="container">
         <div class="row">
             <!-- About Section -->

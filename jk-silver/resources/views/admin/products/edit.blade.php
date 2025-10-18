@@ -59,20 +59,62 @@
         </div>
         
         <div class="mb-3">
-            <label class="form-label">Product Image</label>
+            <label class="form-label">Cover Image</label>
             
-            @if($product->image_url)
+            @php
+                $coverImage = $product->images()->where('is_cover', true)->first();
+            @endphp
+            
+            @if($coverImage)
                 <div class="mb-2">
-                    <img src="{{ str_starts_with($product->image_url, 'http') ? $product->image_url : asset('storage/' . $product->image_url) }}" 
+                    <img src="{{ str_starts_with($coverImage->image_url, 'http') ? $coverImage->image_url : asset('storage/' . $coverImage->image_url) }}" 
                          alt="{{ $product->name }}" 
                          class="img-thumbnail" 
                          style="max-width: 200px; max-height: 200px; object-fit: contain;">
-                    <div class="form-text">Current image</div>
+                    <div class="form-text">Current cover image</div>
                 </div>
             @endif
             
-            <input type="file" name="image" class="form-control" accept="image/*">
-            <small class="text-muted">Leave empty to keep current image. Allowed formats: JPG, PNG, GIF (Max: 2MB)</small>
+            <input type="file" name="cover_image" class="form-control" accept="image/*">
+            <small class="text-muted">Leave empty to keep current cover image. Allowed formats: JPG, PNG, GIF (Max: 2MB)</small>
+        </div>
+        
+        <div class="mb-3">
+            <label class="form-label">Gallery Images (Max 5 total)</label>
+            
+            @php
+                $galleryImages = $product->galleryImages;
+                $remainingSlots = 5 - $galleryImages->count();
+            @endphp
+            
+            @if($galleryImages->count() > 0)
+                <div class="row mb-2">
+                    @foreach($galleryImages as $galleryImage)
+                        <div class="col-md-3 mb-2">
+                            <div class="position-relative">
+                                <img src="{{ str_starts_with($galleryImage->image_url, 'http') ? $galleryImage->image_url : asset('storage/' . $galleryImage->image_url) }}" 
+                                     alt="Gallery Image" 
+                                     class="img-thumbnail w-100" 
+                                     style="height: 150px; object-fit: contain;">
+                                <div class="form-check mt-1">
+                                    <input type="checkbox" name="delete_images[]" value="{{ $galleryImage->id }}" 
+                                           class="form-check-input" id="delete_{{ $galleryImage->id }}">
+                                    <label class="form-check-label small" for="delete_{{ $galleryImage->id }}">
+                                        Delete this image
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    @endforeach
+                </div>
+            @endif
+            
+            @if($remainingSlots > 0)
+                <input type="file" name="gallery_images[]" class="form-control" accept="image/*" multiple>
+                <small class="text-muted">You can add up to {{ $remainingSlots }} more image(s). Allowed formats: JPG, PNG, GIF (Max: 2MB each)</small>
+            @else
+                <div class="alert alert-info">You have reached the maximum of 5 gallery images. Delete some images to add new ones.</div>
+            @endif
         </div>
         
         <div class="mb-3 form-check">

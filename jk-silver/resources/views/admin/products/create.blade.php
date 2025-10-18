@@ -56,9 +56,15 @@
         </div>
         
         <div class="mb-3">
-            <label class="form-label">Product Image <span class="text-danger">*</span></label>
-            <input type="file" name="image" class="form-control" accept="image/*" required>
-            <small class="text-muted">Allowed formats: JPG, PNG, GIF (Max: 2MB)</small>
+            <label class="form-label">Cover Image <span class="text-danger">*</span></label>
+            <input type="file" name="cover_image" class="form-control" accept="image/*" required>
+            <small class="text-muted">Main product image. Allowed formats: JPG, PNG, GIF (Max: 2MB)</small>
+        </div>
+        
+        <div class="mb-3">
+            <label class="form-label">Gallery Images (Max 5)</label>
+            <input type="file" name="gallery_images[]" class="form-control" accept="image/*" multiple>
+            <small class="text-muted">Additional product images. You can upload up to 5 images. Allowed formats: JPG, PNG, GIF (Max: 2MB each)</small>
         </div>
         
         <div class="mb-3 form-check">

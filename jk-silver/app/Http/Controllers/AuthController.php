@@ -3,6 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Models\Product;
+use App\Models\Wishlist;
+use App\Models\Cart;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -45,8 +48,25 @@ class AuthController extends Controller
         }
     }
 
-    public function showLogin(): View
+    public function showLogin(Request $request): View
     {
+        // Store the redirect URL in session if provided
+        if ($request->has('redirect')) {
+            $redirectPath = $request->input('redirect');
+            session(['url.intended' => url($redirectPath)]);
+            
+            // Set appropriate message based on redirect destination
+            if (str_contains($redirectPath, 'cart')) {
+                session()->flash('info', 'Please login to view your cart');
+            } elseif (str_contains($redirectPath, 'wishlist')) {
+                session()->flash('info', 'Please login to view your wishlist');
+            } elseif (str_contains($redirectPath, 'product')) {
+                session()->flash('info', 'Please login to add items to your cart');
+            } else {
+                session()->flash('info', 'Please login to continue');
+            }
+        }
+        
         return view('auth.login');
     }
 
@@ -70,8 +90,70 @@ class AuthController extends Controller
                         ->with('error', 'Your account is inactive. Please contact support.');
                 }
                 
-                $target = auth()->user()->isAdmin() ? route('admin.dashboard') : route('home');
+                // Handle automatic wishlist addition if wishlist_add parameter exists
+                if ($request->has('wishlist_add')) {
+                    $productSlug = $request->input('wishlist_add');
+                    $product = Product::where('slug', $productSlug)->first();
+                    
+                    if ($product) {
+                        // Check if product is not already in wishlist
+                        $existingWishlist = Wishlist::where('user_id', auth()->id())
+                            ->where('product_id', $product->id)
+                            ->first();
+                        
+                        if (!$existingWishlist) {
+                            Wishlist::create([
+                                'user_id' => auth()->id(),
+                                'product_id' => $product->id,
+                            ]);
+                            session()->flash('success', 'Welcome back! Product added to your wishlist.');
+                        } else {
+                            session()->flash('success', 'Welcome back, ' . auth()->user()->name . '!');
+                        }
+                    }
+                }
+                
+                // Handle automatic cart addition if cart_add parameter exists
+                if ($request->has('cart_add')) {
+                    $productSlug = $request->input('cart_add');
+                    $product = Product::where('slug', $productSlug)->first();
+                    
+                    if ($product && $product->stock > 0) {
+                        // Check if product is not already in cart
+                        $existingCart = Cart::where('user_id', auth()->id())
+                            ->where('product_id', $product->id)
+                            ->first();
+                        
+                        if (!$existingCart) {
+                            $price = $product->sale_price ?? $product->price;
+                            Cart::create([
+                                'user_id' => auth()->id(),
+                                'product_id' => $product->id,
+                                'quantity' => 1,
+                                'price' => $price,
+                                'total' => $price * 1,
+                            ]);
+                            session()->flash('success', 'Welcome back! Product added to your cart.');
+                        } else {
+                            session()->flash('success', 'Welcome back, ' . auth()->user()->name . '!');
+                        }
+                    } elseif ($product && $product->stock <= 0) {
+                        session()->flash('error', 'This product is currently out of stock.');
+                    }
+                }
+                
+                // Determine redirect target
+                $defaultTarget = auth()->user()->isAdmin() ? route('admin.dashboard') : route('home');
+                
+                // Check if there's a redirect parameter or intended URL
+                if ($request->has('redirect')) {
+                    $target = url($request->input('redirect'));
+                } else {
+                    $target = $defaultTarget;
+                }
+                
                 $redirect = redirect()->intended($target);
+                
                 // Only add welcome message if there isn't already a success message
                 if (!$request->session()->has('success')) {
                     $redirect->with('success', 'Welcome back, ' . auth()->user()->name . '!');

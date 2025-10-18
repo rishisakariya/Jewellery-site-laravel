@@ -32,6 +32,21 @@
                 padding: 0.25rem 0.5rem;
                 font-size: 0.85rem;
             }
+
+            /* Mobile search box styles */
+            #searchInput {
+                font-size: 0.9rem !important;
+                padding: 0.5rem 0.75rem !important;
+            }
+
+            .search-btn-mobile {
+                padding: 0.5rem 0.75rem !important;
+                font-size: 0.85rem !important;
+            }
+
+            .search-btn-mobile .btn-text {
+                display: none;
+            }
         }
 
         @media (min-width: 1200px) {
@@ -58,6 +73,38 @@
         <p class="lead text-muted">Discover our handcrafted jewelry pieces, each telling a unique story of elegance
             and craftsmanship</p>
         <div class="divider mx-auto" style="width: 80px; height: 3px; background: #01ffd5; margin: 20px auto;">
+        </div>
+    </div>
+
+    <!-- Search Box -->
+    <div class="row justify-content-center mb-4 px-2" data-aos="fade-up" data-aos-duration="800">
+        <div class="col-12 col-md-8 col-lg-6">
+            <form action="{{ route('products.index') }}" method="GET" class="position-relative">
+                <div class="input-group shadow-sm">
+                    <input type="text" 
+                           name="search" 
+                           id="searchInput"
+                           class="form-control form-control-lg border-0 ps-4" 
+                           placeholder="Search for jewelry..." 
+                           value="{{ request('search') }}"
+                           style="background: #f8f9fa; color: black;">
+                    @if(request('search'))
+                        <a href="{{ route('products.index') }}" class="btn btn-dark" title="Clear search">
+                            <i class="fas fa-times"></i>
+                        </a>
+                    @endif
+                    <button type="submit" class="btn btn-dark px-4 search-btn-mobile">
+                        <i class="fas fa-search"></i> <span class="btn-text">Search</span>
+                    </button>
+                </div>
+                @if(request('search'))
+                    <div class="mt-2 text-center">
+                        <small class="text-muted">
+                            Showing results for "<strong>{{ request('search') }}</strong>"
+                        </small>
+                    </div>
+                @endif
+            </form>
         </div>
     </div>
     <div class="row px-2">

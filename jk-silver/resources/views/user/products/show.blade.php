@@ -17,11 +17,43 @@
                     <li class="breadcrumb-item active" aria-current="page">{{ $product->name }}</li>
                 </ol>
             </nav>
-            @if ($product->image_url)
-            <span class="text-muted mb-2 d-block font-weight-bold"> Product Images </span>
-                <img class="img-fluid rounded shadow-sm"
-                    src="{{ str_starts_with($product->image_url, 'http') ? $product->image_url : asset('storage/' . $product->image_url) }}"
-                    alt="{{ $product->name }}" style="max-height: 500px; width: 100%; object-fit: contain;">
+            
+            @php
+                $coverImage = $product->images()->where('is_cover', true)->first();
+                $galleryImages = $product->galleryImages;
+                $allImages = collect();
+                if ($coverImage) {
+                    $allImages->push($coverImage);
+                }
+                $allImages = $allImages->merge($galleryImages);
+            @endphp
+            
+            @if ($allImages->count() > 0)
+                <span class="text-muted mb-2 d-block font-weight-bold">Product Images</span>
+                
+                <!-- Main Image Display -->
+                <div class="main-image-container mb-3 position-relative">
+                    <img id="mainProductImage" 
+                         class="img-fluid rounded shadow-sm w-100"
+                         src="{{ str_starts_with($allImages->first()->image_url, 'http') ? $allImages->first()->image_url : asset('storage/' . $allImages->first()->image_url) }}"
+                         alt="{{ $product->name }}" 
+                         style="max-height: 500px; object-fit: contain;">
+                </div>
+                
+                <!-- Image Thumbnails -->
+                @if ($allImages->count() > 1)
+                    <div class="image-thumbnails d-flex gap-2 overflow-auto pb-2">
+                        @foreach($allImages as $index => $image)
+                            <div class="thumbnail-wrapper {{ $index === 0 ? 'active' : '' }}" 
+                                 onclick="changeMainImage('{{ str_starts_with($image->image_url, 'http') ? $image->image_url : asset('storage/' . $image->image_url) }}', this)">
+                                <img src="{{ str_starts_with($image->image_url, 'http') ? $image->image_url : asset('storage/' . $image->image_url) }}"
+                                     alt="Thumbnail {{ $index + 1 }}"
+                                     class="img-thumbnail"
+                                     style="width: 80px; height: 80px; object-fit: cover; cursor: pointer;">
+                            </div>
+                        @endforeach
+                    </div>
+                @endif
             @else
                 <div class="bg-light border rounded d-flex align-items-center justify-content-center"
                     style="height: 300px;">
@@ -57,36 +89,58 @@
             </div>
 
             <!-- Action Buttons -->
-    @if ($product->stock > 0)
     <div class="action-buttons mt-4">
-        <div class="d-flex flex-wrap gap-3">
-            <!-- Add to Cart Button -->
-            <form method="POST" action="{{ route('cart.add', $product) }}" style="flex-grow: 1;">
-                @csrf
-                <input type="hidden" name="quantity" value="1">
-                <button type="submit" class="btn btn-outline-dark btn-md fw-bold" style="min-width: 140px; padding: 0.5rem 1rem;">
-                    <i class="fas fa-shopping-cart me-2" aria-hidden="true"></i>
-                    <span>Add to Cart</span>
-                </button>
-            </form>
+        @if ($product->stock > 0)
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+                <!-- Add to Cart Button -->
+                @auth
+                    <form method="POST" action="{{ route('cart.add', $product) }}" class="d-inline-block">
+                        @csrf
+                        <input type="hidden" name="quantity" value="1">
+                        <button type="submit" class="btn btn-outline-dark btn-md fw-bold" style="min-width: 140px; padding: 0.5rem 1rem;">
+                            <i class="fas fa-shopping-cart me-2" aria-hidden="true"></i>
+                            <span>Add to Cart</span>
+                        </button>
+                    </form>
+                @else
+                    <a href="{{ route('login', ['redirect' => '/product/' . $product->slug, 'cart_add' => $product->slug]) }}" 
+                       class="btn btn-outline-dark btn-md fw-bold" 
+                       style="min-width: 140px; padding: 0.5rem 1rem;">
+                        <i class="fas fa-shopping-cart me-2" aria-hidden="true"></i>
+                        <span>Add to Cart</span>
+                    </a>
+                @endauth
 
-            <!-- Like Button -->
-            <button type="button" 
-                    class="btn btn-outline-dark btn-md btn-wishlist-toggle {{ $isInWishlist ? 'liked' : '' }}" 
-                    data-product-slug="{{ $product->slug }}"
-                    style="padding: 0.5rem 1.25rem;"
-                    title="{{ $isInWishlist ? 'Remove from wishlist' : 'Add to wishlist' }}">
-                <i class="{{ $isInWishlist ? 'fas' : 'far' }} fa-heart me-2" aria-hidden="true"></i>
-                <span class="like-text">{{ $isInWishlist ? 'Liked' : 'Like' }}</span>
-            </button>
-        </div>
+                <!-- Like Button -->
+                <button type="button" 
+                        class="btn btn-outline-dark btn-md btn-wishlist-toggle {{ $isInWishlist ? 'liked' : '' }}" 
+                        data-product-slug="{{ $product->slug }}"
+                        style="padding: 0.5rem 1.25rem;"
+                        title="{{ $isInWishlist ? 'Remove from wishlist' : 'Add to wishlist' }}">
+                    <i class="{{ $isInWishlist ? 'fas' : 'far' }} fa-heart me-2" aria-hidden="true"></i>
+                    <span class="like-text">{{ $isInWishlist ? 'Liked' : 'Like' }}</span>
+                </button>
+            </div>
+        @else
+            <!-- Out of Stock Message -->
+            <div class="mb-3 text-danger">
+                <i class="fas fa-exclamation-circle me-2"></i>
+                This product is currently out of stock.
+            </div>
+            
+            <!-- Like Button (Still Available) -->
+            <div>
+                <button type="button" 
+                        class="btn btn-outline-dark btn-md btn-wishlist-toggle {{ $isInWishlist ? 'liked' : '' }}" 
+                        data-product-slug="{{ $product->slug }}"
+                        style="padding: 0.5rem 1.25rem;"
+                        title="{{ $isInWishlist ? 'Remove from wishlist' : 'Add to wishlist' }}">
+                    <i class="{{ $isInWishlist ? 'fas' : 'far' }} fa-heart me-2" aria-hidden="true"></i>
+                    <span class="like-text">{{ $isInWishlist ? 'Liked' : 'Like' }}</span>
+                </button>
+            </div>
+        @endif
     </div>
-@else
-    <div class="mb-0 mt-4 text-danger">
-        <i class="fas fa-exclamation-circle me-2 mb-4"></i>
-        This product is currently out of stock.
-    </div>
-@endif
             <!-- Product Description -->
             @if ($product->description)
                 <div class="product-description mb-4 mb-lg-5">
@@ -219,9 +273,16 @@
                             const heartIcon = this.querySelector('i');
                             const likeText = this.querySelector('.like-text');
 
+                            // Check if user is logged in
                             if (!csrfToken) {
-                                showAlert('Please login to add items to wishlist', 'info');
-                                window.location.href = '/login';
+                                // Store current page URL to redirect back after login
+                                sessionStorage.setItem('redirectAfterLogin', window.location.href);
+                                
+                                // Show message and redirect to login with wishlist action
+                                showAlert('Please login to add items to your wishlist', 'info');
+                                setTimeout(function() {
+                                    window.location.href = '/login?redirect=' + encodeURIComponent(window.location.pathname) + '&wishlist_add=' + productSlug;
+                                }, 1000);
                                 return;
                             }
 
@@ -235,8 +296,21 @@
                                     'X-Requested-With': 'XMLHttpRequest'
                                 }
                             })
-                            .then(response => response.json())
+                            .then(response => {
+                                if (response.status === 401) {
+                                    // User is not authenticated
+                                    sessionStorage.setItem('redirectAfterLogin', window.location.href);
+                                    showAlert('Please login to add items to your wishlist', 'info');
+                                    setTimeout(function() {
+                                        window.location.href = '/login?redirect=' + encodeURIComponent(window.location.pathname) + '&wishlist_add=' + productSlug;
+                                    }, 1000);
+                                    return null;
+                                }
+                                return response.json();
+                            })
                             .then(data => {
+                                if (!data) return;
+                                
                                 if (data.success) {
                                     if (data.is_liked) {
                                         this.classList.add('liked');
@@ -258,7 +332,7 @@
                             })
                             .catch(error => {
                                 console.error('Error:', error);
-                                showAlert('Please login to add items to wishlist', 'info');
+                                showAlert('An error occurred. Please try again.', 'error');
                             })
                             .finally(() => {
                                 this.disabled = false;
@@ -277,7 +351,54 @@
                 transform: scale(1.1);
                 transition: transform 0.2s ease;
             }
+            
+            /* Image Gallery Styles */
+            .thumbnail-wrapper {
+                border: 2px solid transparent;
+                border-radius: 0.25rem;
+                transition: all 0.2s ease;
+            }
+            
+            .thumbnail-wrapper.active {
+                border-color: #007bff;
+            }
+            
+            .thumbnail-wrapper:hover {
+                border-color: #0056b3;
+            }
+            
+            .image-thumbnails::-webkit-scrollbar {
+                height: 6px;
+            }
+            
+            .image-thumbnails::-webkit-scrollbar-track {
+                background: #f1f1f1;
+                border-radius: 10px;
+            }
+            
+            .image-thumbnails::-webkit-scrollbar-thumb {
+                background: #888;
+                border-radius: 10px;
+            }
+            
+            .image-thumbnails::-webkit-scrollbar-thumb:hover {
+                background: #555;
+            }
+            
             </style>
+            
+            <script>
+            // Change main product image
+            function changeMainImage(imageUrl, thumbnail) {
+                document.getElementById('mainProductImage').src = imageUrl;
+                
+                // Update active thumbnail
+                document.querySelectorAll('.thumbnail-wrapper').forEach(wrapper => {
+                    wrapper.classList.remove('active');
+                });
+                thumbnail.classList.add('active');
+            }
+            </script>
             @endpush
         </div>
     </div>
