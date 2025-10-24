@@ -1,0 +1,81 @@
+<?php
+
+namespace App\Repositories;
+
+use App\Models\Cart;
+use Illuminate\Database\Eloquent\Collection;
+
+class CartRepository extends BaseRepository
+{
+    public function __construct(Cart $model)
+    {
+        parent::__construct($model);
+    }
+
+    /**
+     * Get user's cart items
+     */
+    public function getUserCart(int $userId)
+    {
+        return $this->model
+            ->with('product')
+            ->where('user_id', $userId)
+            ->get();
+    }
+
+    /**
+     * Find cart item by user and product
+     */
+    public function findByUserAndProduct(int $userId, int $productId)
+    {
+        return $this->model
+            ->where('user_id', $userId)
+            ->where('product_id', $productId)
+            ->first();
+    }
+
+    /**
+     * Calculate cart total for user
+     */
+    public function calculateTotal(int $userId)
+    {
+        return $this->model
+            ->where('user_id', $userId)
+            ->whereHas('product', function ($query) {
+                $query->where('stock', '>', 0);
+            })
+            ->sum('total');
+    }
+
+    /**
+     * Get cart count for user
+     */
+    public function getCartCount(int $userId)
+    {
+        return $this->model
+            ->where('user_id', $userId)
+            ->whereHas('product', function ($query) {
+                $query->where('stock', '>', 0);
+            })
+            ->sum('quantity');
+    }
+
+    /**
+     * Clear user's cart
+     */
+    public function clearCart(int $userId)
+    {
+        return $this->model->where('user_id', $userId)->delete();
+    }
+
+    /**
+     * Update cart item quantity
+     */
+    public function updateQuantity(Cart $cart, int $quantity)
+    {
+        return $cart->update([
+            'quantity' => $quantity,
+            'total' => $cart->price * $quantity,
+        ]);
+    }
+}

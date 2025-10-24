@@ -3,15 +3,22 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
-use Illuminate\Http\Request;
+use App\Http\Requests\User\UpdateUserRequest;
+use App\Services\UserService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
 
 class AdminUserController extends Controller
 {
+    protected UserService $userService;
+
+    public function __construct(UserService $userService)
+    {
+        $this->userService = $userService;
+    }
     public function index(): View
     {
-        $users = User::orderBy('name')->paginate(15);
+        $users = $this->userService->getAllUsers(15);
         return view('admin.users.index', compact('users'));
     }
 
@@ -21,34 +28,21 @@ class AdminUserController extends Controller
         return view('admin.users.edit', compact('user'));
     }
 
-    public function update(Request $request, User $user): RedirectResponse
+    public function update(UpdateUserRequest $request, User $user): RedirectResponse
     {
-        $data = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'email', 'max:255', 'unique:users,email,' . $user->id],
-            'role' => ['required', 'in:user,admin'],
-            'is_active' => ['nullable', 'boolean'],
-        ]);
-
-        $user->update([
-            'name' => $data['name'],
-            'email' => $data['email'],
-            'role' => $data['role'],
-            'is_active' => (bool)($data['is_active'] ?? false),
-        ]);
-
+        $this->userService->updateUser($user, $request->validated());
         return redirect()->route('admin.users.index')->with('success', 'User updated successfully');
     }
 
     public function activate(User $user): RedirectResponse
     {
-        $user->update(['is_active' => true]);
+        $this->userService->activateUser($user);
         return back()->with('success', 'User activated successfully');
     }
 
     public function deactivate(User $user): RedirectResponse
     {
-        $user->update(['is_active' => false]);
+        $this->userService->deactivateUser($user);
         return back()->with('success', 'User deactivated successfully');
     }
 }

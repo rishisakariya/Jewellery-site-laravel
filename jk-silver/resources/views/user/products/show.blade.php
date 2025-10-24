@@ -278,11 +278,8 @@
                                 // Store current page URL to redirect back after login
                                 sessionStorage.setItem('redirectAfterLogin', window.location.href);
                                 
-                                // Show message and redirect to login with wishlist action
-                                showAlert('Please login to add items to your wishlist', 'info');
-                                setTimeout(function() {
-                                    window.location.href = '/login?redirect=' + encodeURIComponent(window.location.pathname) + '&wishlist_add=' + productSlug;
-                                }, 1000);
+                                // Redirect to login with wishlist action
+                                window.location.href = '/login?redirect=' + encodeURIComponent(window.location.pathname) + '&wishlist_add=' + productSlug;
                                 return;
                             }
 
@@ -300,10 +297,7 @@
                                 if (response.status === 401) {
                                     // User is not authenticated
                                     sessionStorage.setItem('redirectAfterLogin', window.location.href);
-                                    showAlert('Please login to add items to your wishlist', 'info');
-                                    setTimeout(function() {
-                                        window.location.href = '/login?redirect=' + encodeURIComponent(window.location.pathname) + '&wishlist_add=' + productSlug;
-                                    }, 1000);
+                                    window.location.href = '/login?redirect=' + encodeURIComponent(window.location.pathname) + '&wishlist_add=' + productSlug;
                                     return null;
                                 }
                                 return response.json();

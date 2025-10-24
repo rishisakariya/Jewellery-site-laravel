@@ -3,15 +3,23 @@
 namespace App\Http\Controllers;
 
 use App\Models\Category;
+use App\Http\Requests\Category\StoreCategoryRequest;
+use App\Http\Requests\Category\UpdateCategoryRequest;
+use App\Services\CategoryService;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class AdminCategoryController extends Controller
 {
+    protected CategoryService $categoryService;
+
+    public function __construct(CategoryService $categoryService)
+    {
+        $this->categoryService = $categoryService;
+    }
     public function index(): View
     {
-        $categories = Category::orderBy('name')->paginate(15);
+        $categories = $this->categoryService->getAllCategories(15);
         return view('admin.categories.index', compact('categories'));
     }
 
@@ -20,21 +28,13 @@ class AdminCategoryController extends Controller
         return view('admin.categories.create');
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(StoreCategoryRequest $request): RedirectResponse
     {
         try {
-            $data = $request->validate([
-                'name' => ['required', 'string', 'max:255'],
-                'slug' => ['nullable', 'string', 'max:255', 'unique:categories,slug'],
-                'description' => ['nullable', 'string'],
-                'image' => ['nullable', 'image', 'mimes:jpeg,png,jpg,gif', 'max:4096'],
-            ]);
-
-            if ($request->hasFile('image')) {
-                $data['image_path'] = $request->file('image')->store('categories', 'public');
-            }
-
-            Category::create($data);
+            $this->categoryService->createCategory(
+                $request->validated(),
+                $request->file('image')
+            );
             
             return redirect()
                 ->route('admin.categories.index')
@@ -53,25 +53,14 @@ class AdminCategoryController extends Controller
         return view('admin.categories.edit', compact('category'));
     }
 
-    public function update(Request $request, Category $category): RedirectResponse
+    public function update(UpdateCategoryRequest $request, Category $category): RedirectResponse
     {
         try {
-            $data = $request->validate([
-                'name' => ['required', 'string', 'max:255'],
-                'slug' => ['nullable', 'string', 'max:255', 'unique:categories,slug,' . $category->id],
-                'description' => ['nullable', 'string'],
-                'image' => ['nullable', 'image', 'mimes:jpeg,png,jpg,gif', 'max:4096'],
-            ]);
-
-            if ($request->hasFile('image')) {
-                // Delete old image if exists
-                if ($category->image_path && \Storage::disk('public')->exists($category->image_path)) {
-                    \Storage::disk('public')->delete($category->image_path);
-                }
-                $data['image_path'] = $request->file('image')->store('categories', 'public');
-            }
-
-            $category->update($data);
+            $this->categoryService->updateCategory(
+                $category,
+                $request->validated(),
+                $request->file('image')
+            );
             
             return redirect()
                 ->route('admin.categories.index')
@@ -88,12 +77,7 @@ class AdminCategoryController extends Controller
     public function destroy(Category $category): RedirectResponse
     {
         try {
-            // Delete associated image if exists
-            if ($category->image_path && \Storage::disk('public')->exists($category->image_path)) {
-                \Storage::disk('public')->delete($category->image_path);
-            }
-            
-            $category->delete();
+            $this->categoryService->deleteCategory($category);
             
             return redirect()
                 ->route('admin.categories.index')

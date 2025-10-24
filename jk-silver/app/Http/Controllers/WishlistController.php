@@ -3,20 +3,23 @@
 namespace App\Http\Controllers;
 
 use App\Models\Wishlist;
-use App\Models\Product;
+use App\Services\WishlistService;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 
 class WishlistController extends Controller
 {
+    protected WishlistService $wishlistService;
+
+    public function __construct(WishlistService $wishlistService)
+    {
+        $this->wishlistService = $wishlistService;
+    }
     /**
      * Display the wishlist.
      */
     public function index()
     {
-        $wishlistItems = Wishlist::with('product.category')
-            ->where('user_id', Auth::id())
-            ->get();
+        $wishlistItems = $this->wishlistService->getUserWishlist(auth()->id());
 
         return view('user.wishlist.index', compact('wishlistItems'));
     }
@@ -26,9 +29,7 @@ class WishlistController extends Controller
      */
     public function toggle(Request $request, $slug)
     {
-        $user = Auth::user();
-        
-        if (!$user) {
+        if (!auth()->check()) {
             if ($request->ajax()) {
                 return response()->json([
                     'success' => false,
@@ -38,40 +39,20 @@ class WishlistController extends Controller
             return back()->with('error', 'Please login to add items to wishlist.');
         }
 
-        // Find product by slug
-        $product = Product::where('slug', $slug)->firstOrFail();
+        $result = $this->wishlistService->toggleWishlist(auth()->id(), $slug);
 
-        $wishlistItem = Wishlist::where('user_id', $user->id)
-            ->where('product_id', $product->id)
-            ->first();
-
-        if ($wishlistItem) {
-            // Remove from wishlist
-            $wishlistItem->delete();
-            $isLiked = false;
-            $message = 'Removed from wishlist';
-        } else {
-            // Add to wishlist
-            Wishlist::create([
-                'user_id' => $user->id,
-                'product_id' => $product->id,
-            ]);
-            $isLiked = true;
-            $message = 'Added to wishlist';
+        if (!$result['success']) {
+            if ($request->ajax()) {
+                return response()->json($result, 404);
+            }
+            return back()->with('error', $result['message']);
         }
-
-        $wishlistCount = Wishlist::where('user_id', $user->id)->count();
 
         if ($request->ajax()) {
-            return response()->json([
-                'success' => true,
-                'is_liked' => $isLiked,
-                'message' => $message,
-                'wishlist_count' => $wishlistCount
-            ]);
+            return response()->json($result);
         }
 
-        return back()->with('success', $message);
+        return back()->with('success', $result['message']);
     }
 
     /**
@@ -82,7 +63,7 @@ class WishlistController extends Controller
         $wishlistItem = Wishlist::findOrFail($id);
         
         // Check if the wishlist item belongs to the authenticated user
-        if ($wishlistItem->user_id !== Auth::id()) {
+        if ($wishlistItem->user_id !== auth()->id()) {
             if ($request->ajax()) {
                 return response()->json([
                     'success' => false,
@@ -92,18 +73,12 @@ class WishlistController extends Controller
             abort(403, 'Unauthorized action.');
         }
         
-        $wishlistItem->delete();
-        
-        $wishlistCount = Wishlist::where('user_id', Auth::id())->count();
+        $result = $this->wishlistService->removeFromWishlist($wishlistItem);
 
         if ($request->ajax()) {
-            return response()->json([
-                'success' => true,
-                'message' => 'Removed from wishlist',
-                'wishlist_count' => $wishlistCount
-            ]);
+            return response()->json($result);
         }
 
-        return back()->with('success', 'Removed from wishlist');
+        return back()->with('success', $result['message']);
     }
 }

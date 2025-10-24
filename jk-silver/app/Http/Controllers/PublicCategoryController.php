@@ -2,31 +2,38 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Category;
+use App\Services\CategoryService;
 use Illuminate\View\View;
 
 class PublicCategoryController extends Controller
 {
+    protected CategoryService $categoryService;
+
+    public function __construct(CategoryService $categoryService)
+    {
+        $this->categoryService = $categoryService;
+    }
     public function index(): View
     {
-        $categories = Category::orderBy('name')->paginate(12); // Show 12 categories per page
+        $categories = $this->categoryService->getAllCategories(12);
         return view('user.categories.index', compact('categories'));
     }
 
     public function show(string $slug): View
     {
-        $category = Category::where('slug', $slug)->firstOrFail();
+        $data = $this->categoryService->getCategoryWithProducts($slug, 12);
         
-        // Get products with pagination
-        $products = $category->products()
-            ->where('is_active', true)
-            ->orderBy('name')
-            ->paginate(12);
-            
+        if (!$data) {
+            abort(404);
+        }
+        
         // Set the base URL for pagination
-        $products->withPath(route('categories.show', $slug));
+        $data['products']->withPath(route('categories.show', $slug));
             
-        return view('user.categories.show', compact('category', 'products'));
+        return view('user.categories.show', [
+            'category' => $data['category'],
+            'products' => $data['products']
+        ]);
     }
 }
 
