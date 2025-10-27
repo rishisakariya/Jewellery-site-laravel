@@ -12,7 +12,7 @@
                 <a class="text-white me-3 position-relative" href="{{ route('wishlist.index') }}" style="font-size: 1.1rem;">
                     <i class="fas fa-heart"></i>
                     @php
-                        $wishlistCount = \App\Models\Wishlist::where('user_id', auth()->id())->count();
+                        $wishlistCount = app(\App\Repositories\WishlistRepository::class)->getWishlistCount(auth()->id());
                     @endphp
                     @if ($wishlistCount > 0)
                         <span class="position-absolute top-0 start-100 translate-middle badge rounded-circle bg-danger"
@@ -30,7 +30,7 @@
                 <a class="text-white me-3 position-relative px-4" href="{{ route('cart.index') }}" style="font-size: 1.1rem;">
                     <i class="fas fa-shopping-cart"></i>
                     @php
-                        $cartCount = \App\Models\Cart::where('user_id', auth()->id())->count();
+                        $cartCount = app(\App\Repositories\CartRepository::class)->getCartCount(auth()->id());
                     @endphp
                     @if ($cartCount > 0)
                         <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger"
@@ -152,7 +152,7 @@
                             <div class="position-relative">
                                 <i class="fas fa-heart me-1"></i>
                                 @php
-                                    $wishlistCount = \App\Models\Wishlist::where('user_id', auth()->id())->count();
+                                    $wishlistCount = app(\App\Repositories\WishlistRepository::class)->getWishlistCount(auth()->id());
                                 @endphp
                                 @if ($wishlistCount > 0)
                                     <span
@@ -177,7 +177,7 @@
                             <div class="position-relative">
                                 <i class="fas fa-shopping-cart me-1"></i>
                                 @php
-                                    $cartCount = \App\Models\Cart::where('user_id', auth()->id())->count();
+                                    $cartCount = app(\App\Repositories\CartRepository::class)->getCartCount(auth()->id());
                                 @endphp
                                 @if ($cartCount > 0)
                                     <span

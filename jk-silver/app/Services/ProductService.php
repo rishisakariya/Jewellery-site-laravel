@@ -41,7 +41,6 @@ class ProductService
      */
     public function createProduct(array $data, $coverImage = null, $galleryImages = []): Product
     {
-        $data['is_active'] = (bool)($data['is_active'] ?? true);
         $product = $this->productRepository->create($data);
 
         // Handle cover image upload
@@ -52,7 +51,6 @@ class ProductService
                 'is_cover' => true,
                 'display_order' => 0,
             ]);
-            $product->update(['image_url' => $path]);
         }
 
         // Handle gallery images upload (up to 5)
@@ -76,8 +74,6 @@ class ProductService
      */
     public function updateProduct(Product $product, array $data, $coverImage = null, $galleryImages = [], array $deleteImages = []): bool
     {
-        $data['is_active'] = (bool)($data['is_active'] ?? $product->is_active);
-
         // Handle image deletions
         if (!empty($deleteImages)) {
             foreach ($deleteImages as $imageId) {
@@ -103,7 +99,6 @@ class ProductService
                 'is_cover' => true,
                 'display_order' => 0,
             ]);
-            $data['image_url'] = $path;
         }
 
         // Handle new gallery images
@@ -130,9 +125,18 @@ class ProductService
     }
 
     /**
-     * Delete a product
+     * Delete a product (soft delete - keep images for restoration)
      */
     public function deleteProduct(Product $product): bool
+    {
+        // Don't delete images on soft delete - keep them for restoration
+        return $this->productRepository->delete($product);
+    }
+
+    /**
+     * Permanently delete a product and its images
+     */
+    public function forceDeleteProduct(Product $product): bool
     {
         // Delete all associated images
         foreach ($product->images as $image) {
@@ -140,7 +144,7 @@ class ProductService
             $image->delete();
         }
 
-        return $this->productRepository->delete($product);
+        return $product->forceDelete();
     }
 
     /**
@@ -152,10 +156,36 @@ class ProductService
     }
 
     /**
-     * Get active products
+     * Get all products for public display
      */
-    public function getActiveProducts()
+    public function getPublicProducts()
     {
-        return $this->productRepository->getActiveProducts();
+        return $this->productRepository->getPublicProducts();
+    }
+
+    /**
+     * Get trashed products
+     */
+    public function getTrashedProducts(int $perPage = 15)
+    {
+        return Product::onlyTrashed()
+            ->where('is_trashed', true)
+            ->with('category')
+            ->orderBy('deleted_at', 'desc')
+            ->paginate($perPage);
+    }
+
+    /**
+     * Restore a soft-deleted product
+     */
+    public function restoreProduct(string $id): bool
+    {
+        $product = Product::withTrashed()->find($id);
+        
+        if (!$product) {
+            return false;
+        }
+
+        return $product->restore();
     }
 }

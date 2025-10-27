@@ -14,11 +14,23 @@ class ProductRepository extends BaseRepository
     }
 
     /**
+     * Filter products with only active categories
+     */
+    protected function withActiveCategory()
+    {
+        return $this->model
+            ->where('is_trashed', false)
+            ->whereHas('category', function ($q) {
+                $q->whereNull('deleted_at')->where('is_trashed', false);
+            });
+    }
+
+    /**
      * Get products with category
      */
     public function getAllWithCategory(int $perPage = 15)
     {
-        return $this->model
+        return $this->withActiveCategory()
             ->with('category')
             ->orderBy('name')
             ->paginate($perPage);
@@ -29,15 +41,15 @@ class ProductRepository extends BaseRepository
      */
     public function findBySlug(string $slug)    
     {
-        return $this->model->where('slug', $slug)->first();
+        return $this->model->where('slug', $slug)->where('is_trashed', false)->first();
     }
 
     /**
-     * Get active products
+     * Get all products for public display
      */
-    public function getActiveProducts()
+    public function getPublicProducts()
     {
-        return $this->model->where('is_active', true)->get();
+        return $this->withActiveCategory()->get();
     }
 
     /**
@@ -45,9 +57,8 @@ class ProductRepository extends BaseRepository
      */
     public function getByCategory(int $categoryId, int $perPage = 15)
     {
-        return $this->model
+        return $this->withActiveCategory()
             ->where('category_id', $categoryId)
-            ->where('is_active', true)
             ->paginate($perPage);
     }
 
@@ -56,9 +67,8 @@ class ProductRepository extends BaseRepository
      */
     public function getInStock()
     {
-        return $this->model
+        return $this->withActiveCategory()
             ->where('stock', '>', 0)
-            ->where('is_active', true)
             ->get();
     }
 

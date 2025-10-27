@@ -2,15 +2,17 @@
 
 namespace App\Models;
 
+use App\Traits\HasUserTracking;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Str;
 
 class Product extends Model
 {
-    use HasFactory;
+    use HasFactory, SoftDeletes, HasUserTracking;
 
     protected $fillable = [
         'category_id',
@@ -19,9 +21,22 @@ class Product extends Model
         'description',
         'price',
         'stock',
-        'image_url',
-        'is_active',
+        'is_trashed',
     ];
+
+    protected $appends = ['image_url'];
+
+    protected $casts = [
+        'is_trashed' => 'boolean',
+    ];
+
+    /**
+     * Get the product's cover image URL
+     */
+    public function getImageUrlAttribute(): ?string
+    {
+        return $this->coverImage?->image_url;
+    }
 
     public function category(): BelongsTo
     {
@@ -50,6 +65,21 @@ class Product extends Model
                 $product->slug = Str::slug($product->name);
             }
         });
+
+        static::deleting(function (Product $product) {
+            $product->is_trashed = true;
+            $product->saveQuietly();
+        });
+    }
+
+    /**
+     * Restore a soft-deleted product
+     */
+    public function restore()
+    {
+        $this->is_trashed = false;
+        $this->save();
+        return parent::restore();
     }
 }
 

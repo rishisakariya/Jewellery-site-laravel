@@ -20,6 +20,12 @@ class WishlistRepository extends BaseRepository
         return $this->model
             ->with('product.category')
             ->where('user_id', $userId)
+            ->whereHas('product', function ($query) {
+                $query->where('is_trashed', false)
+                      ->whereHas('category', function ($q) {
+                          $q->where('is_trashed', false);
+                      });
+            })
             ->get();
     }
 
@@ -42,6 +48,12 @@ class WishlistRepository extends BaseRepository
         return $this->model
             ->where('user_id', $userId)
             ->where('product_id', $productId)
+            ->whereHas('product', function ($query) {
+                $query->where('is_trashed', false)
+                      ->whereHas('category', function ($q) {
+                          $q->where('is_trashed', false);
+                      });
+            })
             ->exists();
     }
 
@@ -50,7 +62,15 @@ class WishlistRepository extends BaseRepository
      */
     public function getWishlistCount(int $userId)
     {
-        return $this->model->where('user_id', $userId)->count();
+        return $this->model
+            ->where('user_id', $userId)
+            ->whereHas('product', function ($query) {
+                $query->where('is_trashed', false)
+                      ->whereHas('category', function ($q) {
+                          $q->where('is_trashed', false);
+                      });
+            })
+            ->count();
     }
 
     /**

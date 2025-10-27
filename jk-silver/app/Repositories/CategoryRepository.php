@@ -17,7 +17,7 @@ class CategoryRepository extends BaseRepository
      */
     public function getAllOrdered()
     {
-        return $this->model->orderBy('name')->get();
+        return $this->model->where('is_trashed', false)->orderBy('name')->get();
     }
 
     /**
@@ -25,7 +25,7 @@ class CategoryRepository extends BaseRepository
      */
     public function findBySlug(string $slug)
     {
-        return $this->model->where('slug', $slug)->first();
+        return $this->model->where('slug', $slug)->where('is_trashed', false)->first();
     }
 
     /**
@@ -33,7 +33,7 @@ class CategoryRepository extends BaseRepository
      */
     public function getActiveCategories()
     {
-        return $this->model->where('is_active', true)->orderBy('name')->get();
+        return $this->model->where('is_active', true)->where('is_trashed', false)->orderBy('name')->get();
     }
 
     /**
@@ -42,6 +42,7 @@ class CategoryRepository extends BaseRepository
     public function getCategoriesWithProductCount()
     {
         return $this->model
+            ->where('is_trashed', false)
             ->withCount('products')
             ->orderBy('name')
             ->get();

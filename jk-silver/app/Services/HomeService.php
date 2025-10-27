@@ -30,7 +30,7 @@ class HomeService
         $categories = $this->categoryRepository->getAllOrdered();
         
         $latestProducts = $this->productRepository
-            ->getActiveProducts()
+            ->getPublicProducts()
             ->sortByDesc('created_at')
             ->take(12);
         

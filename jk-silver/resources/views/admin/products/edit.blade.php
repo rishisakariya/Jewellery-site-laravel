@@ -117,12 +117,6 @@
             @endif
         </div>
         
-        <div class="mb-3 form-check">
-            <input type="checkbox" name="is_active" class="form-check-input" id="is_active" 
-                   value="1" @checked(old('is_active', $product->is_active))>
-            <label class="form-check-label" for="is_active">Active</label>
-        </div>
-        
         <div class="d-flex justify-content-between">
             <button type="submit" class="btn btn-dark">
                 <i class="fas fa-save mr-1"></i> Save Changes

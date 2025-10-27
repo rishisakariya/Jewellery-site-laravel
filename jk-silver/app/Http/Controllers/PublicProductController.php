@@ -23,8 +23,8 @@ class PublicProductController extends Controller
     {
         $search = $request->input('search');
         
-        // Get active products with search
-        $products = $this->productService->getActiveProducts()
+        // Get all products with search
+        $products = $this->productService->getPublicProducts()
             ->when($search, function ($collection, $search) {
                 return $collection->filter(function ($product) use ($search) {
                     return stripos($product->name, $search) !== false ||
@@ -63,7 +63,7 @@ class PublicProductController extends Controller
     {
         $product = $this->productService->getProductBySlug($slug);
         
-        if (!$product || !$product->is_active) {
+        if (!$product) {
             abort(404);
         }
         

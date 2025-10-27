@@ -28,6 +28,12 @@ class AdminProductController extends Controller
         return view('admin.products.index', compact('products'));
     }
 
+    public function trashed(): View
+    {
+        $products = $this->productService->getTrashedProducts(15);
+        return view('admin.products.trashed', compact('products'));
+    }
+
     public function create(): View
     {
         $categories = $this->categoryRepository->getAllOrdered();
@@ -97,6 +103,28 @@ class AdminProductController extends Controller
             return redirect()
                 ->route('admin.products.index')
                 ->with('error', 'Error deleting product: ' . $e->getMessage());
+        }
+    }
+
+    public function restore(string $id): RedirectResponse
+    {
+        try {
+            $restored = $this->productService->restoreProduct($id);
+            
+            if ($restored) {
+                return redirect()
+                    ->route('admin.products.index')
+                    ->with('success', 'Product restored successfully!');
+            }
+            
+            return redirect()
+                ->back()
+                ->with('error', 'Product not found.');
+                
+        } catch (\Exception $e) {
+            return redirect()
+                ->back()
+                ->with('error', 'Error restoring product: ' . $e->getMessage());
         }
     }
 }

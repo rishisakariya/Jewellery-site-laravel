@@ -28,7 +28,6 @@ class StoreProductRequest extends FormRequest
             'stock' => ['required', 'integer', 'min:0'],
             'cover_image' => ['required', 'image', 'mimes:jpeg,png,jpg,gif', 'max:2048'],
             'gallery_images.*' => ['nullable', 'image', 'mimes:jpeg,png,jpg,gif', 'max:2048'],
-            'is_active' => ['nullable', 'boolean'],
         ];
     }
 

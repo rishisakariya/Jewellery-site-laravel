@@ -3,7 +3,10 @@
 @section('content')
     <div class="d-flex flex-column flex-md-row align-items-start align-items-md-center justify-content-between mb-3 gap-2">
         <h1 class="h4 m-0 mb-2 mb-md-0">Products</h1>
-        <a href="{{ route('admin.products.create') }}" class="btn btn-dark"><i class="fa fa-plus mr-1"></i>New Product</a>
+        <div class="d-flex gap-2">
+            <a href="{{ route('admin.products.trashed') }}" class="btn btn-outline-secondary"><i class="fa fa-trash mr-1"></i>Trashed</a>
+            <a href="{{ route('admin.products.create') }}" class="btn btn-dark"><i class="fa fa-plus mr-1"></i>New Product</a>
+        </div>
     </div>
     <div class="card p-0">
         <!-- Mobile cards -->
@@ -42,7 +45,8 @@
                         </form>
                     </div>
                 </div>
-            @empty
+             @empty
+                <div class="p-3 text-center text-muted">No Products yet</div>
             @endforelse
         </div>
 
@@ -97,6 +101,7 @@
                     </td>
                 </tr>
                 @empty
+                 <tr><td colspan="7" class="text-center text-muted">No Products yet.</td></tr>
                 @endforelse
             </tbody>
         </table>

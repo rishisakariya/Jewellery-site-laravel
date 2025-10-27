@@ -37,7 +37,7 @@ Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
 // Public catalog
 Route::get('/categories', [PublicCategoryController::class, 'index'])->name('categories.index');
-Route::get('/category/{slug}', [PublicCategoryController::class, 'show'])->name('categories.show');
+Route::get('/categories/{slug}', [PublicCategoryController::class, 'show'])->name('categories.show');
 Route::get('/products', [PublicProductController::class, 'index'])->name('products.index');
 Route::get('/product/{slug}', [PublicProductController::class, 'show'])->name('products.show');
 
@@ -72,18 +72,22 @@ Route::middleware(['auth', 'active', 'admin'])->prefix('admin')->name('admin.')-
     Route::get('/', function () { return view('admin.dashboard.index'); })->name('dashboard');
 
     Route::get('/categories', [AdminCategoryController::class, 'index'])->name('categories.index');
+    Route::get('/categories/trashed', [AdminCategoryController::class, 'trashed'])->name('categories.trashed');
     Route::get('/categories/create', [AdminCategoryController::class, 'create'])->name('categories.create');
     Route::post('/categories', [AdminCategoryController::class, 'store'])->name('categories.store');
     Route::get('/categories/{category}/edit', [AdminCategoryController::class, 'edit'])->name('categories.edit');
     Route::put('/categories/{category}', [AdminCategoryController::class, 'update'])->name('categories.update');
     Route::delete('/categories/{category}', [AdminCategoryController::class, 'destroy'])->name('categories.destroy');
+    Route::post('/categories/{id}/restore', [AdminCategoryController::class, 'restore'])->name('categories.restore');
 
     Route::get('/products', [AdminProductController::class, 'index'])->name('products.index');
+    Route::get('/products/trashed', [AdminProductController::class, 'trashed'])->name('products.trashed');
     Route::get('/products/create', [AdminProductController::class, 'create'])->name('products.create');
     Route::post('/products', [AdminProductController::class, 'store'])->name('products.store');
     Route::get('/products/{product}/edit', [AdminProductController::class, 'edit'])->name('products.edit');
     Route::put('/products/{product}', [AdminProductController::class, 'update'])->name('products.update');
     Route::delete('/products/{product}', [AdminProductController::class, 'destroy'])->name('products.destroy');
+    Route::post('/products/{id}/restore', [AdminProductController::class, 'restore'])->name('products.restore');
 
     // Users
     Route::get('/users', [AdminUserController::class, 'index'])->name('users.index');

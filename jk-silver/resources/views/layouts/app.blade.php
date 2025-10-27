@@ -638,7 +638,8 @@
             document.querySelectorAll('.mobile-nav-link').forEach(link => {
                 link.addEventListener('click', function(e) {
                     // Only prevent default if it's not a hash link
-                    if (!this.getAttribute('href').startsWith('#')) {
+                    const href = this.getAttribute('href');
+                    if (href && !href.startsWith('#')) {
                         e.preventDefault();
                         // Add a small delay to allow the menu to close smoothly
                         closeMobileMenu();

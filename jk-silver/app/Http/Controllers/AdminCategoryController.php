@@ -23,6 +23,12 @@ class AdminCategoryController extends Controller
         return view('admin.categories.index', compact('categories'));
     }
 
+    public function trashed(): View
+    {
+        $categories = $this->categoryService->getTrashedCategories(15);
+        return view('admin.categories.trashed', compact('categories'));
+    }
+
     public function create(): View
     {
         return view('admin.categories.create');
@@ -89,6 +95,26 @@ class AdminCategoryController extends Controller
                 ->with('error', 'Error deleting category: ' . $e->getMessage());
         }
     }
+
+    public function restore(string $id): RedirectResponse
+    {
+        try {
+            $restored = $this->categoryService->restoreCategory($id);
+            
+            if ($restored) {
+                return redirect()
+                    ->route('admin.categories.index')
+                    ->with('success', 'Category restored successfully!');
+            }
+            
+            return redirect()
+                ->back()
+                ->with('error', 'Category not found.');
+                
+        } catch (\Exception $e) {
+            return redirect()
+                ->back()
+                ->with('error', 'Error restoring category: ' . $e->getMessage());
+        }
+    }
 }
-
-

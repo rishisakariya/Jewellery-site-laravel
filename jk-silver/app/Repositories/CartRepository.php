@@ -20,6 +20,12 @@ class CartRepository extends BaseRepository
         return $this->model
             ->with('product')
             ->where('user_id', $userId)
+            ->whereHas('product', function ($query) {
+                $query->where('is_trashed', false)
+                      ->whereHas('category', function ($q) {
+                          $q->where('is_trashed', false);
+                      });
+            })
             ->get();
     }
 
@@ -42,7 +48,11 @@ class CartRepository extends BaseRepository
         return $this->model
             ->where('user_id', $userId)
             ->whereHas('product', function ($query) {
-                $query->where('stock', '>', 0);
+                $query->where('stock', '>', 0)
+                      ->where('is_trashed', false)
+                      ->whereHas('category', function ($q) {
+                          $q->where('is_trashed', false);
+                      });
             })
             ->sum('total');
     }
@@ -55,7 +65,11 @@ class CartRepository extends BaseRepository
         return $this->model
             ->where('user_id', $userId)
             ->whereHas('product', function ($query) {
-                $query->where('stock', '>', 0);
+                $query->where('stock', '>', 0)
+                      ->where('is_trashed', false)
+                      ->whereHas('category', function ($q) {
+                          $q->where('is_trashed', false);
+                      });
             })
             ->sum('quantity');
     }
