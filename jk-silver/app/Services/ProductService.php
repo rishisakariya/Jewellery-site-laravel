@@ -188,4 +188,12 @@ class ProductService
 
         return $product->restore();
     }
+
+    /**
+     * Search products by query
+     */
+    public function searchProducts(string $query)
+    {
+        return $this->productRepository->searchProducts($query);
+    }
 }

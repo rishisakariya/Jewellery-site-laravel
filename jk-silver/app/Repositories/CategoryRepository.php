@@ -33,7 +33,7 @@ class CategoryRepository extends BaseRepository
      */
     public function getActiveCategories()
     {
-        return $this->model->where('is_active', true)->where('is_trashed', false)->orderBy('name')->get();
+        return $this->model->where('is_trashed', false)->orderBy('name')->get();
     }
 
     /**

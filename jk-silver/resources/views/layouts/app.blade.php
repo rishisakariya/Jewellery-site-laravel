@@ -15,6 +15,89 @@
     <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
     <link rel="stylesheet" href="/css/site.css">
     <style>
+        /* Responsive Navbar Styles */
+        @media (min-width: 992px) and (max-width: 1199px) {
+            /* Tablet/Small Desktop - 992px to 1199px */
+            .navbar .nav-item {
+                margin-left: 0.25rem !important;
+                margin-right: 0.25rem !important;
+            }
+            .navbar .nav-link {
+                padding-left: 0.5rem !important;
+                padding-right: 0.5rem !important;
+                font-size: 0.9rem;
+            }
+            .search-input {
+                width: 160px !important;
+            }
+            .search-input.focused,
+            .search-input:focus {
+                width: 180px !important;
+            }
+            .navbar-nav.ms-auto {
+                padding-left: 0.25rem !important;
+                padding-right: 0.25rem !important;
+            }
+            .navbar-nav.ms-auto .nav-item {
+                margin-left: 0.25rem !important;
+                margin-right: 0.25rem !important;
+            }
+            .navbar-nav.ms-auto .nav-item:last-child {
+                padding-right: 0 !important;
+            }
+            .btn-outline-dark {
+                padding-left: 0.75rem !important;
+                padding-right: 0.75rem !important;
+                font-size: 0.85rem;
+            }
+            .btn-outline-dark .fa-user {
+                margin-right: 0.25rem !important;
+            }
+            .btn-outline-dark .fa-sign-out-alt {
+                margin-right: 0.25rem !important;
+            }
+        }
+
+        @media (min-width: 1200px) and (max-width: 1440px) {
+            /* Medium Desktop - 1200px to 1440px */
+            .navbar .nav-item {
+                margin-left: 0.35rem !important;
+                margin-right: 0.35rem !important;
+            }
+            .navbar .nav-link {
+                padding-left: 0.6rem !important;
+                padding-right: 0.6rem !important;
+                font-size: 0.95rem;
+            }
+            .search-input {
+                width: 170px !important;
+            }
+            .search-input.focused,
+            .search-input:focus {
+                width: 190px !important;
+            }
+            .navbar-nav.ms-auto {
+                padding-left: 0.5rem !important;
+                padding-right: 0.5rem !important;
+            }
+            .navbar-nav.ms-auto .nav-item {
+                margin-left: 0.35rem !important;
+                margin-right: 0.35rem !important;
+            }
+            .navbar-nav.ms-auto .nav-item:last-child {
+                padding-right: 0.25rem !important;
+            }
+            .btn-outline-dark {
+                padding-left: 0.9rem !important;
+                padding-right: 0.9rem !important;
+                font-size: 0.9rem;
+            }
+            .btn-outline-dark .fa-user,
+            .btn-outline-dark .fa-sign-out-alt {
+                margin-right: 0.3rem !important;
+            }
+        }
+
         /* Body and HTML for sticky footer */
         html, body {
             height: 100%;
@@ -535,8 +618,8 @@
     @stack('styles')
 </head>
 
-<body class="{{ in_array(request()->route()->getName(), ['login', 'register']) ? 'auth-page' : '' }}">
-    @if (!in_array(request()->route()->getName(), ['login', 'register']))
+<body class="{{ in_array(request()->route()->getName(), ['login', 'register', 'password.request', 'password.reset.form']) ? 'auth-page' : '' }}">
+    @if (!in_array(request()->route()->getName(), ['login', 'register', 'password.request', 'password.reset.form']))
         @include('partials.navbar')
     @endif
 
@@ -630,7 +713,22 @@
                 e.stopPropagation();
                 openMobileMenu();
             });
-
+            
+            // Mobile search toggle - open sidebar and focus on search
+            const mobileSearchToggle = document.getElementById('mobileSearchToggle');
+            if (mobileSearchToggle) {
+                mobileSearchToggle.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    openMobileMenu();
+                    // Focus on search input after sidebar opens
+                    setTimeout(() => {
+                        const searchInput = mobileSidebar.querySelector('input[name="q"]');
+                        if (searchInput) {
+                            searchInput.focus();
+                        }
+                    }, 300);
+                });
+            }
             mobileMenuClose.addEventListener('click', closeMobileMenu);
             mobileOverlay.addEventListener('click', closeMobileMenu);
 
@@ -696,7 +794,7 @@
         });
     </script>
 
-    @if (!in_array(request()->route()->getName(), ['login', 'register']))
+    @if (!in_array(request()->route()->getName(), ['login', 'register', 'password.request', 'password.reset.form']))
         @include('partials.footer')
     @endif
 

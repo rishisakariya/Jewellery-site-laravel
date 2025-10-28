@@ -10,6 +10,7 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
 use App\Models\Cart;
+use App\Models\PasswordReset;
 
 class User extends Authenticatable
 {
@@ -59,5 +60,29 @@ class User extends Authenticatable
     public function cartItems()
     {
         return $this->hasMany(Cart::class, 'user_id');
+    }
+
+    /**
+     * Get the contacts for the user.
+     */
+    public function contacts()
+    {
+        return $this->hasMany(Contact::class);
+    }
+
+    /**
+     * Get the password reset records for the user.
+     */
+    public function passwordReset()
+    {
+        return $this->hasMany(PasswordReset::class);
+    }
+
+    /**
+     * Get the latest valid password reset record for the user.
+     */
+    public function latestPasswordReset()
+    {
+        return $this->hasOne(PasswordReset::class)->latestOfMany()->valid();
     }
 }

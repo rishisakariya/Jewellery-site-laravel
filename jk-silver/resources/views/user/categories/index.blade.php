@@ -2,7 +2,7 @@
 
 @push('styles')
     <style>
-        .category-card {
+        /* .category-card {
             transition: transform 0.3s ease, box-shadow 0.3s ease;
             height: 100%;
         }
@@ -18,9 +18,9 @@
             -webkit-line-clamp: 3;
             -webkit-box-orient: vertical;
             overflow: hidden;
-        }
+        } */
 
-        @media (max-width: 767.98px) {
+        /* @media (max-width: 767.98px) {
             .category-card {
                 margin-bottom: 1.5rem;
             }
@@ -29,7 +29,7 @@
                 min-height: auto;
                 -webkit-line-clamp: 2;
             }
-        }
+        } */
     </style>
 @endpush
 
@@ -42,32 +42,31 @@
         </div>
     </div>
     <div class="container my-5">
-
         <!-- Categories Grid -->
         <div class="row">
             @forelse($categories as $category)
                 <!-- Mobile View -->
-                <div class="col-6 d-md-none mb-4 px-2" data-aos="zoom-in" data-aos-delay="{{ $loop->index * 100 }}">
-                    <div class="card h-100 border-0 shadow-sm" style="height: 340px;">
-                        @if ($category->image_path)
-                            <img src="{{ asset('storage/' . $category->image_path) }}" class="card-img-top"
-                                alt="{{ $category->name }}" style="height: 200px; width: 100%; object-fit: cover;">
-                        @else
-                            <div class="bg-light d-flex align-items-center justify-content-center"
-                                style="height: 200px; width: 100%;">
-                                <i class="fa fa-image fa-3x text-muted"></i>
+                 <div class="col-6 d-md-none mb-4 px-1" data-aos="zoom-in" data-aos-delay="{{ $loop->index * 100 }}">
+                        <div class="card h-100 border-0 shadow-sm" style="height: 340px;">
+                            @if ($category->image_path)
+                                <img src="{{ asset('storage/' . $category->image_path) }}" class="card-img-top"
+                                    alt="{{ $category->name }}" style="height: 200px; width: 100%; object-fit: cover;">
+                            @else
+                                <div class="bg-light d-flex align-items-center justify-content-center"
+                                    style="height: 200px; width: 100%;">
+                                    <i class="fa fa-image fa-3x text-muted"></i>
+                                </div>
+                            @endif
+                            <div class="card-body d-flex flex-column p-2">
+                                <p class="card-title mb-2 text-truncate" style="font-size: 1rem;">{{ $category->name }}
+                                </p>
+                                <a href="{{ route('categories.show', $category->slug) }}"
+                                    class="btn btn-outline-dark w-100 mb-1">Collections <i
+                                        class="fas fa-arrow-right ms-3"></i>
+                                </a>
                             </div>
-                        @endif
-                        <div class="card-body d-flex flex-column p-2">
-                            <p class="card-title mb-2 text-truncate" style="font-size: 1.3rem;">{{ $category->name }}
-                            </p>
-                            <a href="{{ route('categories.show', $category->slug) }}"
-                                class="btn btn-outline-dark w-100 mb-1">View Collections <i
-                                    class="fas fa-arrow-right ms-3"></i>
-                            </a>
                         </div>
                     </div>
-                </div>
 
                 <!-- Desktop View -->
                 <div class="col-md-6 d-none d-md-block mb-4" data-aos="fade-up" data-aos-delay="{{ $loop->index * 150 }}">

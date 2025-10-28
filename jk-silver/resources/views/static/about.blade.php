@@ -10,7 +10,7 @@
                     <p class="lead text-muted mb-4">Crafting timeless silver jewelry with passion and precision since 2010.</p>
                 </div>
                 <div class="col-lg-6" data-aos="fade-up" data-aos-duration="800" data-aos-delay="100">
-                    <img src="{{ asset('images/about-hero.jpg') }}" alt="Handcrafted Silver Jewelry" class="img-fluid rounded shadow">
+                    <img src="{{ asset('storage/about/about-hero.jpg') }}" alt="Handcrafted Silver Jewelry" class="img-fluid rounded shadow">
                 </div>
             </div>
         </div>
@@ -67,7 +67,7 @@
             <div class="row">
                 <div class="col-md-4 mb-4" data-aos="flip-left" data-aos-delay="100">
                     <div class="card border-0 shadow-sm h-100">
-                        <img src="{{ asset('images/team-1.jpg') }}" class="card-img-top" alt="Master Jeweler">
+                        <img src="{{ asset('storage/about/team-1.jpg') }}" class="card-img-top" alt="Master Jeweler">
                         <div class="card-body text-center">
                             <h5 class="card-title mb-1">Rajesh Kumar</h5>
                             <p class="text-muted small mb-3">Master Jeweler</p>
@@ -77,7 +77,7 @@
                 </div>
                 <div class="col-md-4 mb-4" data-aos="flip-left" data-aos-delay="200">
                     <div class="card border-0 shadow-sm h-100">
-                        <img src="{{ asset('images/team-2.jpg') }}" class="card-img-top" alt="Design Director">
+                        <img src="{{ asset('storage/about/team-2.jpg') }}" class="card-img-top" alt="Design Director">
                         <div class="card-body text-center">
                             <h5 class="card-title mb-1">Priya Sharma</h5>
                             <p class="text-muted small mb-3">Design Director</p>
@@ -87,7 +87,7 @@
                 </div>
                 <div class="col-md-4 mb-4" data-aos="flip-left" data-aos-delay="300">
                     <div class="card border-0 shadow-sm h-100">
-                        <img src="{{ asset('images/team-3.jpg') }}" class="card-img-top" alt="Quality Control">
+                        <img src="{{ asset('storage/about/team-3.jpg') }}" class="card-img-top" alt="Quality Control">
                         <div class="card-body text-center">
                             <h5 class="card-title mb-1">Amit Patel</h5>
                             <p class="text-muted small mb-3">Quality Control</p>
@@ -119,7 +119,7 @@
                             </div>
                             <p class="card-text text-muted mb-4">"The quality of the silver is exceptional. I've been wearing my necklace every day for months and it still looks brand new!"</p>
                             <div class="d-flex align-items-center">
-                                <div class="rounded-circle bg-light me-3" style="width: 50px; height: 50px;"></div>
+                                {{-- <div class="rounded-circle bg-light me-3" style="width: 50px; height: 50px;"></div> --}}
                                 <div>
                                     <h6 class="mb-0">Anjali Mehta</h6>
                                     <small class="text-muted">Mumbai</small>
@@ -140,7 +140,7 @@
                             </div>
                             <p class="card-text text-muted mb-4">"Beautiful craftsmanship and excellent customer service. The earrings I ordered were even more stunning in person than in the photos."</p>
                             <div class="d-flex align-items-center">
-                                <div class="rounded-circle bg-light me-3" style="width: 50px; height: 50px;"></div>
+                                {{-- <div class="rounded-circle bg-light me-3" style="width: 50px; height: 50px;"></div> --}}
                                 <div>
                                     <h6 class="mb-0">Rahul Verma</h6>
                                     <small class="text-muted">Delhi</small>
@@ -161,7 +161,7 @@
                             </div>
                             <p class="card-text text-muted mb-4">"I'm so impressed with the attention to detail in every piece. The bracelet was a perfect gift for my wife's anniversary."</p>
                             <div class="d-flex align-items-center">
-                                <div class="rounded-circle bg-light me-3" style="width: 50px; height: 50px;"></div>
+                                {{-- <div class="rounded-circle bg-light me-3" style="width: 50px; height: 50px;"></div> --}}
                                 <div>
                                     <h6 class="mb-0">Vikram Singh</h6>
                                     <small class="text-muted">Bangalore</small>

@@ -45,7 +45,7 @@
                         <div class="mb-3">
                             <div class="d-flex justify-content-between align-items-center">
                                 <label for="password" class="form-label">Password</label>
-                                <a href="#" class="text-decoration-none small text-muted" style="font-family: inherit;">
+                                <a href="{{ route('password.request') }}" class="text-decoration-none small text-muted" style="font-family: inherit;">
                                     Forgot password?
                                 </a>
                             </div>

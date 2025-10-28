@@ -71,6 +71,13 @@ class AuthController extends Controller
             if ($this->authService->login($credentials, $remember)) {
                 $request->session()->regenerate();
                 
+                // Mark password reset as complete (is_active = 1) if user just reset password
+                $user = auth()->user();
+                $latestReset = $user->passwordReset()->inactive()->latest()->first();
+                if ($latestReset && $latestReset->created_at->greaterThan(now()->subHours(24))) {
+                    $latestReset->update(['is_active' => 1]);
+                }
+                
                 // Handle post-login actions (wishlist/cart)
                 $messages = $this->authService->handlePostLoginActions(
                     $request->input('wishlist_add'),

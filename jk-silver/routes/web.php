@@ -12,6 +12,9 @@ use App\Http\Controllers\UserDashboardController;
 use App\Http\Controllers\AdminBannerController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\WishlistController;
+use App\Http\Controllers\ContactController;
+use App\Http\Controllers\AdminContactController;
+use App\Http\Controllers\PasswordResetController;
 
 /*
 |--------------------------------------------------------------------------
@@ -27,6 +30,7 @@ use App\Http\Controllers\WishlistController;
 Route::get('/', HomeController::class)->name('home');
 Route::view('/about', 'static.about')->name('about');
 Route::view('/contact', 'static.contact')->name('contact');
+// Route::post('/contact', [ContactController::class, 'store'])->name('contact.store')->middleware('auth');
 
 // Auth
 Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
@@ -35,10 +39,18 @@ Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
 Route::post('/login', [AuthController::class, 'login'])->name('login.post');
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
+// Password Reset
+Route::get('/password/reset', [PasswordResetController::class, 'showRequestForm'])->name('password.request');
+Route::post('/password/send-otp', [PasswordResetController::class, 'sendOtp'])->name('password.send-otp');
+Route::get('/password/reset/verify', [PasswordResetController::class, 'showResetForm'])->name('password.reset.form');
+Route::post('/password/resend-otp', [PasswordResetController::class, 'resendOtp'])->name('password.resend-otp');
+Route::post('/password/update', [PasswordResetController::class, 'reset'])->name('password.update');
+
 // Public catalog
 Route::get('/categories', [PublicCategoryController::class, 'index'])->name('categories.index');
 Route::get('/categories/{slug}', [PublicCategoryController::class, 'show'])->name('categories.show');
 Route::get('/products', [PublicProductController::class, 'index'])->name('products.index');
+Route::get('/products/search', [PublicProductController::class, 'search'])->name('products.search');
 Route::get('/product/{slug}', [PublicProductController::class, 'show'])->name('products.show');
 
 // Cart Routes
@@ -57,6 +69,9 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/checkout', function () {
         return view('user.checkout.index');
     })->name('checkout');
+
+    //contact
+    Route::post('/contact', [ContactController::class, 'store'])->name('contact.store');
 });
 
 
@@ -97,4 +112,9 @@ Route::middleware(['auth', 'active', 'admin'])->prefix('admin')->name('admin.')-
     Route::post('/users/{user}/demote', [AdminUserController::class, 'demote'])->name('users.demote');
     Route::post('/users/{user}/activate', [AdminUserController::class, 'activate'])->name('users.activate');
     Route::post('/users/{user}/deactivate', [AdminUserController::class, 'deactivate'])->name('users.deactivate');
+
+    // Contacts
+    Route::get('/contacts', [AdminContactController::class, 'index'])->name('contacts.index');
+    Route::get('/contacts/{contact}', [AdminContactController::class, 'show'])->name('contacts.show');
 });
+

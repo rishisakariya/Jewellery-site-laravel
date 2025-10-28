@@ -177,17 +177,17 @@
                                             </div>
                                         </div>
                                         <div class="col-4">
-                                            <h5 class="mb-1 text-truncate">{{ $item->product->name }}</h5>
+                                            <h5 class="mb-1" style="overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.3;">{{ $item->product->name }}</h5>
                                             <p class="text-muted small mb-0">{{ $item->product->category->name }}</p>
-                                            <span class="stock-badge" data-cart-id="{{ $item->id }}" data-stock="{{ $item->product->stock }}">
+                                            <div class="stock-badge mt-1" data-cart-id="{{ $item->id }}" data-stock="{{ $item->product->stock }}" style="max-width: 100%; overflow-wrap: break-word; word-wrap: break-word;">
                                                 @if($isOutOfStock)
-                                                    <span class="badge bg-danger">Out of Stock</span>
+                                                    <span class="badge bg-danger" style="font-size: 0.75rem; white-space: normal;">Out of Stock</span>
                                                 @elseif($isInsufficientStock)
-                                                    <span class="badge bg-warning text-dark">Only {{ $item->product->stock }} left</span>
+                                                    <span class="badge bg-warning text-dark" style="font-size: 0.75rem; white-space: normal;">Only {{ $item->product->stock }} left</span>
                                                 @elseif($isMaxQuantity)
-                                                    <span class="badge bg-warning text-dark">Maximum quantity reached</span>
+                                                    <span class="badge bg-warning text-dark" style="font-size: 0.75rem; white-space: normal;">Max quantity reached</span>
                                                 @endif
-                                            </span>
+                                            </div>
                                         </div>
                                         <div class="col-3">
                                             <div class="d-flex align-items-center justify-content-center">
@@ -271,8 +271,8 @@
                             <!-- Product Info -->
                             <div class="col-8">
                                 <div class="d-flex justify-content-between">
-                                    <div>
-                                        <h6 class="mb-1">{{ $item->product->name }}</h6>
+                                    <div style="flex: 1; min-width: 0; margin-right: 0.5rem;">
+                                        <h6 class="mb-1" style="overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.2;">{{ $item->product->name }}</h6>
                                         <div class="d-flex align-items-center mb-2">
                                             <span class="fw-bold me-2">₹{{ number_format($item->price, 2) }} <small>each</small></span>
                                         </div>
@@ -319,15 +319,15 @@
                                 </div>
                                 <!-- Stock Badge -->
                                 <div class="mt-2">
-                                    <span class="stock-badge" data-cart-id="{{ $item->id }}" data-stock="{{ $item->product->stock }}">
+                                    <div class="stock-badge" data-cart-id="{{ $item->id }}" data-stock="{{ $item->product->stock }}" style="max-width: 100%; overflow-wrap: break-word; word-wrap: break-word;">
                                         @if($isOutOfStock)
-                                            <span class="badge bg-danger">Out of Stock</span>
+                                            <span class="badge bg-danger" style="font-size: 0.75rem; white-space: normal;">Out of Stock</span>
                                         @elseif($isInsufficientStock)
-                                            <span class="badge bg-warning text-dark">Only {{ $item->product->stock }} left</span>
+                                            <span class="badge bg-warning text-dark" style="font-size: 0.75rem; white-space: normal;">Only {{ $item->product->stock }} left</span>
                                         @elseif($isMaxQuantity)
-                                            <span class="badge bg-warning text-dark">Maximum quantity reached</span>
+                                            <span class="badge bg-warning text-dark" style="font-size: 0.75rem; white-space: normal;">Max quantity reached</span>
                                         @endif
-                                    </span>
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -417,11 +417,11 @@
                 let badgeHtml = '';
                 
                 if (stock <= 0) {
-                    badgeHtml = '<span class="badge bg-danger mb-1">Out of Stock</span>';
+                    badgeHtml = '<span class="badge bg-danger" style="font-size: 0.75rem; white-space: normal;">Out of Stock</span>';
                 } else if (stock < quantity) {
-                    badgeHtml = `<span class="badge bg-warning text-dark mb-1">Only ${stock} left</span>`;
+                    badgeHtml = `<span class="badge bg-warning text-dark" style="font-size: 0.75rem; white-space: normal;">Only ${stock} left</span>`;
                 } else if (quantity >= stock) {
-                    badgeHtml = '<span class="badge bg-warning text-dark mb-1">Maximum quantity reached</span>';
+                    badgeHtml = '<span class="badge bg-warning text-dark" style="font-size: 0.75rem; white-space: normal;">Max quantity reached</span>';
                 }
                 
                 badge.innerHTML = badgeHtml;

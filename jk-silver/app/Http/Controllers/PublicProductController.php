@@ -4,8 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Services\ProductService;
 use App\Services\WishlistService;
-use Illuminate\View\View;
 use Illuminate\Http\Request;
+use Illuminate\View\View;
+use Illuminate\Http\RedirectResponse;
 
 class PublicProductController extends Controller
 {
@@ -19,18 +20,10 @@ class PublicProductController extends Controller
         $this->productService = $productService;
         $this->wishlistService = $wishlistService;
     }
-    public function index(Request $request): View
+    public function index(): View
     {
-        $search = $request->input('search');
-        
-        // Get all products with search
-        $products = $this->productService->getPublicProducts()
-            ->when($search, function ($collection, $search) {
-                return $collection->filter(function ($product) use ($search) {
-                    return stripos($product->name, $search) !== false ||
-                           stripos($product->description, $search) !== false;
-                });
-            });
+        // Get all products
+        $products = $this->productService->getPublicProducts();
         
         // Manual pagination
         $perPage = 12;
@@ -43,7 +36,6 @@ class PublicProductController extends Controller
             $currentPage,
             ['path' => \Illuminate\Pagination\Paginator::resolveCurrentPath()]
         );
-        $paginatedProducts->appends(['search' => $search]);
         
         // Get wishlist product IDs for authenticated user
         $wishlistProductIds = [];
@@ -54,8 +46,7 @@ class PublicProductController extends Controller
         
         return view('user.products.index', [
             'products' => $paginatedProducts,
-            'wishlistProductIds' => $wishlistProductIds,
-            'search' => $search
+            'wishlistProductIds' => $wishlistProductIds
         ]);
     }
 
@@ -74,6 +65,44 @@ class PublicProductController extends Controller
         }
         
         return view('user.products.show', compact('product', 'isInWishlist'));
+    }
+
+    public function search(Request $request): View|RedirectResponse
+    {
+        $query = $request->input('q', '');
+        
+        // If no query, redirect to products index
+        if (empty($query)) {
+            return redirect()->route('products.index');
+        }
+        
+        // Get search results
+        $products = $this->productService->searchProducts($query);
+        
+        // Manual pagination
+        $perPage = 12;
+        $currentPage = \Illuminate\Pagination\Paginator::resolveCurrentPage();
+        $currentItems = $products->slice(($currentPage - 1) * $perPage, $perPage)->values();
+        $paginatedProducts = new \Illuminate\Pagination\LengthAwarePaginator(
+            $currentItems,
+            $products->count(),
+            $perPage,
+            $currentPage,
+            ['path' => \Illuminate\Pagination\Paginator::resolveCurrentPath(), 'query' => ['q' => $query]]
+        );
+        
+        // Get wishlist product IDs for authenticated user
+        $wishlistProductIds = [];
+        if (auth()->check()) {
+            $wishlist = $this->wishlistService->getUserWishlist(auth()->id());
+            $wishlistProductIds = $wishlist->pluck('product_id')->toArray();
+        }
+        
+        return view('user.products.index', [
+            'products' => $paginatedProducts,
+            'wishlistProductIds' => $wishlistProductIds,
+            'searchQuery' => $query
+        ]);
     }
 }
 

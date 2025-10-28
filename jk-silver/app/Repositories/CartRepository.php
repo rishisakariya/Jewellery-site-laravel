@@ -58,7 +58,7 @@ class CartRepository extends BaseRepository
     }
 
     /**
-     * Get cart count for user
+     * Get cart count for user (number of unique items, not total quantity)
      */
     public function getCartCount(int $userId)
     {
@@ -71,7 +71,7 @@ class CartRepository extends BaseRepository
                           $q->where('is_trashed', false);
                       });
             })
-            ->sum('quantity');
+            ->count();
     }
 
     /**

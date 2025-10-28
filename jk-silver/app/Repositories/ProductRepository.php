@@ -91,4 +91,18 @@ class ProductRepository extends BaseRepository
         
         return $product->decrement('stock', $quantity);
     }
+
+    /**
+     * Search products by name or description
+     */
+    public function searchProducts(string $query)
+    {
+        return $this->withActiveCategory()
+            ->where(function ($q) use ($query) {
+                $q->where('name', 'LIKE', "%{$query}%")
+                  ->orWhere('description', 'LIKE', "%{$query}%");
+            })
+            ->with('category')
+            ->get();
+    }
 }

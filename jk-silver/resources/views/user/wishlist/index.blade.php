@@ -36,7 +36,7 @@
                                             </div>
                                         </div>
                                         <div class="col-4">
-                                            <h5 class="mb-1">{{ $item->product->name }}</h5>
+                                            <h5 class="mb-1" style="overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.3;">{{ $item->product->name }}</h5>
                                             <p class="text-muted small mb-0">{{ $item->product->category->name ?? 'Uncategorized' }}</p>
                                             @if($item->product->stock <= 0)
                                                 <span class="badge bg-danger mt-1">Out of Stock</span>
@@ -50,20 +50,25 @@
                                                 <small class="text-muted text-decoration-line-through">₹{{ number_format($item->product->price, 2) }}</small>
                                             @endif
                                         </div>
-                                        <div class="col-3 text-center">
-                                            @if($item->product->stock > 0)
-                                                <form action="{{ route('cart.add', $item->product) }}" method="POST" class="add-to-cart-form d-inline">
-                                                    @csrf
-                                                    <input type="hidden" name="quantity" value="1">
-                                                    <button type="submit" class="btn btn-outline-dark">
-                                                        <i class="fas fa-shopping-cart me-1"></i> Add to Cart
+                                        <div class="col-3">
+                                            <div class="d-flex flex-column gap-2">
+                                                <a href="{{ route('products.show', $item->product->slug) }}" class="btn btn-outline-dark w-100 mb-1" title="View Details">
+                                                    <i class="fas fa-eye me-1"></i> View
+                                                </a>
+                                                @if($item->product->stock > 0)
+                                                    <form action="{{ route('cart.add', $item->product) }}" method="POST" class="add-to-cart-form">
+                                                        @csrf
+                                                        <input type="hidden" name="quantity" value="1">
+                                                        <button type="submit" class="btn btn-outline-dark w-100">
+                                                            <i class="fas fa-shopping-cart me-1"></i> Add to Cart
+                                                        </button>
+                                                    </form>
+                                                @else
+                                                    <button class="btn btn-secondary w-100" disabled>
+                                                        Out of Stock
                                                     </button>
-                                                </form>
-                                            @else
-                                                <button class="btn btn-lg btn-secondary" disabled>
-                                                    Out of Stock
-                                                </button>
-                                            @endif
+                                                @endif
+                                            </div>
                                         </div>
                                         <div class="col-1 text-end">
                                             <button type="button" 
@@ -110,8 +115,8 @@
                             <!-- Product Info -->
                             <div class="col-8">
                                 <div class="d-flex justify-content-between">
-                                    <div>
-                                        <h6 class="mb-1">{{ $item->product->name }}</h6>
+                                    <div style="flex: 1; min-width: 0; margin-right: 0.5rem;">
+                                        <h6 class="mb-1" style="overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.2;">{{ $item->product->name }}</h6>
                                         <div class="d-flex align-items-center mb-2">
                                             <span class="fw-bold me-2">₹{{ number_format($item->product->sale_price ?? $item->product->price, 2) }}</span>
                                         </div>
@@ -133,20 +138,20 @@
                                 </div>
                                 
                                 <!-- Action Buttons -->
-                                <div class="mt-2">
-                                    <a href="{{ route('products.show', $item->product->slug) }}" class="btn btn-outline-dark me-2">
-                                        <i class="fas fa-eye"></i>
+                                <div class="mt-2 d-flex flex-column gap-2">
+                                    <a href="{{ route('products.show', $item->product->slug) }}" class="btn btn-outline-dark w-100 mb-1">
+                                        <i class="fas fa-eye me-1"></i> View
                                     </a>
                                     @if($item->product->stock > 0)
-                                        <form action="{{ route('cart.add', $item->product) }}" method="POST" class="add-to-cart-form d-inline px-2">
+                                        <form action="{{ route('cart.add', $item->product) }}" method="POST" class="add-to-cart-form">
                                             @csrf
                                             <input type="hidden" name="quantity" value="1">
-                                            <button type="submit" class="btn btn-outline-dark">
+                                            <button type="submit" class="btn btn-outline-dark w-100">
                                                 <i class="fas fa-shopping-cart me-1"></i> Add to Cart
                                             </button>
                                         </form>
                                     @else
-                                        <button class="btn btn-secondary btn-sm" disabled>
+                                        <button class="btn btn-secondary w-100" disabled>
                                             Out of Stock
                                         </button>
                                     @endif
