@@ -129,6 +129,10 @@
                             </span>
                         @endif
                     </a>
+                    <a href="{{ route('orders.index') }}"
+                        class="mobile-nav-link {{ request()->routeIs('orders.*') ? 'active' : '' }}">
+                        <i class="fas fa-shopping-bag me-2"></i> My Orders
+                    </a>
                 @else
                     <a href="{{ route('login', ['redirect' => '/wishlist']) }}"
                         class="mobile-nav-link">
@@ -260,6 +264,14 @@
                         </a>
                     @endauth
                 </li>
+                @auth
+                <li class="nav-item mx-2">
+                    <a class="nav-link py-2 {{ request()->routeIs('orders.*') ? 'active' : '' }}"
+                        href="{{ route('orders.index') }}">
+                        <i class="fas fa-shopping-bag me-1"></i>
+                    </a>
+                </li>
+                @endauth
                 <li class="nav-item mx-2" style="padding-right: 1rem;">
                     @auth
                         <a class="nav-link py-2 {{ request()->routeIs('cart.*') ? 'active' : '' }}"

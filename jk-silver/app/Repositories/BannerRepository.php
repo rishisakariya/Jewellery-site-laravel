@@ -19,18 +19,19 @@ class BannerRepository extends BaseRepository
     public function getAllOrdered(int $perPage = 15)
     {
         return $this->model
+            ->where('is_trashed', false)
             ->orderBy('position')
             ->orderBy('id')
             ->paginate($perPage);
     }
 
     /**
-     * Get active banners
+     * Get banners with optional limit
      */
-    public function getActiveBanners(int $limit = null)
+    public function getBanners(int $limit = null)
     {
         $query = $this->model
-            ->where('is_active', true)
+            ->where('is_trashed', false)
             ->orderBy('position')
             ->orderBy('id');
 
@@ -40,6 +41,19 @@ class BannerRepository extends BaseRepository
 
         return $query->get();
     }
+
+    /**
+     * Get trashed banners
+     */
+    public function getTrashedBanners(int $perPage = 15)
+    {
+        return $this->model
+            ->onlyTrashed()
+            ->where('is_trashed', true)
+            ->orderBy('deleted_at', 'desc')
+            ->paginate($perPage);
+    }
+
 
     /**
      * Update banner position

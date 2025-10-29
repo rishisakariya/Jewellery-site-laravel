@@ -25,9 +25,11 @@
                         </div>
                     </div>
                     <div class="px-2 pb-2">
-                        <form method="post" action="{{ route('admin.categories.restore', $category->id) }}" class="d-inline">
+                        <form method="post" action="{{ route('admin.categories.restore', $category->id) }}" id="restore-category-mobile-{{ $category->id }}" class="d-inline">
                             @csrf
-                            <button type="submit" class="btn btn-sm btn-success w-100">
+                            <button type="button" 
+                                    class="btn btn-sm btn-success w-100"
+                                    onclick="confirmRestore('restore-category-mobile-{{ $category->id }}', 'Restore Category', 'Are you sure you want to restore {{ addslashes($category->name) }}? This will make it active again.')">
                                 <i class="fa fa-undo mr-1"></i>Restore Category
                             </button>
                         </form>
@@ -67,9 +69,12 @@
                     <td class="text-muted">{{ $category->slug }}</td>
                     <td class="text-muted small">{{ $category->deleted_at->diffForHumans() }}</td>
                     <td>
-                        <form method="post" action="{{ route('admin.categories.restore', $category->id) }}" class="d-inline">
+                        <form method="post" action="{{ route('admin.categories.restore', $category->id) }}" id="restore-category-{{ $category->id }}" class="d-inline">
                             @csrf
-                            <button type="submit" class="btn btn-sm btn-success" title="Restore">
+                            <button type="button" 
+                                    class="btn btn-sm btn-success" 
+                                    title="Restore"
+                                    onclick="confirmRestore('restore-category-{{ $category->id }}', 'Restore Category', 'Are you sure you want to restore {{ addslashes($category->name) }}? This will make it active again.')">
                                 <i class="fa fa-undo"></i>
                             </button>
                         </form>

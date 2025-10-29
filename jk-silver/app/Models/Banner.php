@@ -16,9 +16,29 @@ class Banner extends Model
         'subtitle',
         'image_path',
         'link_url',
-        'is_active',
         'position',
+        'is_trashed',
     ];
+
+    protected $casts = [
+        'is_trashed' => 'boolean',
+    ];
+
+    protected static function booted(): void
+    {
+        static::deleting(function (Banner $banner) {
+            $banner->is_trashed = true;
+            $banner->saveQuietly();
+        });
+    }
+
+    /**
+     * Restore a soft-deleted banner
+     */
+    public function restore()
+    {
+        $this->is_trashed = false;
+        $this->save();
+        return parent::restore();
+    }
 }
-
-

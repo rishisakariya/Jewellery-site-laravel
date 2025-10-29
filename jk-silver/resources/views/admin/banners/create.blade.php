@@ -35,11 +35,6 @@
             <input type="number" name="position" class="form-control" value="{{ old('position', 0) }}" min="0">
         </div>
 
-        <div class="form-group form-check">
-            <input type="checkbox" name="is_active" id="is_active" class="form-check-input" value="1" @checked(old('is_active', true))>
-            <label class="form-check-label" for="is_active">Active</label>
-        </div>
-
         <button type="submit" class="btn btn-dark">Create</button>
     </form>
 @endsection

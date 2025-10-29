@@ -34,7 +34,7 @@ class HomeService
             ->sortByDesc('created_at')
             ->take(12);
         
-        $banners = $this->bannerRepository->getActiveBanners(3);
+        $banners = $this->bannerRepository->getBanners(3);
 
         return [
             'categories' => $categories,

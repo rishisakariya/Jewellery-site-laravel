@@ -43,7 +43,7 @@
         body.admin-page table,
         body.admin-page table th,
         body.admin-page table td,
-        body.admin-page .badge {
+        body.admin-page {
             color: #ffffff !important;
         }
 
@@ -312,6 +312,132 @@
                 display: none;
             }
         }
+        
+        /* Dark theme form controls */
+        .card-body .form-select,
+        .card-body .form-control,
+        .card-body input.form-control,
+        .card-body textarea.form-control {
+            background-color: #1f2937;
+            border: 1px solid #374151;
+            color: #e5e7eb;
+            border-radius: 10px;
+        }
+        
+        .card-body .form-select:focus,
+        .card-body .form-control:focus,
+        .card-body input.form-control:focus,
+        .card-body textarea.form-control:focus {
+            background-color: #1f2937;
+            border-color: #60a5fa;
+            color: #e5e7eb;
+            box-shadow: 0 0 0 0.25rem rgba(96, 165, 250, 0.25);
+        }
+        
+        .card-body .form-select option {
+            background-color: #1f2937;
+            color: #e5e7eb;
+        }
+        
+        .card-body input.form-control::placeholder,
+        .card-body textarea.form-control::placeholder {
+            color: #9ca3af;
+        }
+        
+        /* Mobile card view for orders */
+        .mobile-order-card {
+            border: 1px solid #374151;
+            border-radius: .5rem;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            background: #000000;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+        }
+        
+        .mobile-order-card .order-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.75rem;
+            padding-bottom: 0.75rem;
+            border-bottom: 1px solid #374151;
+        }
+        
+        .mobile-order-card .order-number {
+            font-weight: 700;
+            font-size: 1rem;
+            color: white;
+        }
+        
+        .mobile-order-card .order-info {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+        
+        .mobile-order-card .info-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.9rem;
+        }
+        
+        .mobile-order-card .info-label {
+            color: white;
+            font-weight: 500;
+        }
+        
+        .mobile-order-card .info-value {
+            color: white;
+            font-weight: 600;
+            text-align: right;
+        }
+        
+        .mobile-order-card .order-actions {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 0.75rem;
+            padding-top: 0.75rem;
+            border-top: 1px solid #374151;
+        }
+        
+        /* Mobile card view for order items */
+        .mobile-order-item-card {
+            border: 1px solid #374151;
+            border-radius: .5rem;
+            background: #000000;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+        }
+        
+        .mobile-order-item-card .item-image {
+            width: 60px;
+            height: 60px;
+            object-fit: cover;
+            border-radius: .5rem;
+            border: 1px solid #374151;
+            background: black;
+        }
+        
+        .mobile-order-item-card .item-details {
+            flex: 1;
+        }
+        
+        .mobile-order-item-card .item-details h6 {
+            color: white;
+        }
+        
+        .mobile-order-item-card .item-label {
+            color: white;
+            font-weight: 500;
+            font-size: 0.85rem;
+        }
+        
+        .mobile-order-item-card .item-value {
+            color: white;
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
     </style>
 </head>
 <body class="admin-page">
@@ -324,10 +450,11 @@
         <div class="brand">JK Silver Admin</div>
         <nav class="nav flex-column">
             <a class="nav-link {{ request()->routeIs('admin.dashboard') ? 'active' : '' }}" href="{{ route('admin.dashboard') }}"><i class="fa fa-gauge"></i>Dashboard</a>
-            <a class="nav-link {{ request()->routeIs('admin.banners.*') ? 'active' : '' }}" href="{{ route('admin.banners.index') }}"><i class="fa fa-image"></i>Banners</a>
             <a class="nav-link {{ request()->routeIs('admin.users.*') ? 'active' : '' }}" href="{{ route('admin.users.index') }}"><i class="fa fa-users"></i>Users</a>
+            <a class="nav-link {{ request()->routeIs('admin.banners.*') ? 'active' : '' }}" href="{{ route('admin.banners.index') }}"><i class="fa fa-image"></i>Banners</a>
             <a class="nav-link {{ request()->routeIs('admin.categories.*') ? 'active' : '' }}" href="{{ route('admin.categories.index') }}"><i class="fa fa-layer-group"></i>Categories</a>
             <a class="nav-link {{ request()->routeIs('admin.products.*') ? 'active' : '' }}" href="{{ route('admin.products.index') }}"><i class="fa fa-ring"></i>Products</a>
+            <a class="nav-link {{ request()->routeIs('admin.orders.*') ? 'active' : '' }}" href="{{ route('admin.orders.index') }}"><i class="fa fa-shopping-cart"></i>Orders</a>
             <a class="nav-link {{ request()->routeIs('admin.contacts.*') ? 'active' : '' }}" href="{{ route('admin.contacts.index') }}"><i class="fa fa-envelope"></i>Contacts</a>
         </nav>
     </aside>
@@ -371,6 +498,25 @@
             confirmButtonColor: '#d33',
             cancelButtonColor: '#3085d6',
             confirmButtonText: 'Yes, delete it!',
+            cancelButtonText: 'Cancel',
+            reverseButtons: true
+        }).then((result) => {
+            if (result.isConfirmed) {
+                document.getElementById(formId).submit();
+            }
+        });
+    }
+
+    // Restore confirmation
+    window.confirmRestore = function(formId, title = 'Restore Item?', text = 'This will restore the item and make it active again.') {
+        Swal.fire({
+            title: title,
+            text: text,
+            icon: 'question',
+            showCancelButton: true,
+            confirmButtonColor: '#28a745',
+            cancelButtonColor: '#6c757d',
+            confirmButtonText: 'Yes, restore it!',
             cancelButtonText: 'Cancel',
             reverseButtons: true
         }).then((result) => {

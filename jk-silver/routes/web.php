@@ -15,6 +15,10 @@ use App\Http\Controllers\WishlistController;
 use App\Http\Controllers\ContactController;
 use App\Http\Controllers\AdminContactController;
 use App\Http\Controllers\PasswordResetController;
+use App\Http\Controllers\CheckoutController;
+use App\Http\Controllers\PaymentController;
+use App\Http\Controllers\OrderController;
+use App\Http\Controllers\AdminOrderController;
 
 /*
 |--------------------------------------------------------------------------
@@ -65,10 +69,20 @@ Route::middleware(['auth'])->group(function () {
     Route::post('/wishlist/toggle/{product}', [WishlistController::class, 'toggle'])->name('wishlist.toggle');
     Route::delete('/wishlist/remove/{id}', [WishlistController::class, 'remove'])->name('wishlist.remove');
     
-    // Checkout
-    Route::get('/checkout', function () {
-        return view('user.checkout.index');
-    })->name('checkout');
+    // Checkout Routes
+    Route::get('/checkout', [CheckoutController::class, 'index'])->name('checkout');
+    Route::post('/checkout/create-order', [CheckoutController::class, 'createOrder'])->name('checkout.create-order');
+    
+    // Payment Routes
+    Route::post('/payment/verify', [PaymentController::class, 'verifyPayment'])->name('payment.verify');
+    Route::post('/payment/failed', [PaymentController::class, 'paymentFailed'])->name('payment.failed');
+    
+    // Order Routes
+    Route::get('/orders', [OrderController::class, 'index'])->name('orders.index');
+    Route::get('/orders/{order}', [OrderController::class, 'show'])->name('orders.show');
+    Route::get('/orders/{order}/success', [OrderController::class, 'success'])->name('orders.success');
+    Route::get('/orders/{order}/failed', [OrderController::class, 'failed'])->name('orders.failed');
+    Route::post('/orders/{order}/cancel', [OrderController::class, 'cancel'])->name('orders.cancel');
 
     //contact
     Route::post('/contact', [ContactController::class, 'store'])->name('contact.store');
@@ -79,11 +93,13 @@ Route::middleware(['auth'])->group(function () {
 Route::middleware(['auth', 'active', 'admin'])->prefix('admin')->name('admin.')->group(function () {
     // Banners
     Route::get('/banners', [AdminBannerController::class, 'index'])->name('banners.index');
+    Route::get('/banners/trashed', [AdminBannerController::class, 'trashed'])->name('banners.trashed');
     Route::get('/banners/create', [AdminBannerController::class, 'create'])->name('banners.create');
     Route::post('/banners', [AdminBannerController::class, 'store'])->name('banners.store');
     Route::get('/banners/{banner}/edit', [AdminBannerController::class, 'edit'])->name('banners.edit');
     Route::put('/banners/{banner}', [AdminBannerController::class, 'update'])->name('banners.update');
     Route::delete('/banners/{banner}', [AdminBannerController::class, 'destroy'])->name('banners.destroy');
+    Route::post('/banners/{id}/restore', [AdminBannerController::class, 'restore'])->name('banners.restore');
     Route::get('/', function () { return view('admin.dashboard.index'); })->name('dashboard');
 
     Route::get('/categories', [AdminCategoryController::class, 'index'])->name('categories.index');
@@ -116,5 +132,16 @@ Route::middleware(['auth', 'active', 'admin'])->prefix('admin')->name('admin.')-
     // Contacts
     Route::get('/contacts', [AdminContactController::class, 'index'])->name('contacts.index');
     Route::get('/contacts/{contact}', [AdminContactController::class, 'show'])->name('contacts.show');
+
+    // Orders Management
+    Route::get('/orders', [AdminOrderController::class, 'index'])->name('orders.index');
+    Route::get('/orders/trashed', [AdminOrderController::class, 'trashed'])->name('orders.trashed');
+    Route::get('/orders/export', [AdminOrderController::class, 'export'])->name('orders.export');
+    Route::get('/orders/{order}', [AdminOrderController::class, 'show'])->name('orders.show');
+    Route::put('/orders/{order}/status', [AdminOrderController::class, 'updateStatus'])->name('orders.update-status');
+    Route::put('/orders/{order}/payment-status', [AdminOrderController::class, 'updatePaymentStatus'])->name('orders.update-payment-status');
+    Route::post('/orders/{order}/note', [AdminOrderController::class, 'addNote'])->name('orders.add-note');
+    Route::delete('/orders/{order}', [AdminOrderController::class, 'destroy'])->name('orders.destroy');
+    Route::post('/orders/{id}/restore', [AdminOrderController::class, 'restore'])->name('orders.restore');
 });
 

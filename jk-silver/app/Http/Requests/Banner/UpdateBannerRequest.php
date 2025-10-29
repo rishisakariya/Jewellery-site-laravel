@@ -18,7 +18,6 @@ class UpdateBannerRequest extends FormRequest
             'subtitle' => ['nullable', 'string', 'max:255'],
             'image' => ['nullable', 'image', 'mimes:jpeg,png,jpg,gif', 'max:4096'],
             'link_url' => ['nullable', 'url'],
-            'is_active' => ['nullable', 'boolean'],
             'position' => ['nullable', 'integer', 'min:0'],
         ];
     }

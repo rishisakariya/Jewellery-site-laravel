@@ -18,7 +18,6 @@ class StoreBannerRequest extends FormRequest
             'subtitle' => ['nullable', 'string', 'max:255'],
             'image' => ['required', 'image', 'mimes:jpeg,png,jpg,gif', 'max:4096'],
             'link_url' => ['nullable', 'url'],
-            'is_active' => ['nullable', 'boolean'],
             'position' => ['nullable', 'integer', 'min:0'],
         ];
     }

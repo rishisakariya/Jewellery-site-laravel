@@ -13,9 +13,13 @@ return new class extends Migration {
             $table->string('subtitle')->nullable();
             $table->string('image_path');
             $table->string('link_url')->nullable();
-            $table->boolean('is_active')->default(true);
             $table->unsignedInteger('position')->default(0);
             $table->timestamps();
+            $table->foreignId('created_by')->nullable()->constrained('users')->nullOnDelete();
+            $table->foreignId('updated_by')->nullable()->constrained('users')->nullOnDelete();
+            $table->softDeletes();
+            $table->foreignId('deleted_by')->nullable()->constrained('users')->nullOnDelete();
+            $table->boolean('is_trashed')->default(false);
         });
     }
 

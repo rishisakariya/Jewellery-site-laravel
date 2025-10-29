@@ -24,12 +24,13 @@ class BannerService
     }
 
     /**
-     * Get active banners
+     * Get trashed banners
      */
-    public function getActiveBanners(int $limit = null)
+    public function getTrashedBanners(int $perPage = 15)
     {
-        return $this->bannerRepository->getActiveBanners($limit);
+        return $this->bannerRepository->getTrashedBanners($perPage);
     }
+
 
     /**
      * Create a new banner
@@ -43,8 +44,8 @@ class BannerService
             'subtitle' => $data['subtitle'] ?? null,
             'image_path' => $path,
             'link_url' => $data['link_url'] ?? null,
-            'is_active' => (bool)($data['is_active'] ?? true),
             'position' => $data['position'] ?? 0,
+            'is_trashed' => false,
         ]);
     }
 
@@ -64,22 +65,44 @@ class BannerService
         $banner->title = $data['title'] ?? $banner->title;
         $banner->subtitle = $data['subtitle'] ?? $banner->subtitle;
         $banner->link_url = $data['link_url'] ?? $banner->link_url;
-        $banner->is_active = (bool)($data['is_active'] ?? $banner->is_active);
         $banner->position = $data['position'] ?? $banner->position;
 
         return $banner->save();
     }
 
     /**
-     * Delete a banner
+     * Delete a banner (soft delete - keep image for restoration)
      */
     public function deleteBanner(Banner $banner): bool
+    {
+        // Don't delete image on soft delete - keep it for restoration
+        return $this->bannerRepository->delete($banner);
+    }
+
+    /**
+     * Permanently delete a banner and its image
+     */
+    public function forceDeleteBanner(Banner $banner): bool
     {
         // Delete associated image if exists
         if ($banner->image_path && Storage::disk('public')->exists($banner->image_path)) {
             Storage::disk('public')->delete($banner->image_path);
         }
 
-        return $this->bannerRepository->delete($banner);
+        return $banner->forceDelete();
+    }
+
+    /**
+     * Restore a trashed banner
+     */
+    public function restoreBanner(string $id): bool
+    {
+        $banner = Banner::onlyTrashed()->find($id);
+        
+        if (!$banner) {
+            return false;
+        }
+
+        return $banner->restore();
     }
 }

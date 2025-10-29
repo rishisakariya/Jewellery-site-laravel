@@ -6,7 +6,7 @@ use App\Models\User;
 use App\Models\PasswordReset;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Mail;  
 use Illuminate\View\View;
 use Illuminate\Http\RedirectResponse;
 
@@ -70,14 +70,14 @@ class PasswordResetController extends Controller
     public function showResetForm(): View|RedirectResponse
     {
         $userId = session('password_reset_user_id');
-        
+
         if (!$userId) {
             return redirect()->route('password.request')
                 ->with('error', 'Please request a password reset first.');
         }
 
         $user = User::find($userId);
-        
+
         if (!$user) {
             session()->forget('password_reset_user_id');
             return redirect()->route('password.request')
@@ -93,14 +93,14 @@ class PasswordResetController extends Controller
     public function resendOtp(): RedirectResponse
     {
         $userId = session('password_reset_user_id');
-        
+
         if (!$userId) {
             return redirect()->route('password.request')
                 ->with('error', 'Please request a password reset first.');
         }
 
         $user = User::find($userId);
-        
+
         if (!$user) {
             session()->forget('password_reset_user_id');
             return redirect()->route('password.request')
@@ -149,7 +149,7 @@ class PasswordResetController extends Controller
 
         // Get user from session
         $userId = session('password_reset_user_id');
-        
+
         if (!$userId) {
             return redirect()->route('password.request')
                 ->with('error', 'Invalid session. Please request a password reset.');
@@ -163,7 +163,7 @@ class PasswordResetController extends Controller
 
         // Check if OTP token exists
         $resetToken = $user->latestPasswordReset;
-        
+
         if (!$resetToken) {
             return back()
                 ->withInput()

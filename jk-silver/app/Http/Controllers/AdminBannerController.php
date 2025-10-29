@@ -23,6 +23,12 @@ class AdminBannerController extends Controller
         return view('admin.banners.index', compact('banners'));
     }
 
+    public function trashed(): View
+    {
+        $banners = $this->bannerService->getTrashedBanners(15);
+        return view('admin.banners.trashed', compact('banners'));
+    }
+
     public function create(): View
     {
         return view('admin.banners.create');
@@ -58,6 +64,28 @@ class AdminBannerController extends Controller
     {
         $this->bannerService->deleteBanner($banner);
         return redirect()->route('admin.banners.index')->with('status', 'Banner deleted');
+    }
+
+    public function restore(string $id): RedirectResponse
+    {
+        try {
+            $restored = $this->bannerService->restoreBanner($id);
+            
+            if ($restored) {
+                return redirect()
+                    ->route('admin.banners.index')
+                    ->with('success', 'Banner restored successfully!');
+            }
+            
+            return redirect()
+                ->back()
+                ->with('error', 'Banner not found.');
+                
+        } catch (\Exception $e) {
+            return redirect()
+                ->back()
+                ->with('error', 'Error restoring banner: ' . $e->getMessage());
+        }
     }
 }
 

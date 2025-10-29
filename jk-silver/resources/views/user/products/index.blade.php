@@ -139,7 +139,7 @@
                             <div class="mb-4" style="width: 120px; height: 120px; margin: 0 auto; background: linear-gradient(135deg, rgba(1, 255, 213, 0.1) 0%, rgba(0, 201, 167, 0.1) 100%); border-radius: 50%; display: flex; align-items: center; justify-content: center; border: 3px solid rgba(1, 255, 213, 0.3);">
                                 <i class="fas fa-box-open" style="font-size: 3rem; color: #01ffd5;"></i>
                             </div>
-                            <h3 class="mb-3" style="color: #0b0d12; font-weight: 600;">No Products Available</h3>
+                            <h3 class="mb-3" style=" font-weight: 600;">No Products Available</h3>
                             <p class="text-muted">Check back soon for new arrivals</p>
                         </div>
                     @endif

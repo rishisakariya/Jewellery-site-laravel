@@ -30,9 +30,11 @@
                         </div>
                     </div>
                     <div class="px-2 pb-2">
-                        <form method="post" action="{{ route('admin.products.restore', $product->id) }}" class="d-inline">
+                        <form method="post" action="{{ route('admin.products.restore', $product->id) }}" id="restore-product-mobile-{{ $product->id }}" class="d-inline">
                             @csrf
-                            <button type="submit" class="btn btn-sm btn-success w-100">
+                            <button type="button" 
+                                    class="btn btn-sm btn-success w-100"
+                                    onclick="confirmRestore('restore-product-mobile-{{ $product->id }}', 'Restore Product', 'Are you sure you want to restore {{ addslashes($product->name) }}? This will make it available again.')">
                                 <i class="fa fa-undo mr-1"></i>Restore Product
                             </button>
                         </form>
@@ -80,9 +82,12 @@
                     <td class="text-muted">{{ $product->stock }}</td>
                     <td class="text-muted small">{{ $product->deleted_at->diffForHumans() }}</td>
                     <td>
-                        <form method="post" action="{{ route('admin.products.restore', $product->id) }}" class="d-inline">
+                        <form method="post" action="{{ route('admin.products.restore', $product->id) }}" id="restore-product-{{ $product->id }}" class="d-inline">
                             @csrf
-                            <button type="submit" class="btn btn-sm btn-success" title="Restore">
+                            <button type="button" 
+                                    class="btn btn-sm btn-success" 
+                                    title="Restore"
+                                    onclick="confirmRestore('restore-product-{{ $product->id }}', 'Restore Product', 'Are you sure you want to restore {{ addslashes($product->name) }}? This will make it available again.')">
                                 <i class="fa fa-undo"></i>
                             </button>
                         </form>
