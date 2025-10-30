@@ -21,14 +21,23 @@ class Cart extends Model
         'user_id',
         'product_id',
         'quantity',
-        'price',
-        'total',
     ];
 
+    protected $appends = ['price', 'total'];
+
     protected $casts = [
-        'price' => 'decimal:2',
-        'total' => 'decimal:2',
+        'quantity' => 'integer',
     ];
+
+    public function getPriceAttribute()
+    {
+        return $this->product ? ($this->product->sale_price ?? $this->product->price) : 0;
+    }
+
+    public function getTotalAttribute()
+    {
+        return $this->price * $this->quantity;
+    }
 
     public function user(): BelongsTo
     {

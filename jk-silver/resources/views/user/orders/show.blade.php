@@ -70,21 +70,6 @@
         border: 1px solid #1f2430;
     }
     
-    /* Gradient button */
-    .btn-gradient {
-        background: linear-gradient(135deg, #01ffd5 0%, #00b3ff 100%);
-        border: none;
-        color: #000000;
-        font-weight: 600;
-        transition: all 0.3s ease;
-    }
-    
-    .btn-gradient:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 4px 12px rgba(1, 255, 213, 0.3);
-        color: #000000;
-    }
-    
     /* Status badge in header */
     .status-badge-header {
         font-size: 0.85rem;
@@ -219,13 +204,13 @@
                                     <td>
                                         <div class="d-flex align-items-center">
                                             @if($item->product && $item->product->image_url)
-                                                <img src="{{ $item->product->image_url }}" alt="{{ $item->product_name }}" 
+                                                <img src="{{ $item->product->image_url }}" alt="{{ $item->product->name }}" 
                                                      class="img-thumbnail me-3" style="width: 60px; height: 60px; object-fit: cover;">
                                             @endif
                                             <div>
-                                                <strong>{{ $item->product_name }}</strong>
-                                                @if($item->product_sku)
-                                                    <br><small class="text-muted">SKU: {{ $item->product_sku }}</small>
+                                                <strong>{{ $item->product->name }}</strong>
+                                                @if($item->product->sku)
+                                                    <br><small class="text-muted">SKU: {{ $item->product->sku }}</small>
                                                 @endif
                                             </div>
                                         </div>
@@ -268,17 +253,17 @@
                                 <div class="d-flex mb-3">
                                     @if($item->product && $item->product->image_url)
                                         <img src="{{ $item->product->image_url }}" 
-                                             alt="{{ $item->product_name }}" 
+                                             alt="{{ $item->product->name }}" 
                                              class="item-image me-3">
                                     @else
                                         <div class="item-image me-3 d-flex align-items-center justify-content-center">
-                                            <i class="fas fa-image text-muted"></i>
+                                            <i class="fas fa-box-open fa-2x text-muted"></i>
                                         </div>
                                     @endif
                                     <div class="item-details">
-                                        <h6 class="mb-1" style="color: #f3f4f6;">{{ $item->product_name }}</h6>
-                                        @if($item->product_sku)
-                                            <small class="text-muted">SKU: {{ $item->product_sku }}</small>
+                                        <h6 class="mb-1" style="color: #f3f4f6;">{{ $item->product->name }}</h6>
+                                        @if($item->product->sku)
+                                            <small class="text-muted">SKU: {{ $item->product->sku }}</small>
                                         @endif
                                     </div>
                                 </div>
@@ -357,9 +342,15 @@
 
             @if($order->status === 'pending')
             <div class="mb-3">
-                <form action="{{ route('orders.cancel', $order->id) }}" method="POST" onsubmit="return confirm('Are you sure you want to cancel this order?');">
+                <form id="cancel-order-{{ $order->id }}" action="{{ route('orders.cancel', $order->id) }}" method="POST">
                     @csrf
-                    <button type="submit" class="btn btn-danger w-100">
+                    <button type="button" class="btn btn-danger w-100" 
+                            onclick="confirmAction(
+                                () => document.getElementById('cancel-order-{{ $order->id }}').submit(),
+                                'Cancel Order',
+                                'Are you sure you want to cancel this order? This action cannot be undone.',
+                                'Yes, cancel it!'
+                            )">
                         <i class="fas fa-times me-2"></i>Cancel Order
                     </button>
                 </form>

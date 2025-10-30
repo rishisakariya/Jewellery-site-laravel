@@ -10,6 +10,12 @@
         box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
     }
     
+    .failed-icon {
+        font-size: 5rem;
+        color: #ef4444;
+        text-shadow: 0 0 20px rgba(239, 68, 68, 0.5);
+    }
+    
     .info-box {
         background: #0f1115;
         border: 1px solid #1f2430;
@@ -29,12 +35,6 @@
     
     .info-box hr {
         border-color: #1f2430;
-    }
-    
-    .failed-icon {
-        font-size: 5rem;
-        color: #ef4444;
-        text-shadow: 0 0 20px rgba(239, 68, 68, 0.5);
     }
     
     .btn-gradient-primary {
@@ -115,20 +115,14 @@
                         @endif
                     </div>
 
-                    <div class="alert alert-warning-custom">
-                        <i class="fas fa-exclamation-triangle me-2"></i>
-                        <strong>What to do next?</strong><br>
-                        You can try placing the order again or contact our support team for assistance.
-                    </div>
-
-                    <div class="d-grid gap-3 d-md-flex justify-content-md-center flex-wrap">
-                        <a href="{{ route('checkout') }}" class="btn btn-gradient-primary btn-lg px-4">
+                    <div class="d-grid gap-3">
+                        <a href="{{ route('checkout') }}" class="btn btn-outline-dark btn-lg px-4 mb-2">
                             <i class="fas fa-redo me-2"></i>Try Again
                         </a>
-                        <a href="{{ route('orders.index') }}" class="btn btn-outline-custom btn-lg px-4">
+                        <a href="{{ route('orders.index') }}" class="btn btn-outline-dark btn-lg px-4 mb-2">
                             <i class="fas fa-list me-2"></i>View Orders
                         </a>
-                        <a href="{{ route('home') }}" class="btn btn-outline-custom btn-lg px-4">
+                        <a href="{{ route('home') }}" class="btn btn-outline-dark btn-lg px-4 mb-2">
                             <i class="fas fa-home me-2"></i>Go Home
                         </a>
                     </div>

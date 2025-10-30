@@ -10,12 +10,12 @@ class OrderItem extends Model
     protected $fillable = [
         'order_id',
         'product_id',
-        'product_name',
-        'product_sku',
         'quantity',
         'price',
         'total',
     ];
+
+    protected $with = ['product'];
 
     protected $casts = [
         'price' => 'decimal:2',

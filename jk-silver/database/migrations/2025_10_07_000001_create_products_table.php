@@ -15,8 +15,8 @@ return new class extends Migration {
             $table->text('description')->nullable();
             $table->decimal('price', 10, 2);
             $table->unsignedInteger('stock')->default(0);
-            // $table->string('image_url')->nullable();
             $table->boolean('is_active')->default(true);
+            $table->boolean('is_trashed')->default(false);
             $table->timestamps();
         });
     }

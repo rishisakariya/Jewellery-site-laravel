@@ -70,13 +70,10 @@ class CartService
             return ['success' => false, 'message' => 'Product is already in your cart.'];
         }
 
-        $price = $product->sale_price ?? $product->price;
         $this->cartRepository->create([
             'user_id' => $userId,
             'product_id' => $product->id,
             'quantity' => $quantity,
-            'price' => $price,
-            'total' => $price * $quantity,
         ]);
 
         return ['success' => true, 'message' => 'Product added to cart successfully!'];
@@ -97,13 +94,16 @@ class CartService
 
         $this->cartRepository->updateQuantity($cart, $quantity);
 
+        // Reload the cart to get updated relationships
+        $cart->load('product');
+
         // Calculate cart totals
         $cartTotal = $this->cartRepository->calculateTotal($cart->user_id);
-        $itemTotal = $cart->price * $quantity;
+        $itemTotal = $cart->total;
         $itemCount = $this->cartRepository->getCartCount($cart->user_id);
 
         $message = '';
-        if ($quantity == $cart->product->stock) {
+        if ($quantity >= $cart->product->stock) {
             $message = 'Maximum quantity reached for this product.';
         }
 

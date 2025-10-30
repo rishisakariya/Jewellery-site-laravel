@@ -13,7 +13,7 @@
                     <div class="p-2 d-flex">
                         <div class="mr-2" style="width:60px; height:60px; flex:0 0 60px;">
                             @if($product->image_url)
-                                <img src="{{ str_starts_with($product->image_url, 'http') ? $product->image_url : asset('storage/' . $product->image_url) }}" alt="{{ $product->name }}" style="width:60px; height:60px; object-fit: cover; border-radius: 6px; opacity: 0.6;">
+                                <img src="{{ $product->image_url }}" alt="{{ $product->name }}" style="width:60px; height:60px; object-fit: cover; border-radius: 6px; opacity: 0.6;">
                             @else
                                 <div style="width:60px; height:60px; background:#0b0d12; display:flex; align-items:center; justify-content:center; border-radius:6px; opacity: 0.6;">
                                     <i class="fa fa-image text-muted"></i>
@@ -67,7 +67,7 @@
                     <td>{{ $loop->iteration }}</td>
                     <td>
                         @if($product->image_url)
-                            <img src="{{ str_starts_with($product->image_url, 'http') ? $product->image_url : asset('storage/' . $product->image_url) }}" 
+                            <img src="{{ $product->image_url }}" 
                                  alt="{{ $product->name }}" 
                                  style="width: 50px; height: 50px; object-fit: cover; border-radius: 4px; opacity: 0.6;">
                         @else

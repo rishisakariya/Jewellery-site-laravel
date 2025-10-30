@@ -35,7 +35,7 @@
                 <div class="main-image-container mb-3 position-relative">
                     <img id="mainProductImage" 
                          class="img-fluid rounded shadow-sm w-100"
-                         src="{{ str_starts_with($allImages->first()->image_url, 'http') ? $allImages->first()->image_url : asset('storage/' . $allImages->first()->image_url) }}"
+                         src="{{ $allImages->first()->image_url }}"
                          alt="{{ $product->name }}" 
                          style="max-height: 500px; object-fit: contain;">
                 </div>
@@ -45,8 +45,8 @@
                     <div class="image-thumbnails d-flex gap-2 overflow-auto pb-2">
                         @foreach($allImages as $index => $image)
                             <div class="thumbnail-wrapper {{ $index === 0 ? 'active' : '' }}" 
-                                 onclick="changeMainImage('{{ str_starts_with($image->image_url, 'http') ? $image->image_url : asset('storage/' . $image->image_url) }}', this)">
-                                <img src="{{ str_starts_with($image->image_url, 'http') ? $image->image_url : asset('storage/' . $image->image_url) }}"
+                                 onclick="changeMainImage('{{ $image->image_url }}', this)">
+                                <img src="{{ $image->image_url }}"
                                      alt="Thumbnail {{ $index + 1 }}"
                                      class="img-thumbnail"
                                      style="width: 80px; height: 80px; object-fit: cover; cursor: pointer;">
@@ -64,7 +64,7 @@
                 </div>
             @endif
         </div>
-        <div class="col-md-6" data-aos="fade-up" data-aos-duration="800" data-aos-delay="100">
+        <div class="col-md-6" data-aos="fade-up" data-aos-duration="300" data-aos-delay="100">
             <!-- Product Header -->
             <div class="product-header mb-md-4">
                 <h4 class="text-muted mb-2 d-block font-weight-bold text-center text-uppercase mb-4 border-bottom border-dark p-2">Product Details</h4>

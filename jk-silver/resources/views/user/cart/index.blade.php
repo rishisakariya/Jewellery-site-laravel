@@ -166,7 +166,7 @@
                                         <div class="col-2">
                                             <div class="product-image">
                                                 @if($item->product->image_url)
-                                                    <img src="{{ str_starts_with($item->product->image_url, 'http') ? $item->product->image_url : asset('storage/' . $item->product->image_url) }}" 
+                                                    <img src="{{ $item->product->image_url }}" 
                                                          alt="{{ $item->product->name }}" 
                                                          class="img-fluid rounded">
                                                 @else
@@ -257,7 +257,7 @@
                             <div class="col-4">
                                 <div class="product-image" style="height: 100px; overflow: hidden; border-radius: 8px;">
                                     @if($item->product->image_url)
-                                        <img src="{{ str_starts_with($item->product->image_url, 'http') ? $item->product->image_url : asset('storage/' . $item->product->image_url) }}" 
+                                        <img src="{{ $item->product->image_url }}" 
                                              alt="{{ $item->product->name }}" 
                                              class="img-fluid h-100 w-100" style="object-fit: cover;">
                                     @else
@@ -359,7 +359,11 @@
                             <strong>Total</strong>
                             <strong class="order-summary-total">₹{{ number_format($total, 2) }}</strong>
                         </div>
-                        <a href="{{ route('checkout') }}" class="btn btn-primary w-100 py-2">Proceed to Checkout</a>
+                        @if($cartItems->filter(fn($item) => $item->product->stock > 0)->count() > 0)
+                            <a href="{{ route('checkout') }}" class="btn btn-primary w-100 py-2">Proceed to Checkout</a>
+                        @else
+                            <button class="btn btn-secondary w-100 py-2" disabled>Checkout Unavailable</button>
+                        @endif
                         <div class="text-center mt-3">
                             <a href="{{ route('products.index') }}" class="text-decoration-none">
                                 <i class="fas fa-arrow-left me-2"></i> Continue Shopping
@@ -554,26 +558,13 @@
                 const cartId = this.dataset.cartId;
                 const productName = this.dataset.productName;
 
-                if (typeof Swal !== 'undefined') {
-                    Swal.fire({
-                        title: 'Remove Item',
-                        text: `Are you sure you want to remove ${productName} from your cart?`,
-                        icon: 'warning',
-                        showCancelButton: true,
-                        confirmButtonColor: '#d33',
-                        cancelButtonColor: '#3085d6',
-                        confirmButtonText: 'Yes, remove it!',
-                        cancelButtonText: 'Cancel'
-                    }).then((result) => {
-                        if (result.isConfirmed) {
-                            removeCartItem(cartId);
-                        }
-                    });
-                } else {
-                    if (confirm(`Are you sure you want to remove ${productName} from your cart?`)) {
-                        removeCartItem(cartId);
-                    }
-                }
+                // Use global confirmAction function
+                confirmAction(
+                    () => removeCartItem(cartId),
+                    'Remove Item',
+                    `Are you sure you want to remove ${productName} from your cart?`,
+                    'Yes, remove it!'
+                );
             });
         });
 

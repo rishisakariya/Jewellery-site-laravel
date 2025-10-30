@@ -67,7 +67,7 @@
             
             @if($coverImage)
                 <div class="mb-2">
-                    <img src="{{ str_starts_with($coverImage->image_url, 'http') ? $coverImage->image_url : asset('storage/' . $coverImage->image_url) }}" 
+                    <img src="{{ $coverImage->image_url }}" 
                          alt="{{ $product->name }}" 
                          class="img-thumbnail" 
                          style="max-width: 200px; max-height: 200px; object-fit: contain;">
@@ -92,7 +92,7 @@
                     @foreach($galleryImages as $galleryImage)
                         <div class="col-md-3 mb-2">
                             <div class="position-relative">
-                                <img src="{{ str_starts_with($galleryImage->image_url, 'http') ? $galleryImage->image_url : asset('storage/' . $galleryImage->image_url) }}" 
+                                <img src="{{ $galleryImage->image_url }}" 
                                      alt="Gallery Image" 
                                      class="img-thumbnail w-100" 
                                      style="height: 150px; object-fit: contain;">

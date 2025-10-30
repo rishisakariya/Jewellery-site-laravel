@@ -66,21 +66,6 @@
         align-items: center;
     }
     
-    /* Gradient button for mobile */
-    .btn-view-order {
-        background: linear-gradient(135deg, #01ffd5 0%, #00b3ff 100%);
-        border: none;
-        color: #000000;
-        font-weight: 600;
-        transition: all 0.3s ease;
-    }
-    
-    .btn-view-order:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 4px 12px rgba(1, 255, 213, 0.3);
-        color: #000000;
-    }
-    
     /* Dark theme table styling */
     .table-dark-theme {
         background: #0b0d12;
@@ -218,7 +203,7 @@
                             </div>
                             
                             <div class="order-card-footer">
-                                <a href="{{ route('orders.show', $order->id) }}" class="btn btn-sm btn-view-order w-100">
+                                <a href="{{ route('orders.show', $order->id) }}" class="btn btn-outline-dark w-100">
                                     <i class="fas fa-eye me-2"></i>View Details
                                 </a>
                             </div>
@@ -228,7 +213,7 @@
 
                 <!-- Pagination -->
                 <div class="mt-4">
-                    {{ $orders->links() }}
+                    @include('partials.pagination', ['paginator' => $orders])
                 </div>
             @else
                 <div class="text-center py-5">

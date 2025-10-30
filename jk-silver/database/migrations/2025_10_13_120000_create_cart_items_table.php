@@ -13,8 +13,6 @@ return new class extends Migration
             $table->unsignedBigInteger('user_id');
             $table->unsignedBigInteger('product_id');
             $table->unsignedInteger('quantity')->default(1);
-            $table->decimal('price', 10, 2);
-            $table->decimal('total', 10, 2);
             $table->timestamps();
             
             // Add foreign keys with explicit table names

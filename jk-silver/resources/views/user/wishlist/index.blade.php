@@ -25,7 +25,7 @@
                                         <div class="col-2">
                                             <div class="product-image">
                                                 @if($item->product->image_url)
-                                                    <img src="{{ str_starts_with($item->product->image_url, 'http') ? $item->product->image_url : asset('storage/' . $item->product->image_url) }}" 
+                                                    <img src="{{ $item->product->image_url }}" 
                                                          alt="{{ $item->product->name }}" 
                                                          class="img-fluid rounded">
                                                 @else
@@ -101,7 +101,7 @@
                             <div class="col-4">
                                 <div class="product-image" style="height: 100px; overflow: hidden; border-radius: 8px;">
                                     @if($item->product->image_url)
-                                        <img src="{{ str_starts_with($item->product->image_url, 'http') ? $item->product->image_url : asset('storage/' . $item->product->image_url) }}" 
+                                        <img src="{{ $item->product->image_url }}" 
                                              alt="{{ $item->product->name }}" 
                                              class="img-fluid h-100 w-100" style="object-fit: cover;">
                                     @else
@@ -177,26 +177,13 @@
                 const wishlistId = this.dataset.wishlistId;
                 const productName = this.dataset.productName;
 
-                if (typeof Swal !== 'undefined') {
-                    Swal.fire({
-                        title: 'Remove from Wishlist',
-                        text: `Remove ${productName} from your wishlist?`,
-                        icon: 'warning',
-                        showCancelButton: true,
-                        confirmButtonColor: '#d33',
-                        cancelButtonColor: '#3085d6',
-                        confirmButtonText: 'Yes, remove it!',
-                        cancelButtonText: 'Cancel'
-                    }).then((result) => {
-                        if (result.isConfirmed) {
-                            removeFromWishlist(wishlistId);
-                        }
-                    });
-                } else {
-                    if (confirm(`Remove ${productName} from your wishlist?`)) {
-                        removeFromWishlist(wishlistId);
-                    }
-                }
+                // Use global confirmAction function
+                confirmAction(
+                    () => removeFromWishlist(wishlistId),
+                    'Remove from Wishlist',
+                    `Remove ${productName} from your wishlist?`,
+                    'Yes, remove it!'
+                );
             });
         });
 

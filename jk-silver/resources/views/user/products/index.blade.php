@@ -95,7 +95,7 @@
                 <div class="card h-100">
                     @if ($product->image_url)
                         <img class="card-img-top"
-                            src="{{ str_starts_with($product->image_url, 'http') ? $product->image_url : asset('storage/' . $product->image_url) }}"
+                            src="{{ $product->image_url }}"
                             alt="{{ $product->name }}" style="height: 180px; object-fit: cover;" class="product-image">
                     @else
                         <div class="bg-light d-flex align-items-center justify-content-center" style="height: 180px;">

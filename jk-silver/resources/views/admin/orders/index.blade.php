@@ -239,12 +239,14 @@
                                            class="btn btn-sm btn-info" title="View">
                                             <i class="fas fa-eye"></i>
                                         </a>
-                                        <form action="{{ route('admin.orders.destroy', $order->id) }}" 
+                                        <form id="delete-order-desktop-{{ $order->id }}" 
+                                              action="{{ route('admin.orders.destroy', $order->id) }}" 
                                               method="POST" class="d-inline">
                                             @csrf
                                             @method('DELETE')
-                                            <button type="submit" class="btn btn-sm btn-danger" 
-                                                    onclick="return confirm('Are you sure?')" title="Delete">
+                                            <button type="button" class="btn btn-sm btn-danger" 
+                                                    onclick="confirmDelete('delete-order-desktop-{{ $order->id }}', 'Delete Order', 'Are you sure you want to delete this order? This action cannot be undone.')" 
+                                                    title="Delete">
                                                 <i class="fas fa-trash"></i>
                                             </button>
                                         </form>
@@ -312,11 +314,13 @@
                                 <a href="{{ route('admin.orders.show', $order->id) }}" class="btn btn-sm btn-info flex-fill">
                                     <i class="fas fa-eye me-1"></i>View Details
                                 </a>
-                                <form action="{{ route('admin.orders.destroy', $order->id) }}" method="POST" class="flex-fill">
+                                <form id="delete-order-mobile-{{ $order->id }}" 
+                                      action="{{ route('admin.orders.destroy', $order->id) }}" 
+                                      method="POST" class="flex-fill">
                                     @csrf
                                     @method('DELETE')
-                                    <button type="submit" class="btn btn-sm btn-danger w-100" 
-                                            onclick="return confirm('Are you sure you want to delete this order?')">
+                                    <button type="button" class="btn btn-sm btn-danger w-100" 
+                                            onclick="confirmDelete('delete-order-mobile-{{ $order->id }}', 'Delete Order', 'Are you sure you want to delete this order? This action cannot be undone.')">
                                         <i class="fas fa-trash me-1"></i>Delete
                                     </button>
                                 </form>
@@ -326,7 +330,7 @@
                 </div>
 
                 <div class="mt-3">
-                    {{ $orders->links() }}
+                    @include('partials.pagination', ['paginator' => $orders])
                 </div>
             @else
                 <div class="text-center py-5">

@@ -14,6 +14,10 @@
     <!-- AOS Animation Library -->
     <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
     <link rel="stylesheet" href="/css/site.css">
+    <!-- SweetAlert2 CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11.7.5/dist/sweetalert2.min.css">
+    <!-- Alpine.js for alert animations -->
+    <script src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
     <style>
         /* Responsive Navbar Styles */
         @media (min-width: 992px) and (max-width: 1199px) {
@@ -643,13 +647,11 @@
     <script src="https://code.jquery.com/jquery-3.5.1.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.1/dist/umd/popper.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-    <script src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
     <!-- AOS Animation Library -->
     <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
 
-    <!-- Alert JS for mobile-responsive alerts -->
-    <script src="{{ asset('js/alert.js') }}?v={{ time() }}"></script>
+    <!-- SweetAlert2 Global Functions (Shared) -->
+    @include('partials.sweetalert')
 
     <!-- Initialize AOS -->
     <script>
@@ -660,28 +662,6 @@
             offset: 100,
             delay: 100,
         });
-    </script>
-
-    <!-- Delete Confirmation Script -->
-    <script>
-        // Delete confirmation
-        window.confirmDelete = function(formId, title = 'Are you sure?', text = 'This action cannot be undone!') {
-            Swal.fire({
-                title: title,
-                text: text,
-                icon: 'warning',
-                showCancelButton: true,
-                confirmButtonColor: '#d33',
-                cancelButtonColor: '#3085d6',
-                confirmButtonText: 'Yes, delete it!',
-                cancelButtonText: 'Cancel',
-                reverseButtons: true
-            }).then((result) => {
-                if (result.isConfirmed) {
-                    document.getElementById(formId).submit();
-                }
-            });
-        }
     </script>
 
     <!-- Mobile Menu Script -->
@@ -768,21 +748,13 @@
                 e.preventDefault();
                 const form = $(this).closest('form');
 
-                Swal.fire({
-                    title: 'Are you sure?',
-                    text: 'You are about to log out of your account.',
-                    icon: 'question',
-                    showCancelButton: true,
-                    confirmButtonColor: '#1f2937',
-                    cancelButtonColor: '#6b7280',
-                    confirmButtonText: 'Yes, log me out',
-                    cancelButtonText: 'Cancel',
-                    reverseButtons: true
-                }).then((result) => {
-                    if (result.isConfirmed) {
-                        form.submit();
-                    }
-                });
+                // Use global confirmAction function
+                confirmAction(
+                    () => form.submit(),
+                    'Are you sure?',
+                    'You are about to log out of your account.',
+                    'Yes, log me out'
+                );
             });
         });
     </script>

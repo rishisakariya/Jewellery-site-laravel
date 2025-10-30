@@ -26,7 +26,7 @@
             <label>Current Image</label>
             @if($category->image_path)
                 <div class="mb-2">
-                    <img src="{{ asset('storage/' . $category->image_path) }}" alt="{{ $category->name }}" style="max-width: 100%; max-height: 200px; object-fit: cover; border-radius:6px;">
+                    <img src="{{ $category->image_url }}" alt="{{ $category->name }}" style="max-width: 100%; max-height: 200px; object-fit: cover; border-radius:6px;">
                 </div>
             @else
                 <div class="text-muted mb-2">No image uploaded</div>

@@ -13,7 +13,7 @@
                     <div class="p-2 d-flex">
                         @if($category->image_path)
                             <div class="mr-2" style="width:60px; height:60px; flex:0 0 60px;">
-                                <img src="{{ asset('storage/' . $category->image_path) }}" alt="{{ $category->name }}" style="width:60px; height:60px; object-fit: cover; border-radius: 6px; opacity: 0.6;">
+                                <img src="{{ $category->image_url }}" alt="{{ $category->name }}" style="width:60px; height:60px; object-fit: cover; border-radius: 6px; opacity: 0.6;">
                             </div>
                         @endif
                         <div class="flex-grow-1">
@@ -61,7 +61,7 @@
                     <td class="text-muted">{{ $category->name }}</td>
                     <td>
                         @if($category->image_path)
-                            <img src="{{ asset('storage/' . $category->image_path) }}" alt="{{ $category->name }}" style="width: 50px; height: 50px; object-fit: cover; border-radius: 4px; opacity: 0.6;">
+                            <img src="{{ $category->image_url }}" alt="{{ $category->name }}" style="width: 50px; height: 50px; object-fit: cover; border-radius: 4px; opacity: 0.6;">
                         @else
                             <span class="text-muted">—</span>
                         @endif

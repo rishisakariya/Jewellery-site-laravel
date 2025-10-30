@@ -45,7 +45,10 @@ class ProductService
 
         // Handle cover image upload
         if ($coverImage) {
-            $path = $coverImage->store('products', 'public');
+            // Generate timestamp-based filename
+            $filename = time() . '_' . $coverImage->getClientOriginalName();
+            $path = $coverImage->storeAs('products', $filename, 'public');
+            
             $product->images()->create([
                 'image_url' => $path,
                 'is_cover' => true,
@@ -57,7 +60,10 @@ class ProductService
         if (!empty($galleryImages)) {
             $galleryImages = array_slice($galleryImages, 0, 5);
             foreach ($galleryImages as $index => $image) {
-                $path = $image->store('products', 'public');
+                // Generate timestamp-based filename
+                $filename = time() . '_' . uniqid() . '_' . $image->getClientOriginalName();
+                $path = $image->storeAs('products', $filename, 'public');
+                
                 $product->images()->create([
                     'image_url' => $path,
                     'is_cover' => false,
@@ -93,7 +99,10 @@ class ProductService
                 $oldCoverImage->delete();
             }
 
-            $path = $coverImage->store('products', 'public');
+            // Generate timestamp-based filename
+            $filename = time() . '_' . $coverImage->getClientOriginalName();
+            $path = $coverImage->storeAs('products', $filename, 'public');
+            
             $product->images()->create([
                 'image_url' => $path,
                 'is_cover' => true,
@@ -111,7 +120,10 @@ class ProductService
                 $nextOrder = $product->images()->max('display_order') + 1;
                 
                 foreach ($galleryImages as $index => $image) {
-                    $path = $image->store('products', 'public');
+                    // Generate timestamp-based filename with unique ID
+                    $filename = time() . '_' . uniqid() . '_' . $image->getClientOriginalName();
+                    $path = $image->storeAs('products', $filename, 'public');
+                    
                     $product->images()->create([
                         'image_url' => $path,
                         'is_cover' => false,

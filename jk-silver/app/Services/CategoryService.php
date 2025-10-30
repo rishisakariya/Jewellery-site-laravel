@@ -37,7 +37,9 @@ class CategoryService
     public function createCategory(array $data, $image = null): Category
     {
         if ($image) {
-            $data['image_path'] = $image->store('categories', 'public');
+            // Generate timestamp-based filename
+            $filename = time() . '_' . $image->getClientOriginalName();
+            $data['image_path'] = $image->storeAs('categories', $filename, 'public');
         }
 
         return $this->categoryRepository->create($data);
@@ -53,7 +55,9 @@ class CategoryService
             if ($category->image_path && Storage::disk('public')->exists($category->image_path)) {
                 Storage::disk('public')->delete($category->image_path);
             }
-            $data['image_path'] = $image->store('categories', 'public');
+            // Generate timestamp-based filename
+            $filename = time() . '_' . $image->getClientOriginalName();
+            $data['image_path'] = $image->storeAs('categories', $filename, 'public');
         }
 
         return $this->categoryRepository->update($category, $data);

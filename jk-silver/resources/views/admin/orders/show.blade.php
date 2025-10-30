@@ -172,13 +172,13 @@
                                         <div class="d-flex align-items-center">
                                             @if($item->product && $item->product->image_url)
                                                 <img src="{{ $item->product->image_url }}" 
-                                                     alt="{{ $item->product_name }}" 
+                                                     alt="{{ $item->product->name }}" 
                                                      class="img-thumbnail me-2" 
                                                      style="width: 50px; height: 50px; object-fit: cover;">
                                             @endif
                                             <div>
-                                                <strong>{{ $item->product_name }}</strong>
-                                                <small class="d-md-none d-block text-muted">{{ $item->product_sku ?? 'N/A' }}</small>
+                                                <strong>{{ $item->product->name }}</strong>
+                                                <small class="d-md-none d-block text-muted">{{ $item->product->sku ?? 'N/A' }}</small>
                                             </div>
                                         </div>
                                     </td>
@@ -225,17 +225,17 @@
                                 <div class="d-flex mb-3">
                                     @if($item->product && $item->product->image_url)
                                         <img src="{{ $item->product->image_url }}" 
-                                             alt="{{ $item->product_name }}" 
+                                             alt="{{ $item->product->name }}" 
                                              class="item-image me-3">
                                     @else
                                         <div class="item-image me-3 d-flex align-items-center justify-content-center bg-light">
-                                            <i class="fas fa-image text-muted"></i>
+                                            <i class="fas fa-box-open fa-2x text-muted"></i>
                                         </div>
                                     @endif
                                     <div class="item-details">
-                                        <h6 class="mb-1">{{ $item->product_name }}</h6>
-                                        @if($item->product_sku)
-                                            <small class="text-muted">SKU: {{ $item->product_sku }}</small>
+                                        <h6 class="mb-1">{{ $item->product->name }}</h6>
+                                        @if($item->product->sku)
+                                            <small class="text-muted">SKU: {{ $item->product->sku }}</small>
                                         @endif
                                     </div>
                                 </div>
@@ -390,12 +390,13 @@
                     <a href="tel:{{ $order->customer_phone }}" class="btn btn-outline-success w-100 mb-2">
                         <i class="fas fa-phone"></i> Call Customer
                     </a>
-                    <form action="{{ route('admin.orders.destroy', $order->id) }}" 
+                    <form id="delete-order-{{ $order->id }}" 
+                          action="{{ route('admin.orders.destroy', $order->id) }}" 
                           method="POST" class="d-inline w-100">
                         @csrf
                         @method('DELETE')
-                        <button type="submit" class="btn btn-outline-danger w-100" 
-                                onclick="return confirm('Are you sure you want to delete this order?')">
+                        <button type="button" class="btn btn-outline-danger w-100" 
+                                onclick="confirmDelete('delete-order-{{ $order->id }}', 'Delete Order', 'Are you sure you want to delete this order? This action cannot be undone.')">
                             <i class="fas fa-trash"></i> Delete Order
                         </button>
                     </form>

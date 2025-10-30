@@ -113,27 +113,8 @@
     </div>
 @push('scripts')
 <script>
-    function confirmSubmit(form, title, message) {
-        event.preventDefault();
-        
-        Swal.fire({
-            title: title,
-            text: message,
-            icon: 'question',
-            showCancelButton: true,
-            confirmButtonColor: '#3085d6',
-            cancelButtonColor: '#d33',
-            confirmButtonText: 'Yes, continue',
-            cancelButtonText: 'Cancel',
-            reverseButtons: true
-        }).then((result) => {
-            if (result.isConfirmed) {
-                form.submit();
-            }
-        });
-        
-        return false;
-    }
+    // confirmSubmit is now available globally from admin layout
+    // No need to redefine it here
 </script>
 @endpush
 

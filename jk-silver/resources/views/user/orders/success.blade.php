@@ -10,6 +10,12 @@
         box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
     }
     
+    .success-icon {
+        font-size: 5rem;
+        color: #10b981;
+        text-shadow: 0 0 20px rgba(16, 185, 129, 0.5);
+    }
+    
     .info-box {
         background: #0f1115;
         border: 1px solid #1f2430;
@@ -29,41 +35,6 @@
     
     .info-box hr {
         border-color: #1f2430;
-    }
-    
-    .success-icon {
-        font-size: 5rem;
-        color: #10b981;
-        text-shadow: 0 0 20px rgba(16, 185, 129, 0.5);
-    }
-    
-    .btn-gradient-primary {
-        background: linear-gradient(135deg, #01ffd5 0%, #00b3ff 100%);
-        border: none;
-        color: #000000;
-        font-weight: 600;
-        transition: all 0.3s ease;
-    }
-    
-    .btn-gradient-primary:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 6px 20px rgba(1, 255, 213, 0.4);
-        color: #000000;
-    }
-    
-    .btn-outline-custom {
-        border: 2px solid #1f2430;
-        background: transparent;
-        color: #e5e7eb;
-        font-weight: 600;
-        transition: all 0.3s ease;
-    }
-    
-    .btn-outline-custom:hover {
-        background: #1f2430;
-        border-color: #2a2f3a;
-        color: #ffffff;
-        transform: translateY(-2px);
     }
     
     .alert-info-custom {
@@ -121,15 +92,21 @@
                         @endif
                     </div>
 
-                    
-
-                    <div class="d-grid gap-3 d-md-flex justify-content-md-center">
-                        <a href="{{ route('orders.show', $order->id) }}" class="mb-2 btn btn-outline-dark btn-lg px-4">
+                    <div class="d-grid gap-3">
+                        <a href="{{ route('orders.show', $order->id) }}" class="btn btn-outline-dark btn-lg px-4 mb-2">
                             <i class="fas fa-eye me-2"></i>View Order Details
                         </a>
-                        <a href="{{ route('products.index') }}" class=" mb-2 btn btn-outline-dark btn-lg px-4">
+                        <a href="{{ route('products.index') }}" class="btn btn-outline-dark btn-lg px-4 mb-2">
                             <i class="fas fa-shopping-cart me-2"></i>Continue Shopping
                         </a>
+                        @if($hasOutOfStockItems)
+                            <div class="text-center mb-2">
+                                <strong class="bg-danger">Note:</strong> Some out-of-stock items remain in your cart for later purchase.
+                            </div>
+                            <a href="{{ route('cart.index') }}" class="btn btn-outline-dark btn-lg px-4">
+                                <i class="fas fa-shopping-cart me-2"></i>View Cart
+                            </a>
+                        @endif
                     </div>
                 </div>
             </div>

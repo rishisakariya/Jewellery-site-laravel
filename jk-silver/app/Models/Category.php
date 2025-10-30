@@ -25,6 +25,26 @@ class Category extends Model
         'is_trashed' => 'boolean',
     ];
 
+    /**
+     * Get the full URL for the category image
+     * Automatically converts stored path to full URL
+     * Handles both relative paths (stored in DB) and external URLs
+     */
+    public function getImageUrlAttribute(): string
+    {
+        if (!$this->image_path) {
+            return '';
+        }
+        
+        // If already a full URL (http/https), return as is
+        if (str_starts_with($this->image_path, 'http')) {
+            return $this->image_path;
+        }
+        
+        // Return the asset URL with storage path
+        return asset('storage/' . $this->image_path);
+    }
+
     public function products(): HasMany
     {
         return $this->hasMany(Product::class);

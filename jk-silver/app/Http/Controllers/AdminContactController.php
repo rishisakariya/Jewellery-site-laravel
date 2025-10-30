@@ -3,18 +3,22 @@
 namespace App\Http\Controllers;
 
 use App\Models\Contact;
-use Illuminate\Http\Request;
+use App\Services\ContactService;
 
 class AdminContactController extends Controller
 {
+    protected ContactService $contactService;
+
+    public function __construct(ContactService $contactService)
+    {
+        $this->contactService = $contactService;
+    }
     /**
      * Display a listing of contact submissions.
      */
     public function index()
     {
-        $contacts = Contact::with('user')
-            ->orderBy('created_at', 'desc')
-            ->paginate(15);
+        $contacts = $this->contactService->getAllContacts(15);
 
         return view('admin.contacts.index', compact('contacts'));
     }
@@ -24,7 +28,7 @@ class AdminContactController extends Controller
      */
     public function show(Contact $contact)
     {
-        $contact->load('user');
-        return view('admin.contacts.show', compact('contact'));
+        $contactData = $this->contactService->getContact($contact->id);
+        return view('admin.contacts.show', ['contact' => $contactData]);
     }
 }

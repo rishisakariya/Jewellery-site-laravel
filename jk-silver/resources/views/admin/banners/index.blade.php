@@ -15,7 +15,7 @@
                 <div class="card mb-2">
                     <div class="p-2 d-flex">
                         <div class="mr-2" style="width:96px; height:60px; flex:0 0 96px;">
-                            <img src="{{ asset('storage/' . $banner->image_path) }}" alt="{{ $banner->title }}" style="width:96px; height:60px; object-fit: cover; border-radius:4px;">
+                            <img src="{{ $banner->image_url }}" alt="{{ $banner->title }}" style="width:96px; height:60px; object-fit: cover; border-radius:4px;">
                         </div>
                         <div class="flex-grow-1">
                             <div class="font-weight-bold">{{ $banner->title ?? 'Untitled' }}</div>
@@ -65,7 +65,7 @@
                 <tr>
                     <td>{{ $loop->iteration }}</td>
                     <td>
-                        <img src="{{ asset('storage/' . $banner->image_path) }}" alt="{{ $banner->title }}" style="width:80px; height:50px; object-fit: cover; border-radius:4px;">
+                        <img src="{{ $banner->image_url }}" alt="{{ $banner->title }}" style="width:80px; height:50px; object-fit: cover; border-radius:4px;">
                     </td>
                     <td>{{ $banner->title }}</td>
                     <td class="text-muted">{{ $banner->link_url }}</td>

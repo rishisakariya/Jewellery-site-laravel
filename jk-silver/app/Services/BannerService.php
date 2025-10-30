@@ -37,7 +37,9 @@ class BannerService
      */
     public function createBanner(array $data, $image): Banner
     {
-        $path = $image->store('banners', 'public');
+        // Generate timestamp-based filename
+        $filename = time() . '_' . $image->getClientOriginalName();
+        $path = $image->storeAs('banners', $filename, 'public');
 
         return $this->bannerRepository->create([
             'title' => $data['title'] ?? null,
@@ -59,7 +61,9 @@ class BannerService
             if ($banner->image_path && Storage::disk('public')->exists($banner->image_path)) {
                 Storage::disk('public')->delete($banner->image_path);
             }
-            $banner->image_path = $image->store('banners', 'public');
+            // Generate timestamp-based filename
+            $filename = time() . '_' . $image->getClientOriginalName();
+            $banner->image_path = $image->storeAs('banners', $filename, 'public');
         }
 
         $banner->title = $data['title'] ?? $banner->title;

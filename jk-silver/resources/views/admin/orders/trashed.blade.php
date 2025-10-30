@@ -55,7 +55,7 @@
                 </div>
 
                 <div class="mt-3">
-                    {{ $orders->links() }}
+                    @include('partials.pagination', ['paginator' => $orders])
                 </div>
             @else
                 <div class="text-center py-5">

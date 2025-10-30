@@ -201,7 +201,7 @@
             </ul>
             
             <!-- Search Form -->
-            <form action="{{ route('products.search') }}" method="GET" class="d-flex align-items-center me-3" style="position: relative;">
+            <form action="{{ route('products.search') }}" method="GET" class="d-flex align-items-center me-3 mb-0" style="position: relative;">
                 <div class="search-wrapper" style="position: relative;">
                     <i class="fas fa-search" style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: #8b92a8; z-index: 10; pointer-events: none;"></i>
                     <input type="text" 
@@ -238,8 +238,8 @@
                 </div>
             </form>
             
-            <ul class="navbar-nav ms-auto px-2">
-                <li class="nav-item mx-2">
+            <ul class="navbar-nav me-auto">
+                <li class="nav-item ms-2">
                     @auth
                         <a class="nav-link py-2 {{ request()->routeIs('wishlist.*') ? 'active' : '' }}"
                             href="{{ route('wishlist.index') }}">
@@ -265,14 +265,14 @@
                     @endauth
                 </li>
                 @auth
-                <li class="nav-item mx-2">
+                <li class="nav-item ms-2">
                     <a class="nav-link py-2 {{ request()->routeIs('orders.*') ? 'active' : '' }}"
                         href="{{ route('orders.index') }}">
                         <i class="fas fa-shopping-bag me-1"></i>
                     </a>
                 </li>
                 @endauth
-                <li class="nav-item mx-2" style="padding-right: 1rem;">
+                <li class="nav-item ms-2" style="padding-right: 1rem;">
                     @auth
                         <a class="nav-link py-2 {{ request()->routeIs('cart.*') ? 'active' : '' }}"
                             href="{{ route('cart.index') }}">
@@ -299,6 +299,7 @@
                     @endauth
                 </li>
                 <!-- Auth Buttons -->
+              <li class="nav-item ms-2">
                 @auth
                     <form method="post" action="{{ route('logout') }}" class="d-inline">
                         @csrf
@@ -313,6 +314,7 @@
                         <i class="fas fa-user me-2"></i> Login
                     </a>
                 @endauth
+                </li>
             </ul>
         </div>
     </div>

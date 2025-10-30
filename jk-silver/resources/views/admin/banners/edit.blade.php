@@ -23,7 +23,7 @@
         <div class="form-group">
             <label>Current Image</label>
             <div class="mb-2">
-                <img src="{{ asset('storage/' . $banner->image_path) }}" alt="{{ $banner->title }}" style="max-width: 100%; max-height: 200px; object-fit: cover; border-radius:6px;">
+                <img src="{{ $banner->image_url }}" alt="{{ $banner->title }}" style="max-width: 100%; max-height: 200px; object-fit: cover; border-radius:6px;">
             </div>
             <label>Replace Image</label>
             <input type="file" name="image" class="form-control" accept="image/*">

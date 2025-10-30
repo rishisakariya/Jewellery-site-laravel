@@ -46,6 +46,7 @@ class CartRepository extends BaseRepository
     public function calculateTotal(int $userId)
     {
         return $this->model
+            ->with('product')
             ->where('user_id', $userId)
             ->whereHas('product', function ($query) {
                 $query->where('stock', '>', 0)
@@ -54,6 +55,7 @@ class CartRepository extends BaseRepository
                           $q->where('is_trashed', false);
                       });
             })
+            ->get()
             ->sum('total');
     }
 
@@ -83,13 +85,26 @@ class CartRepository extends BaseRepository
     }
 
     /**
+     * Clear only items with available stock from cart
+     * Keep out-of-stock items for later purchase
+     */
+    public function clearAvailableItems(int $userId)
+    {
+        return $this->model
+            ->where('user_id', $userId)
+            ->whereHas('product', function ($query) {
+                $query->where('stock', '>', 0);
+            })
+            ->delete();
+    }
+
+    /**
      * Update cart item quantity
      */
     public function updateQuantity(Cart $cart, int $quantity)
     {
         return $cart->update([
             'quantity' => $quantity,
-            'total' => $cart->price * $quantity,
         ]);
     }
 }

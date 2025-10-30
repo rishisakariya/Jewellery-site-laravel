@@ -94,7 +94,7 @@
                     ->map(function ($b) {
                         return (object) [
                             'banner' => true,
-                            'src' => asset('storage/' . $b->image_path),
+                            'src' => $b->image_url,
                             'title' => $b->title,
                             'subtitle' => $b->subtitle,
                             'link' => $b->link_url,
@@ -216,7 +216,7 @@
                     <div class="col-6 d-md-none mb-4 px-1" data-aos="zoom-in" data-aos-delay="{{ $loop->index * 100 }}">
                         <div class="card h-100 border-0 shadow-sm" style="height: 340px;">
                             @if ($category->image_path)
-                                <img src="{{ asset('storage/' . $category->image_path) }}" class="card-img-top"
+                                <img src="{{ $category->image_url }}" class="card-img-top"
                                     alt="{{ $category->name }}" style="height: 200px; width: 100%; object-fit: cover;">
                             @else
                                 <div class="bg-light d-flex align-items-center justify-content-center"
@@ -241,7 +241,7 @@
                             <div class="row g-0">
                                 <div class="col-md-5">
                                     @if ($category->image_path)
-                                        <img src="{{ asset('storage/' . $category->image_path) }}" class="img-fluid"
+                                        <img src="{{ $category->image_url }}" class="img-fluid"
                                             alt="{{ $category->name }}"
                                             style="width: 100%; height: 220px; object-fit: cover;">
                                     @else
@@ -296,7 +296,7 @@
                             <div class="position-relative">
                                 @if ($product->image_url)
                                     <img class="card-img-top"
-                                        src="{{ str_starts_with($product->image_url, 'http') ? $product->image_url : asset('storage/' . $product->image_url) }}"
+                                        src="{{ $product->image_url }}"
                                         alt="{{ $product->name }}" style="height: 200px; object-fit: cover;">
                                 @else
                                     <div class="bg-light d-flex align-items-center justify-content-center"
@@ -331,7 +331,7 @@
                                 <div class="position-relative">
                                     @if ($product->image_url)
                                         <img class="card-img-top"
-                                            src="{{ str_starts_with($product->image_url, 'http') ? $product->image_url : asset('storage/' . $product->image_url) }}"
+                                            src="{{ $product->image_url }}"
                                             alt="{{ $product->name }}" style="height: 200px; object-fit: cover;">
                                     @else
                                         <div class="bg-light d-flex align-items-center justify-content-center"
