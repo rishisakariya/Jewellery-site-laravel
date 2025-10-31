@@ -164,6 +164,7 @@
                             <option value="">Payment Status</option>
                             <option value="pending" {{ request('payment_status') == 'pending' ? 'selected' : '' }}>Pending</option>
                             <option value="paid" {{ request('payment_status') == 'paid' ? 'selected' : '' }}>Paid</option>
+                            <option value="refunded" {{ request('payment_status') == 'refunded' ? 'selected' : '' }}>Refunded</option>
                             <option value="failed" {{ request('payment_status') == 'failed' ? 'selected' : '' }}>Failed</option>
                         </select>
                     </div>
@@ -225,7 +226,7 @@
                                         <small class="text-muted d-none d-md-inline">{{ strtoupper($order->payment_method) }}</small>
                                     </td>
                                     <td class="hide-mobile">
-                                        <span class="badge bg-{{ $order->payment_status === 'paid' ? 'success' : ($order->payment_status === 'failed' ? 'danger' : 'warning') }}">
+                                        <span class="badge bg-{{ $order->payment_status === 'paid' ? 'success' : ($order->payment_status === 'refunded' ? 'info' : ($order->payment_status === 'failed' ? 'danger' : 'warning')) }}">
                                             {{ ucfirst($order->payment_status) }}
                                         </span>
                                     </td>
@@ -302,7 +303,7 @@
                                 <div class="info-row">
                                     <span class="info-label"><i class="fas fa-credit-card me-1"></i>Payment:</span>
                                     <span>
-                                        <span class="badge bg-{{ $order->payment_status === 'paid' ? 'success' : ($order->payment_status === 'failed' ? 'danger' : 'warning') }}">
+                                        <span class="badge bg-{{ $order->payment_status === 'paid' ? 'success' : ($order->payment_status === 'refunded' ? 'info' : ($order->payment_status === 'failed' ? 'danger' : 'warning')) }}">
                                             {{ ucfirst($order->payment_status) }}
                                         </span>
                                         <small class="text-muted ms-1">({{ strtoupper($order->payment_method) }})</small>

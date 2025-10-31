@@ -29,4 +29,23 @@ class PaymentRepository extends BaseRepository
             'notes' => 'Payment failed: ' . $errorDescription
         ]);
     }
+
+    /**
+     * Update refund details
+     */
+    public function updateRefundDetails(Order $order, array $refundData): bool
+    {
+        return $this->update($order, $refundData);
+    }
+
+    /**
+     * Mark refund as pending
+     */
+    public function markRefundPending(Order $order): bool
+    {
+        return $this->update($order, [
+            'refund_status' => 'pending',
+            'refund_notes' => 'Refund initiated by customer'
+        ]);
+    }
 }

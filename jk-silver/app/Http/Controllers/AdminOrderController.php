@@ -131,21 +131,33 @@ class AdminOrderController extends Controller
         $callback = function() use ($exportData) {
             $file = fopen('php://output', 'w');
             
-            // Add CSV headers
+            // Add CSV headers (26 columns)
             fputcsv($file, [
                 'Order Number',
-                'Date',
+                'Order Date',
                 'Customer Name',
-                'Email',
-                'Phone',
-                'Items',
+                'Customer Email',
+                'Customer Phone',
+                'Shipping Address',
+                'City',
+                'State',
+                'Pincode',
+                'Items Count',
                 'Subtotal',
                 'Tax',
-                'Shipping',
-                'Total',
+                'Shipping Charges',
+                'Total Amount',
                 'Payment Method',
                 'Payment Status',
-                'Order Status'
+                'Payment Date',
+                'Razorpay Payment ID',
+                'Razorpay Order ID',
+                'Order Status',
+                'Refund Status',
+                'Refund Amount',
+                'Refund Date',
+                'Razorpay Refund ID',
+                'Notes'
             ]);
 
             // Add data rows

@@ -148,6 +148,53 @@
             display: none;
         }
     }
+    
+    /* Refund card responsive styles */
+    .refund-message {
+        transition: all 0.3s ease;
+    }
+    
+    .refund-detail-box {
+        transition: all 0.3s ease;
+        height: 100%;
+    }
+    
+    .refund-detail-box:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(79, 172, 254, 0.15);
+    }
+    
+    /* Mobile responsive for refund card */
+    @media (max-width: 767.98px) {
+        .refund-message {
+            padding: 0.75rem !important;
+            margin-bottom: 1rem !important;
+        }
+        
+        .refund-message p {
+            font-size: 0.9rem !important;
+        }
+        
+        .refund-detail-box {
+            padding: 0.75rem !important;
+            margin-bottom: 0.75rem !important;
+        }
+        
+        .refund-detail-box small {
+            font-size: 0.75rem;
+        }
+        
+        .refund-detail-box strong {
+            font-size: 0.9rem !important;
+        }
+    }
+    
+    /* Tablet view for refund card */
+    @media (min-width: 768px) and (max-width: 991.98px) {
+        .refund-detail-box {
+            margin-bottom: 1rem;
+        }
+    }
 </style>
 @endpush
 
@@ -170,12 +217,12 @@
                             <p class="mb-1"><strong>Order Date:</strong> {{ $order->created_at->format('d M, Y h:i A') }}</p>
                             <p class="mb-1"><strong>Payment Method:</strong> {{ strtoupper($order->payment_method) }}</p>
                             <p class="mb-0"><strong>Payment Status:</strong> 
-                                <span class="badge bg-{{ $order->payment_status === 'paid' ? 'success' : ($order->payment_status === 'failed' ? 'danger' : 'warning') }}">
+                                <span class="badge bg-{{ $order->payment_status === 'paid' ? 'success' : ($order->payment_status === 'refunded' ? 'info' : ($order->payment_status === 'failed' ? 'danger' : 'warning')) }}">
                                     {{ ucfirst($order->payment_status) }}
                                 </span>
                             </p>
                         </div>
-                        @if($order->payment_status === 'paid' && $order->razorpay_payment_id)
+                        @if(in_array($order->payment_status, ['paid', 'refunded']) && $order->razorpay_payment_id)
                         <div class="col-md-6">
                             <p class="mb-1"><strong>Payment ID:</strong> {{ $order->razorpay_payment_id }}</p>
                             <p class="mb-0"><strong>Payment Date:</strong> {{ $order->payment_date?->format('d M, Y h:i A') }}</p>
@@ -311,6 +358,55 @@
                     </div>
                 </div>
             </div>
+
+            @if($order->status === 'cancelled' && $order->refund_status === 'processed')
+            <!-- Refund Information Card -->
+            <div class="card order-detail-card">
+                <div class="card-header" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); border-bottom: none;">
+                    <div class="d-flex align-items-center">
+                        <i class="fas fa-check-circle me-2" style="font-size: 1.25rem; color: #000;"></i>
+                        <h5 class="mb-0" style="color: #000;">Refund Processed</h5>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="refund-message mb-3 p-3" style="background: #111827; border-left: 4px solid #4facfe; border-radius: 0.5rem;">
+                        <p class="mb-0" style="color: #e5e7eb; font-size: 1rem; line-height: 1.6;">
+                            <i class="fas fa-info-circle me-2" style="color: #4facfe;"></i>
+                            Your order has been cancelled and refund has been processed. The amount will be credited to your account within <strong style="color: #4facfe;">5-7 business days</strong>.
+                        </p>
+                    </div>
+                    
+                    <div class="row">
+                        @if($order->refund_amount)
+                        <div class="col-md-4 col-6 mb-3">
+                            <div class="refund-detail-box p-3" style="background: #0f1115; border-radius: 0.5rem; border: 1px solid #1f2430;">
+                                <small style="color: #9ca3af; display: block; margin-bottom: 0.25rem;">Refund Amount</small>
+                                <strong style="color: #4facfe; font-size: 1.1rem;">₹{{ number_format($order->refund_amount, 2) }}</strong>
+                            </div>
+                        </div>
+                        @endif
+                        
+                        {{-- @if($order->refund_date)
+                        <div class="col-md-4 col-6 mb-3">
+                            <div class="refund-detail-box p-3" style="background: #0f1115; border-radius: 0.5rem; border: 1px solid #1f2430;">
+                                <small style="color: #9ca3af; display: block; margin-bottom: 0.25rem;">Refund Date</small>
+                                <strong style="color: #e5e7eb; font-size: 0.95rem;">{{ $order->refund_date->format('d M, Y') }}</strong>
+                            </div>
+                        </div>
+                        @endif --}}
+                        
+                        @if($order->razorpay_refund_id)
+                        <div class="col-md-4 col-12 mb-3">
+                            <div class="refund-detail-box p-3" style="background: #0f1115; border-radius: 0.5rem; border: 1px solid #1f2430;">
+                                <small style="color: #9ca3af; display: block; margin-bottom: 0.25rem;">Refund ID</small>
+                                <strong style="color: #e5e7eb; font-size: 0.85rem; word-break: break-all;">{{ $order->razorpay_refund_id }}</strong>
+                            </div>
+                        </div>
+                        @endif
+                    </div>
+                </div>
+            </div>
+            @endif
         </div>
 
         <div class="col-lg-4">

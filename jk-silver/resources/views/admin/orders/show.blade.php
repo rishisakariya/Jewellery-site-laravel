@@ -135,7 +135,7 @@
                         <div class="col-md-6">
                             <p class="mb-2"><strong>Payment Method:</strong> {{ strtoupper($order->payment_method) }}</p>
                             <p class="mb-2"><strong>Payment Status:</strong> 
-                                <span class="badge bg-{{ $order->payment_status === 'paid' ? 'success' : ($order->payment_status === 'failed' ? 'danger' : 'warning') }}">
+                                <span class="badge bg-{{ $order->payment_status === 'paid' ? 'success' : ($order->payment_status === 'refunded' ? 'info' : ($order->payment_status === 'failed' ? 'danger' : 'warning')) }}">
                                     {{ ucfirst($order->payment_status) }}
                                 </span>
                             </p>
@@ -352,6 +352,7 @@
                             <select name="payment_status" class="form-select" required>
                                 <option value="pending" {{ $order->payment_status == 'pending' ? 'selected' : '' }}>Pending</option>
                                 <option value="paid" {{ $order->payment_status == 'paid' ? 'selected' : '' }}>Paid</option>
+                                <option value="refunded" {{ $order->payment_status == 'refunded' ? 'selected' : '' }}>Refunded</option>
                                 <option value="failed" {{ $order->payment_status == 'failed' ? 'selected' : '' }}>Failed</option>
                             </select>
                         </div>

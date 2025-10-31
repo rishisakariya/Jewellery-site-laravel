@@ -30,6 +30,11 @@ class Order extends Model
         'razorpay_order_id',
         'razorpay_payment_id',
         'razorpay_signature',
+        'refund_status',
+        'razorpay_refund_id',
+        'refund_amount',
+        'refund_date',
+        'refund_notes',
         'status',
         'notes',
         'payment_date',
@@ -40,7 +45,9 @@ class Order extends Model
         'tax' => 'decimal:2',
         'shipping_charges' => 'decimal:2',
         'total_amount' => 'decimal:2',
+        'refund_amount' => 'decimal:2',
         'payment_date' => 'datetime',
+        'refund_date' => 'datetime',
     ];
 
     public function user(): BelongsTo
@@ -78,5 +85,32 @@ class Order extends Model
             'payment_status' => 'paid',
             'payment_date' => now(),
         ]);
+    }
+
+    /**
+     * Check if order has been refunded
+     */
+    public function isRefunded(): bool
+    {
+        return $this->refund_status === 'processed';
+    }
+
+    /**
+     * Check if order is eligible for refund
+     */
+    public function canBeRefunded(): bool
+    {
+        return $this->payment_status === 'paid' 
+            && !empty($this->razorpay_payment_id)
+            && $this->refund_status !== 'processed';
+    }
+
+    /**
+     * Check if order can be cancelled
+     */
+    public function canBeCancelled(): bool
+    {
+        return in_array($this->status, ['pending', 'processing'])
+            && !$this->isRefunded();
     }
 }
