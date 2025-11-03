@@ -16,7 +16,7 @@
                         <p class="text-muted">Enter your email address and we'll send you a 6-digit OTP</p>
                     </div>
                     
-                    <form method="POST" action="{{ route('password.send-otp') }}">
+                    <form method="POST" action="{{ route('password.send-otp') }}" id="sendOtpForm">
                         @csrf
                         
                         <div class="mb-3">
@@ -30,10 +30,29 @@
                             @enderror
                         </div>
                         
-                        <button type="submit" class="btn btn-outline-dark w-100 py-2">
-                            <i class="fas fa-paper-plane me-2"></i> Send OTP
+                        <button type="submit" class="btn btn-outline-dark w-100 py-2" id="sendOtpBtn">
+                            <span class="btn-text">
+                                <i class="fas fa-paper-plane me-2"></i> Send OTP
+                            </span>
+                            <span class="btn-loading d-none">
+                                <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+                                Sending OTP...
+                            </span>
                         </button>
                     </form>
+                    
+                    <script>
+                        document.getElementById('sendOtpForm').addEventListener('submit', function(e) {
+                            const btn = document.getElementById('sendOtpBtn');
+                            const btnText = btn.querySelector('.btn-text');
+                            const btnLoading = btn.querySelector('.btn-loading');
+                            
+                            // Show loading state
+                            btnText.classList.add('d-none');
+                            btnLoading.classList.remove('d-none');
+                            btn.disabled = true;
+                        });
+                    </script>
                     
                     <div class="text-center mt-4">
                         <p class="mb-0">Remember your password? 

@@ -623,7 +623,11 @@
 </head>
 
 <body class="{{ in_array(request()->route()->getName(), ['login', 'register', 'password.request', 'password.reset.form']) ? 'auth-page' : '' }}">
+    {{-- Loading Animation - Shows on all pages during page load --}}
+    @include('partials.loading')
+    
     @if (!in_array(request()->route()->getName(), ['login', 'register', 'password.request', 'password.reset.form']))
+        @include('partials.intro-animation')
         @include('partials.navbar')
     @endif
 

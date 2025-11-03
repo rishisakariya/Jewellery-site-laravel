@@ -57,10 +57,28 @@
                             <input type="password" class="form-control" 
                                    id="password_confirmation" name="password_confirmation" required>
                         </div>
-                        <button type="submit" class="btn btn-outline-dark w-100 py-2">
-                            <i class="fas fa-user-plus me-2"></i> Create Account
+                        <button type="submit" class="btn btn-outline-dark w-100 py-2" id="registerBtn">
+                            <span class="btn-text">
+                                <i class="fas fa-user-plus me-2"></i> Create Account
+                            </span>
+                            <span class="btn-loading d-none">
+                                <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+                                Creating Account...
+                            </span>
                         </button>
                     </form>
+                    
+                    <script>
+                        document.getElementById('register-form').addEventListener('submit', function(e) {
+                            const btn = document.getElementById('registerBtn');
+                            const btnText = btn.querySelector('.btn-text');
+                            const btnLoading = btn.querySelector('.btn-loading');
+                            
+                            btnText.classList.add('d-none');
+                            btnLoading.classList.remove('d-none');
+                            btn.disabled = true;
+                        });
+                    </script>
                     
                     <div class="text-center mt-4">
                         <p class="mb-0">Already have an account? 

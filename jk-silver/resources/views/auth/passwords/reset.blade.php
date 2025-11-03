@@ -16,7 +16,7 @@
                         <p class="text-muted">Please enter the 6-digit OTP sent to your email</p>
                     </div>
                     
-                    <form method="POST" action="{{ route('password.update') }}">
+                    <form method="POST" action="{{ route('password.update') }}" id="resetPasswordForm">
                         @csrf
                         
                         <input type="hidden" name="email" value="{{ $email }}">
@@ -51,17 +51,29 @@
                                    id="password_confirmation" name="password_confirmation" minlength="8" required>
                         </div>
                         
-                        <button type="submit" class="btn btn-outline-dark w-100 py-2">
-                            <i class="fas fa-key me-2"></i> Reset Password
+                        <button type="submit" class="btn btn-outline-dark w-100 py-2" id="resetPasswordBtn">
+                            <span class="btn-text">
+                                <i class="fas fa-key me-2"></i> Reset Password
+                            </span>
+                            <span class="btn-loading d-none">
+                                <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+                                Resetting Password...
+                            </span>
                         </button>
                     </form>
                     
                     <div class="text-center mt-4">
                         <p class="mb-2">Didn't receive the OTP?</p>
-                        <form method="POST" action="{{ route('password.resend-otp') }}" class="d-inline">
+                        <form method="POST" action="{{ route('password.resend-otp') }}" class="d-inline" id="resendOtpForm">
                             @csrf
-                            <button type="submit" class="btn btn-link text-primary fw-bold p-0" style="font-family: inherit; text-decoration: none !important;">
-                                <i class="fas fa-redo me-1"></i> Resend OTP
+                            <button type="submit" class="btn btn-link text-primary fw-bold p-0" style="font-family: inherit; text-decoration: none !important;" id="resendOtpBtn">
+                                <span class="btn-text">
+                                    <i class="fas fa-redo me-1"></i> Resend OTP
+                                </span>
+                                <span class="btn-loading d-none">
+                                    <span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>
+                                    Resending...
+                                </span>
                             </button>
                         </form>
                     </div>
@@ -70,4 +82,28 @@
         </div>
     </div>
 </div>
+
+<script>
+    // Reset Password button loading state
+    document.getElementById('resetPasswordForm').addEventListener('submit', function(e) {
+        const btn = document.getElementById('resetPasswordBtn');
+        const btnText = btn.querySelector('.btn-text');
+        const btnLoading = btn.querySelector('.btn-loading');
+        
+        btnText.classList.add('d-none');
+        btnLoading.classList.remove('d-none');
+        btn.disabled = true;
+    });
+    
+    // Resend OTP button loading state
+    document.getElementById('resendOtpForm').addEventListener('submit', function(e) {
+        const btn = document.getElementById('resendOtpBtn');
+        const btnText = btn.querySelector('.btn-text');
+        const btnLoading = btn.querySelector('.btn-loading');
+        
+        btnText.classList.add('d-none');
+        btnLoading.classList.remove('d-none');
+        btn.disabled = true;
+    });
+</script>
 @endsection

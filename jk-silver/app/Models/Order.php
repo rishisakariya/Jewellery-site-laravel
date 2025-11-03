@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Traits\HasUserTracking;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -9,7 +10,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Order extends Model
 {
-    use SoftDeletes;
+    use SoftDeletes, HasUserTracking;
 
     protected $fillable = [
         'order_number',
@@ -38,6 +39,9 @@ class Order extends Model
         'status',
         'notes',
         'payment_date',
+        'created_by',
+        'updated_by',
+        'deleted_by',
     ];
 
     protected $casts = [

@@ -57,10 +57,28 @@
                                 </div>
                             @enderror
                         </div>
-                        <button type="submit" class="btn btn-outline-dark w-100 py-2">
-                            <i class="fas fa-sign-in-alt me-2"></i> Login
+                        <button type="submit" class="btn btn-outline-dark w-100 py-2" id="loginBtn">
+                            <span class="btn-text">
+                                <i class="fas fa-sign-in-alt me-2"></i> Login
+                            </span>
+                            <span class="btn-loading d-none">
+                                <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+                                Logging in...
+                            </span>
                         </button>
                     </form>
+                    
+                    <script>
+                        document.getElementById('login-form').addEventListener('submit', function(e) {
+                            const btn = document.getElementById('loginBtn');
+                            const btnText = btn.querySelector('.btn-text');
+                            const btnLoading = btn.querySelector('.btn-loading');
+                            
+                            btnText.classList.add('d-none');
+                            btnLoading.classList.remove('d-none');
+                            btn.disabled = true;
+                        });
+                    </script>
                     
                     <div class="text-center mt-4">
                         <p class="mb-0">Don't have an account? 

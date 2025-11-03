@@ -105,7 +105,7 @@
 
     <!-- Statistics Cards -->
     <div class="row mb-4">
-        <div class="col-6 col-md-3 mb-3 mb-md-0">
+        <div class="col-6 col-md-3 mb-3">
             <div class="card bg-primary text-white">
                 <div class="card-body">
                     <h6 class="card-title mb-2">Total Orders</h6>
@@ -113,7 +113,7 @@
                 </div>
             </div>
         </div>
-        <div class="col-6 col-md-3 mb-3 mb-md-0">
+        <div class="col-6 col-md-3 mb-3">
             <div class="card bg-warning text-white">
                 <div class="card-body">
                     <h6 class="card-title mb-2">Pending</h6>
@@ -121,7 +121,7 @@
                 </div>
             </div>
         </div>
-        <div class="col-6 col-md-3 mb-3 mb-md-0">
+        <div class="col-6 col-md-3 mb-3">
             <div class="card bg-info text-white">
                 <div class="card-body">
                     <h6 class="card-title mb-2">Processing</h6>
@@ -129,11 +129,33 @@
                 </div>
             </div>
         </div>
-        <div class="col-6 col-md-3 mb-3 mb-md-0">
+        <div class="col-6 col-md-3 mb-3">
+            <div class="card bg-secondary text-white">
+                <div class="card-body">
+                    <h6 class="card-title mb-2">Delivered</h6>
+                    <h3 class="mb-0">{{ $stats['delivered'] }}</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-md-6 mb-3">
             <div class="card bg-success text-white">
                 <div class="card-body">
-                    <h6 class="card-title mb-2">Total Revenue</h6>
+                    <h6 class="card-title mb-2">
+                        <i class="fas fa-calendar-alt mr-1"></i>This Month Revenue
+                    </h6>
+                    <h3 class="mb-0">₹{{ number_format($stats['current_month_revenue'], 2) }}</h3>
+                    <small class="opacity-75">{{ now()->format('F Y') }}</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-md-6 mb-3">
+            <div class="card bg-dark text-white">
+                <div class="card-body">
+                    <h6 class="card-title mb-2">
+                        <i class="fas fa-chart-line mr-1"></i>Total Revenue
+                    </h6>
                     <h3 class="mb-0">₹{{ number_format($stats['total_revenue'], 2) }}</h3>
+                    <small class="opacity-75">All time</small>
                 </div>
             </div>
         </div>
@@ -334,10 +356,8 @@
                     @include('partials.pagination', ['paginator' => $orders])
                 </div>
             @else
-                <div class="text-center py-5">
-                    <i class="fas fa-shopping-bag fa-4x text-muted mb-3"></i>
-                    <h4>No orders found</h4>
-                    <p class="text-muted">Orders will appear here once customers place them.</p>
+                <div class="text-center text-muted">
+                    No Orders yet.
                 </div>
             @endif
         </div>

@@ -85,6 +85,8 @@ class OrderRepository extends BaseRepository
      */
     public function getStatistics(): array
     {
+        $currentMonth = now()->startOfMonth();
+        
         return [
             'total' => $this->model->count(),
             'pending' => $this->model->where('status', 'pending')->count(),
@@ -93,6 +95,10 @@ class OrderRepository extends BaseRepository
             'delivered' => $this->model->where('status', 'delivered')->count(),
             'cancelled' => $this->model->where('status', 'cancelled')->count(),
             'total_revenue' => $this->model->where('payment_status', 'paid')->sum('total_amount'),
+            'current_month_revenue' => $this->model
+                ->where('payment_status', 'paid')
+                ->where('created_at', '>=', $currentMonth)
+                ->sum('total_amount'),
             'pending_payment' => $this->model->where('payment_status', 'pending')->sum('total_amount'),
         ];
     }
@@ -114,7 +120,14 @@ class OrderRepository extends BaseRepository
     public function restore(int $id): bool
     {
         $order = $this->model->onlyTrashed()->findOrFail($id);
-        return $order->restore();
+        $restored = $order->restore();
+        
+        if ($restored) {
+            // Clear the deleted_by column after successful restore
+            $order->update(['deleted_by' => null]);
+        }
+        
+        return $restored;
     }
 
     /**

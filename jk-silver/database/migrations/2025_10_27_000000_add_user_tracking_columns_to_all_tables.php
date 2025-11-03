@@ -19,6 +19,8 @@ return new class extends Migration
             'cart_items',
             'wishlists',
             'product_images',
+            'orders',
+            'order_items',
         ];
 
         foreach ($tables as $tableName) {
@@ -61,6 +63,8 @@ return new class extends Migration
             'cart_items',
             'wishlists',
             'product_images',
+            'orders',
+            'order_items',
         ];
 
         foreach ($tables as $tableName) {
