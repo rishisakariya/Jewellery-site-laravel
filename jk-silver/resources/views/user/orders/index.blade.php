@@ -216,12 +216,14 @@
                     @include('partials.pagination', ['paginator' => $orders])
                 </div>
             @else
-                <div class="text-center py-5">
-                    <i class="fas fa-shopping-bag fa-4x text-muted mb-3"></i>
-                    <h4>No orders yet</h4>
-                    <p class="text-muted">Start shopping to create your first order!</p>
-                    <a href="{{ route('products.index') }}" class="btn btn-primary mt-3">
-                        <i class="fas fa-shopping-cart me-2"></i>Continue Shopping
+                <div class="text-center py-5" data-aos="fade-up">
+                    <div class="mb-4" style="width: 120px; height: 120px; margin: 0 auto; background: linear-gradient(135deg, rgba(1, 255, 213, 0.1) 0%, rgba(0, 201, 167, 0.1) 100%); border-radius: 50%; display: flex; align-items: center; justify-content: center; border: 3px solid rgba(1, 255, 213, 0.3);">
+                        <i class="fas fa-shopping-bag" style="font-size: 3rem; color: #01ffd5;"></i>
+                    </div>
+                    <h3 class="mb-3" style="font-weight: 600;">No Orders Yet</h3>
+                    <p class="text-muted mb-4">Start shopping to create your first order!</p>
+                    <a href="{{ route('products.index') }}" class="btn btn-outline-dark">
+                        <i class="fas fa-shopping-cart me-2"></i> Continue Shopping
                     </a>
                 </div>
             @endif

@@ -103,7 +103,7 @@ class AdminCategoryController extends Controller
             
             if ($restored) {
                 return redirect()
-                    ->route('admin.categories.index')
+                    ->route('admin.categories.trashed')
                     ->with('success', 'Category restored successfully!');
             }
             

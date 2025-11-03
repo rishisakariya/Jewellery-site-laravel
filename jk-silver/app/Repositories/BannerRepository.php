@@ -49,7 +49,6 @@ class BannerRepository extends BaseRepository
     {
         return $this->model
             ->onlyTrashed()
-            ->where('is_trashed', true)
             ->orderBy('deleted_at', 'desc')
             ->paginate($perPage);
     }

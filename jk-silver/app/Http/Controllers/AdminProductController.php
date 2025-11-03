@@ -113,7 +113,7 @@ class AdminProductController extends Controller
             
             if ($restored) {
                 return redirect()
-                    ->route('admin.products.index')
+                    ->route('admin.products.trashed')
                     ->with('success', 'Product restored successfully!');
             }
             

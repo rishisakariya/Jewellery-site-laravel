@@ -73,7 +73,7 @@ class AdminBannerController extends Controller
             
             if ($restored) {
                 return redirect()
-                    ->route('admin.banners.index')
+                    ->route('admin.banners.trashed')
                     ->with('success', 'Banner restored successfully!');
             }
             

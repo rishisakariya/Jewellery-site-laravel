@@ -121,7 +121,6 @@ class CategoryService
     public function getTrashedCategories(int $perPage = 15)
     {
         return Category::onlyTrashed()
-            ->where('is_trashed', true)
             ->orderBy('deleted_at', 'desc')
             ->paginate($perPage);
     }

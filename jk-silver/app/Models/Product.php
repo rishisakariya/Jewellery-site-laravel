@@ -27,6 +27,8 @@ class Product extends Model
     protected $appends = ['image_url'];
 
     protected $casts = [
+        'price' => 'decimal:2',
+        'stock' => 'integer',
         'is_trashed' => 'boolean',
     ];
 
@@ -70,16 +72,11 @@ class Product extends Model
             $product->is_trashed = true;
             $product->saveQuietly();
         });
-    }
 
-    /**
-     * Restore a soft-deleted product
-     */
-    public function restore()
-    {
-        $this->is_trashed = false;
-        $this->save();
-        return parent::restore();
+        // When restoring, update is_trashed flag
+        static::restoring(function (Product $product) {
+            $product->is_trashed = false;
+        });
     }
 }
 

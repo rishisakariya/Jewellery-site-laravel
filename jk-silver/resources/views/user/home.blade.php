@@ -211,7 +211,7 @@
 
             <!-- Categories Grid -->
             <div class="row">
-                @foreach ($categories as $category)
+                @forelse ($categories as $category)
                     <!-- Mobile View -->
                     <div class="col-6 d-md-none mb-4 px-1" data-aos="zoom-in" data-aos-delay="{{ $loop->index * 100 }}">
                         <div class="card h-100 border-0 shadow-sm" style="height: 340px;">
@@ -266,7 +266,16 @@
                             </div>
                         </div>
                     </div>
-                @endforeach
+                @empty
+                    <!-- Empty State for Categories -->
+                    <div class="col-12 text-center py-5" data-aos="fade-up">
+                        <div class="mb-4" style="width: 120px; height: 120px; margin: 0 auto; background: linear-gradient(135deg, rgba(1, 255, 213, 0.1) 0%, rgba(0, 201, 167, 0.1) 100%); border-radius: 50%; display: flex; align-items: center; justify-content: center; border: 3px solid rgba(1, 255, 213, 0.3);">
+                            <i class="fas fa-layer-group" style="font-size: 3rem; color: #01ffd5;"></i>
+                        </div>
+                        <h3 class="mb-3" style="font-weight: 600;">No Categories Available</h3>
+                        <p class="text-muted">We're currently setting up our collections. Check back soon!</p>
+                    </div>
+                @endforelse
             </div>
         </div>
 
@@ -362,6 +371,19 @@
                 <a href="{{ route('products.index') }}" class="btn btn-dark w-100">
                     View All Products <i class="fas fa-arrow-right ms-3"></i>
                 </a>
+            </div>
+        @else
+            <!-- Empty State for Products -->
+            <div class="container">
+                <div class="row">
+                    <div class="col-12 text-center py-5" data-aos="fade-up">
+                        <div class="mb-4" style="width: 120px; height: 120px; margin: 0 auto; background: linear-gradient(135deg, rgba(1, 255, 213, 0.1) 0%, rgba(0, 201, 167, 0.1) 100%); border-radius: 50%; display: flex; align-items: center; justify-content: center; border: 3px solid rgba(1, 255, 213, 0.3);">
+                            <i class="fas fa-box-open" style="font-size: 3rem; color: #01ffd5;"></i>
+                        </div>
+                        <h3 class="mb-3" style="font-weight: 600;">No Products Available</h3>
+                        <p class="text-muted">Check back soon for new arrivals</p>
+                    </div>
+                </div>
             </div>
         @endif
 

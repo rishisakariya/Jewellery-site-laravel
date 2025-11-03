@@ -50,15 +50,10 @@ class Banner extends Model
             $banner->is_trashed = true;
             $banner->saveQuietly();
         });
-    }
 
-    /**
-     * Restore a soft-deleted banner
-     */
-    public function restore()
-    {
-        $this->is_trashed = false;
-        $this->save();
-        return parent::restore();
+        // When restoring, update is_trashed flag
+        static::restoring(function (Banner $banner) {
+            $banner->is_trashed = false;
+        });
     }
 }

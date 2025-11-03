@@ -140,8 +140,15 @@
     <h1 class="mb-4" data-aos="fade-down" data-aos-duration="600">Shopping Cart</h1>
     
     @if($cartItems->isEmpty())
-        <div>
-            Your cart is empty. <a href="{{ route('products.index') }}" class="alert-link text-info">Continue shopping</a>
+        <div class="text-center py-5" data-aos="fade-up">
+            <div class="mb-4" style="width: 120px; height: 120px; margin: 0 auto; background: linear-gradient(135deg, rgba(1, 255, 213, 0.1) 0%, rgba(0, 201, 167, 0.1) 100%); border-radius: 50%; display: flex; align-items: center; justify-content: center; border: 3px solid rgba(1, 255, 213, 0.3);">
+                <i class="fas fa-shopping-cart" style="font-size: 3rem; color: #01ffd5;"></i>
+            </div>
+            <h3 class="mb-3" style="font-weight: 600;">Your Cart is Empty</h3>
+            <p class="text-muted mb-4">Add items to get started</p>
+            <a href="{{ route('products.index') }}" class="btn btn-outline-dark">
+                <i class="fas fa-shopping-bag me-2"></i> Continue Shopping
+            </a>
         </div>
         
         @php
@@ -342,17 +349,27 @@
                         <h5 class="card-title mb-4">Order Summary</h5>
                         <div class="d-flex justify-content-between mb-3">
                             <span>Subtotal (<span class="item-count">{{ $cartItems->filter(fn($item) => $item->product->stock > 0)->sum('quantity') }}</span> items)</span>
-                            <span class="order-summary-subtotal">₹{{ number_format($total, 2) }}</span>
+                            <span class="order-summary-subtotal">₹{{ number_format($subtotal, 2) }}</span>
                         </div>
                         @if($cartItems->filter(fn($item) => $item->product->stock <= 0)->count() > 0)
-                            <div class=" mb-3" role="alert">
+                            <div class="mb-3" role="alert">
                                 <i class="fas fa-exclamation-triangle me-2"></i>
                                 Some items are out of stock and excluded from total.
                             </div>
                         @endif
                         <div class="d-flex justify-content-between mb-3">
                             <span>Shipping</span>
-                            <span>Free</span>
+                            <span class="order-summary-shipping">
+                                @if($shippingCharges > 0)
+                                    ₹{{ number_format($shippingCharges, 2) }}
+                                @else
+                                    <span class="text-success">FREE</span>
+                                @endif
+                            </span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-3">
+                            <span>Tax (GST 3%)</span>
+                            <span class="order-summary-tax">₹{{ number_format($tax, 2) }}</span>
                         </div>
                         <hr>
                         <div class="d-flex justify-content-between mb-4">
@@ -442,12 +459,35 @@
 
             // Update order summary
             const subtotalEl = document.querySelector('.order-summary-subtotal');
+            const shippingEl = document.querySelector('.order-summary-shipping');
+            const taxEl = document.querySelector('.order-summary-tax');
             const totalEl = document.querySelector('.order-summary-total');
             const countEl = document.querySelector('.item-count');
             
-            if (subtotalEl) subtotalEl.textContent = '₹' + parseFloat(data.cart_total).toFixed(2);
+            if (subtotalEl) subtotalEl.textContent = '₹' + parseFloat(data.subtotal).toFixed(2);
+            if (shippingEl) {
+                if (parseFloat(data.shipping_charges) > 0) {
+                    shippingEl.innerHTML = '₹' + parseFloat(data.shipping_charges).toFixed(2);
+                } else {
+                    shippingEl.innerHTML = '<span class="text-success">FREE</span>';
+                }
+            }
+            if (taxEl) taxEl.textContent = '₹' + parseFloat(data.tax).toFixed(2);
             if (totalEl) totalEl.textContent = '₹' + parseFloat(data.cart_total).toFixed(2);
             if (countEl) countEl.textContent = data.item_count;
+            
+            // Update free shipping alert
+            const freeShippingAlert = document.querySelector('.alert-info');
+            const subtotal = parseFloat(data.subtotal);
+            if (subtotal > 0 && subtotal < 1000) {
+                const remaining = (1000 - subtotal).toFixed(2);
+                if (freeShippingAlert) {
+                    freeShippingAlert.querySelector('strong').textContent = '₹' + remaining;
+                    freeShippingAlert.style.display = 'block';
+                }
+            } else if (freeShippingAlert) {
+                freeShippingAlert.style.display = 'none';
+            }
 
             // Show message if any
             if (data.message) {
@@ -611,12 +651,35 @@
 
                         // Update order summary
                         const subtotalEl = document.querySelector('.order-summary-subtotal');
+                        const shippingEl = document.querySelector('.order-summary-shipping');
+                        const taxEl = document.querySelector('.order-summary-tax');
                         const totalEl = document.querySelector('.order-summary-total');
                         const countEl = document.querySelector('.item-count');
                         
-                        if (subtotalEl) subtotalEl.textContent = '₹' + parseFloat(data.cart_total).toFixed(2);
+                        if (subtotalEl) subtotalEl.textContent = '₹' + parseFloat(data.subtotal).toFixed(2);
+                        if (shippingEl) {
+                            if (parseFloat(data.shipping_charges) > 0) {
+                                shippingEl.innerHTML = '₹' + parseFloat(data.shipping_charges).toFixed(2);
+                            } else {
+                                shippingEl.innerHTML = '<span class="text-success">FREE</span>';
+                            }
+                        }
+                        if (taxEl) taxEl.textContent = '₹' + parseFloat(data.tax).toFixed(2);
                         if (totalEl) totalEl.textContent = '₹' + parseFloat(data.cart_total).toFixed(2);
                         if (countEl) countEl.textContent = data.item_count;
+                        
+                        // Update free shipping alert
+                        const freeShippingAlert = document.querySelector('.alert-info');
+                        const subtotal = parseFloat(data.subtotal);
+                        if (subtotal > 0 && subtotal < 1000) {
+                            const remaining = (1000 - subtotal).toFixed(2);
+                            if (freeShippingAlert) {
+                                freeShippingAlert.querySelector('strong').textContent = '₹' + remaining;
+                                freeShippingAlert.style.display = 'block';
+                            }
+                        } else if (freeShippingAlert) {
+                            freeShippingAlert.style.display = 'none';
+                        }
                     }
                 } else {
                     showAlert(data.message || 'Failed to remove item', 'error');

@@ -9,8 +9,15 @@
     <h1 class="mb-4" data-aos="fade-down" data-aos-duration="600">My Wishlist</h1>
     
     @if($wishlistItems->isEmpty())
-        <div>
-            Your wishlist is empty. <a href="{{ route('products.index') }}" class="alert-link text-info">Start shopping</a>
+        <div class="text-center py-5" data-aos="fade-up">
+            <div class="mb-4" style="width: 120px; height: 120px; margin: 0 auto; background: linear-gradient(135deg, rgba(1, 255, 213, 0.1) 0%, rgba(0, 201, 167, 0.1) 100%); border-radius: 50%; display: flex; align-items: center; justify-content: center; border: 3px solid rgba(1, 255, 213, 0.3);">
+                <i class="fas fa-heart" style="font-size: 3rem; color: #01ffd5;"></i>
+            </div>
+            <h3 class="mb-3" style="font-weight: 600;">Your Wishlist is Empty</h3>
+            <p class="text-muted mb-4">Add your favorite items to your wishlist</p>
+            <a href="{{ route('products.index') }}" class="btn btn-outline-dark">
+                <i class="fas fa-shopping-bag me-2"></i> Start Shopping
+            </a>
         </div>
     @else
         <!-- Desktop View -->

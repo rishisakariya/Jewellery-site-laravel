@@ -93,6 +93,14 @@ class ProductRepository extends BaseRepository
     }
 
     /**
+     * Increase stock
+     */
+    public function increaseStock(Product $product, int $quantity)
+    {
+        return $product->increment('stock', $quantity);
+    }
+
+    /**
      * Search products by name or description
      */
     public function searchProducts(string $query)

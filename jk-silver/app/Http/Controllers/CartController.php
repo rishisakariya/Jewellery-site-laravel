@@ -28,6 +28,9 @@ class CartController extends Controller
         
         return view('user.cart.index', [
             'cartItems' => $cartData['items'],
+            'subtotal' => $cartData['subtotal'],
+            'shippingCharges' => $cartData['shipping_charges'],
+            'tax' => $cartData['tax'],
             'total' => $cartData['total']
         ]);
     }

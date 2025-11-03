@@ -62,16 +62,11 @@ class Category extends Model
             $category->is_trashed = true;
             $category->saveQuietly();
         });
-    }
 
-    /**
-     * Restore a soft-deleted category
-     */
-    public function restore()
-    {
-        $this->is_trashed = false;
-        $this->save();
-        return parent::restore();
+        // When restoring, update is_trashed flag
+        static::restoring(function (Category $category) {
+            $category->is_trashed = false;
+        });
     }
 }
 

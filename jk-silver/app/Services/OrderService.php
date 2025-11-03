@@ -6,23 +6,28 @@ use App\Models\Order;
 use App\Models\OrderItem;
 use App\Repositories\OrderRepository;
 use App\Repositories\CartRepository;
+use App\Repositories\ProductRepository;
 use App\Services\RefundService;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Facades\Log;
 
 class OrderService
 {
     protected OrderRepository $orderRepository;
     protected CartRepository $cartRepository;
+    protected ProductRepository $productRepository;
     protected RefundService $refundService;
 
     public function __construct(
         OrderRepository $orderRepository,
         CartRepository $cartRepository,
+        ProductRepository $productRepository,
         RefundService $refundService
     ) {
         $this->orderRepository = $orderRepository;
         $this->cartRepository = $cartRepository;
+        $this->productRepository = $productRepository;
         $this->refundService = $refundService;
     }
 
@@ -80,6 +85,11 @@ class OrderService
             // Update order status to cancelled
             $this->orderRepository->updateStatus($order, 'cancelled');
 
+            // Restore stock if order was paid
+            if ($order->payment_status === 'paid') {
+                $this->restoreStockForOrder($order);
+            }
+
             if ($refundResult['success']) {
                 // Update payment status to refunded
                 $this->orderRepository->updatePaymentStatus($order, 'refunded');
@@ -100,6 +110,11 @@ class OrderService
 
         // No payment or unpaid order - just cancel
         $this->orderRepository->updateStatus($order, 'cancelled');
+
+        // Restore stock if order was paid (edge case)
+        if ($order->payment_status === 'paid') {
+            $this->restoreStockForOrder($order);
+        }
 
         return [
             'success' => true,
@@ -246,5 +261,31 @@ class OrderService
     public function findByRazorpayOrderId(string $razorpayOrderId): ?Order
     {
         return $this->orderRepository->findByRazorpayOrderId($razorpayOrderId);
+    }
+
+    /**
+     * Restore stock for all order items when order is cancelled
+     */
+    protected function restoreStockForOrder(Order $order): void
+    {
+        // Load order items with product relationship
+        $order->load('items.product');
+
+        foreach ($order->items as $orderItem) {
+            if ($orderItem->product) {
+                // Increase stock back
+                $this->productRepository->increaseStock(
+                    $orderItem->product,
+                    $orderItem->quantity
+                );
+                
+                Log::info('Stock restored', [
+                    'order_id' => $order->id,
+                    'product_id' => $orderItem->product_id,
+                    'quantity' => $orderItem->quantity,
+                    'restored_stock' => $orderItem->product->fresh()->stock
+                ]);
+            }
+        }
     }
 }

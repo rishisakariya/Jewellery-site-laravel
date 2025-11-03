@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\Order;
 use App\Repositories\PaymentRepository;
 use App\Repositories\CartRepository;
+use App\Repositories\ProductRepository;
 use Illuminate\Support\Facades\Log;
 use Razorpay\Api\Api;
 use Razorpay\Api\Errors\SignatureVerificationError;
@@ -13,13 +14,16 @@ class PaymentService
 {
     protected PaymentRepository $paymentRepository;
     protected CartRepository $cartRepository;
+    protected ProductRepository $productRepository;
 
     public function __construct(
         PaymentRepository $paymentRepository,
-        CartRepository $cartRepository
+        CartRepository $cartRepository,
+        ProductRepository $productRepository
     ) {
         $this->paymentRepository = $paymentRepository;
         $this->cartRepository = $cartRepository;
+        $this->productRepository = $productRepository;
     }
 
     /**
@@ -59,6 +63,9 @@ class PaymentService
                 'payment_date' => now(),
                 'status' => 'pending',
             ]);
+
+            // Decrease stock for all ordered items
+            $this->decreaseStockForOrder($order);
 
             // Clear only items with stock from cart, keep out-of-stock items
             $this->cartRepository->clearAvailableItems($userId);
@@ -124,6 +131,31 @@ class PaymentService
                 'message' => 'Something went wrong.',
                 'redirect' => route('cart.index')
             ];
+        }
+    }
+
+    /**
+     * Decrease stock for all order items through relationships
+     */
+    protected function decreaseStockForOrder(Order $order): void
+    {
+        // Load order items with product relationship
+        $order->load('items.product');
+
+        foreach ($order->items as $orderItem) {
+            if ($orderItem->product) {
+                $this->productRepository->decreaseStock(
+                    $orderItem->product,
+                    $orderItem->quantity
+                );
+                
+                Log::info('Stock decreased', [
+                    'order_id' => $order->id,
+                    'product_id' => $orderItem->product_id,
+                    'quantity' => $orderItem->quantity,
+                    'remaining_stock' => $orderItem->product->fresh()->stock
+                ]);
+            }
         }
     }
 }

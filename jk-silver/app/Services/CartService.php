@@ -41,13 +41,21 @@ class CartService
             }
         }
 
-        // Calculate total only for items with available stock
-        $total = $cartItems->filter(function($item) {
+        // Calculate subtotal only for items with available stock
+        $subtotal = (float) $cartItems->filter(function($item) {
             return $item->product && $item->product->stock > 0;
         })->sum('total');
 
+        // Calculate shipping and tax
+        $shippingCharges = $this->calculateShipping($subtotal);
+        $tax = $this->calculateTax($subtotal);
+        $total = $subtotal + $shippingCharges + $tax;
+
         return [
             'items' => $cartItems,
+            'subtotal' => $subtotal,
+            'shipping_charges' => $shippingCharges,
+            'tax' => $tax,
             'total' => $total,
             'adjusted_items' => $adjustedItems,
         ];
@@ -97,8 +105,8 @@ class CartService
         // Reload the cart to get updated relationships
         $cart->load('product');
 
-        // Calculate cart totals
-        $cartTotal = $this->cartRepository->calculateTotal($cart->user_id);
+        // Get complete cart data with shipping and tax
+        $cartData = $this->getUserCart($cart->user_id);
         $itemTotal = $cart->total;
         $itemCount = $this->cartRepository->getCartCount($cart->user_id);
 
@@ -110,7 +118,10 @@ class CartService
         return [
             'success' => true,
             'message' => $message,
-            'cart_total' => $cartTotal,
+            'subtotal' => $cartData['subtotal'],
+            'shipping_charges' => $cartData['shipping_charges'],
+            'tax' => $cartData['tax'],
+            'cart_total' => $cartData['total'],
             'item_total' => $itemTotal,
             'item_count' => $itemCount,
             'quantity' => $quantity
@@ -125,16 +136,34 @@ class CartService
         $userId = $cart->user_id;
         $this->cartRepository->delete($cart);
 
-        $cartTotal = $this->cartRepository->calculateTotal($userId);
-        $itemCount = $this->cartRepository->getCartCount($userId);
         $cartEmpty = $this->cartRepository->getUserCart($userId)->isEmpty();
+
+        if ($cartEmpty) {
+            return [
+                'success' => true,
+                'message' => 'Item removed from cart.',
+                'subtotal' => 0.00,
+                'shipping_charges' => 0.00,
+                'tax' => 0.00,
+                'cart_total' => 0.00,
+                'item_count' => 0,
+                'cart_empty' => true
+            ];
+        }
+
+        // Get updated cart data with shipping and tax
+        $cartData = $this->getUserCart($userId);
+        $itemCount = $this->cartRepository->getCartCount($userId);
 
         return [
             'success' => true,
             'message' => 'Item removed from cart.',
-            'cart_total' => $cartTotal,
+            'subtotal' => $cartData['subtotal'],
+            'shipping_charges' => $cartData['shipping_charges'],
+            'tax' => $cartData['tax'],
+            'cart_total' => $cartData['total'],
             'item_count' => $itemCount,
-            'cart_empty' => $cartEmpty
+            'cart_empty' => false
         ];
     }
 
@@ -144,5 +173,31 @@ class CartService
     public function clearCart(int $userId): bool
     {
         return $this->cartRepository->clearCart($userId);
+    }
+
+    /**
+     * Calculate shipping charges
+     * Free shipping for orders above ₹1000
+     */
+    protected function calculateShipping(float $subtotal): float
+    {
+        // Ensure subtotal is a valid number
+        $subtotal = (float) $subtotal;
+        
+        // Free shipping above 1000
+        if ($subtotal >= 1000.00) {
+            return 0.00;
+        }
+        
+        return 50.00;
+    }
+
+    /**
+     * Calculate tax (GST)
+     */
+    protected function calculateTax(float $subtotal): float
+    {
+        // 3% GST
+        return round($subtotal * 0.03, 2);
     }
 }

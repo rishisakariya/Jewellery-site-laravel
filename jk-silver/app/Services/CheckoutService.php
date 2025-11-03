@@ -49,7 +49,7 @@ class CheckoutService
             ];
         }
 
-        $subtotal = $availableItems->sum('total');
+        $subtotal = (float) $availableItems->sum('total');
         $shippingCharges = $this->calculateShipping($subtotal);
         $tax = $this->calculateTax($subtotal);
         $total = $subtotal + $shippingCharges + $tax;
@@ -107,7 +107,7 @@ class CheckoutService
             }
 
             // Calculate totals
-            $subtotal = $availableItems->sum('total');
+            $subtotal = (float) $availableItems->sum('total');
             $shippingCharges = $this->calculateShipping($subtotal);
             $tax = $this->calculateTax($subtotal);
             $totalAmount = $subtotal + $shippingCharges + $tax;
@@ -222,14 +222,19 @@ class CheckoutService
 
     /**
      * Calculate shipping charges
+     * Free shipping for orders above ₹1000
      */
     protected function calculateShipping(float $subtotal): float
     {
+        // Ensure subtotal is a valid number
+        $subtotal = (float) $subtotal;
+        
         // Free shipping above 1000
-        if ($subtotal >= 1000) {
-            return 0;
+        if ($subtotal >= 1000.00) {
+            return 0.00;
         }
-        return 50;
+        
+        return 50.00;
     }
 
     /**

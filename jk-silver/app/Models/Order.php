@@ -110,7 +110,7 @@ class Order extends Model
      */
     public function canBeCancelled(): bool
     {
-        return in_array($this->status, ['pending', 'processing'])
+        return in_array($this->status, ['pending'])
             && !$this->isRefunded();
     }
 }

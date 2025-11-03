@@ -195,11 +195,299 @@
             margin-bottom: 1rem;
         }
     }
+    
+    /* Order Tracking Timeline */
+    .order-tracking {
+        background: #0f1115;
+        border: 1px solid #1f2430;
+        border-radius: .75rem;
+        padding: 2rem 1.5rem;
+        margin-bottom: 2rem;
+    }
+    
+    .tracking-header {
+        color: #f3f4f6;
+        margin-bottom: 2rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    
+    .tracking-header h5 {
+        margin: 0;
+        font-weight: 600;
+    }
+    
+    .tracking-id {
+        color: #9ca3af;
+        font-size: 0.9rem;
+    }
+    
+    .tracking-steps {
+        display: flex;
+        justify-content: space-between;
+        position: relative;
+        margin-top: 2rem;
+    }
+    
+    .tracking-step {
+        flex: 1;
+        text-align: center;
+        position: relative;
+    }
+    
+    .step-icon {
+        width: 60px;
+        height: 60px;
+        margin: 0 auto 1rem;
+        background: #0b0d12;
+        border: 3px solid #1f2430;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+        z-index: 2;
+        transition: all 0.3s ease;
+    }
+    
+    .step-icon i {
+        font-size: 1.5rem;
+        color: #6b7280;
+    }
+    
+    .tracking-step.completed .step-icon {
+        background: linear-gradient(135deg, #e91e63 0%, #c2185b 100%);
+        border-color: #e91e63;
+    }
+    
+    .tracking-step.completed .step-icon i {
+        color: #fff;
+    }
+    
+    .tracking-step.active .step-icon {
+        background: linear-gradient(135deg, #60a5fa 0%, #3b82f6 100%);
+        border-color: #60a5fa;
+        animation: pulse 2s infinite;
+    }
+    
+    .tracking-step.active .step-icon i {
+        color: #fff;
+    }
+    
+    @keyframes pulse {
+        0%, 100% {
+            box-shadow: 0 0 0 0 rgba(96, 165, 250, 0.7);
+        }
+        50% {
+            box-shadow: 0 0 0 10px rgba(96, 165, 250, 0);
+        }
+    }
+    
+    .step-title {
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: #6b7280;
+        margin-bottom: 0.5rem;
+    }
+    
+    .tracking-step.completed .step-title,
+    .tracking-step.active .step-title {
+        color: #f3f4f6;
+    }
+    
+    .step-date {
+        font-size: 0.75rem;
+        color: #6b7280;
+    }
+    
+    .tracking-step.completed .step-date,
+    .tracking-step.active .step-date {
+        color: #9ca3af;
+    }
+    
+    /* Progress line */
+    .tracking-steps::before {
+        content: '';
+        position: absolute;
+        top: 30px;
+        left: 10%;
+        right: 10%;
+        height: 3px;
+        background: #1f2430;
+        z-index: 1;
+    }
+    
+    .progress-line {
+        position: absolute;
+        top: 30px;
+        left: 10%;
+        width: var(--progress-width, 0%);
+        height: 3px;
+        background: linear-gradient(90deg, #e91e63 0%, #60a5fa 100%);
+        z-index: 1;
+        transition: width 0.5s ease;
+    }
+    
+    /* Mobile responsive */
+    @media (max-width: 767.98px) {
+        .order-tracking {
+            padding: 1.5rem 1rem;
+        }
+        
+        .tracking-header {
+            flex-direction: column;
+            align-items: flex-start;
+            margin-bottom: 1.5rem;
+        }
+        
+        .tracking-id {
+            margin-top: 0.5rem;
+        }
+        
+        .tracking-steps {
+            flex-direction: column;
+            gap: 0;
+        }
+        
+        .tracking-step {
+            flex: none;
+            display: flex;
+            align-items: center;
+            text-align: left;
+            padding: 0;
+            margin-bottom: 2rem;
+            position: relative;
+        }
+        
+        .tracking-step:last-child {
+            margin-bottom: 0;
+        }
+        
+        .step-icon {
+            width: 50px;
+            height: 50px;
+            margin: 0 1rem 0 0;
+            flex-shrink: 0;
+        }
+        
+        .step-icon i {
+            font-size: 1.25rem;
+        }
+        
+        .tracking-step .step-title {
+            font-size: 0.875rem;
+            margin-bottom: 0.25rem;
+        }
+        
+        .tracking-step .step-date {
+            font-size: 0.7rem;
+        }
+        
+        /* Vertical line for mobile - connects icon centers */
+        .tracking-steps::before {
+            content: '';
+            position: absolute;
+            top: 25px;
+            left: 25px;
+            width: 3px;
+            height: calc(100% - 50px);
+            background: #1f2430;
+            z-index: 1;
+        }
+        
+        .progress-line {
+            position: absolute;
+            top: 25px;
+            left: 25px;
+            width: 3px !important;
+            height: var(--progress-height-mobile, 0px);
+            background: linear-gradient(180deg, #e91e63 0%, #60a5fa 100%);
+            z-index: 1;
+            transition: height 0.5s ease;
+        }
+    }
 </style>
 @endpush
 
 @section('content')
 <div class="container py-5">
+    <!-- Order Tracking Timeline -->
+    @if($order->status !== 'cancelled')
+    <div class="order-tracking">
+        <div class="tracking-header">
+            <h5><i class="fas fa-shipping-fast me-2"></i>Order Tracking</h5>
+            <span class="tracking-id">Tracking ID #{{ $order->order_number }}</span>
+        </div>
+        
+        @php
+            $statuses = ['pending', 'processing', 'shipped', 'delivered'];
+            $currentStatusIndex = array_search($order->status, $statuses);
+            
+            // Calculate progress percentage for horizontal (desktop)
+            $progressWidth = 0;
+            if ($currentStatusIndex !== false) {
+                $progressWidth = ($currentStatusIndex / (count($statuses) - 1)) * 80;
+            }
+            
+            // Calculate progress height for vertical (mobile)
+            // Each step: 50px icon + 32px margin (2rem) = 82px
+            $progressHeightPx = 0;
+            if ($currentStatusIndex !== false && $currentStatusIndex > 0) {
+                $progressHeightPx = $currentStatusIndex * 82; // 82px per step gap
+            }
+        @endphp
+        
+        <div class="tracking-steps">
+            <div class="progress-line" style="--progress-width: {{ $progressWidth }}%; --progress-height-mobile: {{ $progressHeightPx }}px;"></div>
+            
+            <!-- Step 1: Order Placed -->
+            <div class="tracking-step {{ $currentStatusIndex >= 0 ? 'completed' : '' }}">
+                <div class="step-icon">
+                    <i class="fas fa-check-circle"></i>
+                </div>
+                <div>
+                    <div class="step-title">Order Placed</div>
+                    <div class="step-date">{{ $order->created_at->format('M d, Y') }}</div>
+                </div>
+            </div>
+            
+            <!-- Step 2: Order Packed (Processing) -->
+            <div class="tracking-step {{ $currentStatusIndex >= 1 ? ($currentStatusIndex == 1 ? 'active' : 'completed') : '' }}">
+                <div class="step-icon">
+                    <i class="fas fa-box"></i>
+                </div>
+                <div>
+                    <div class="step-title">Order Packed</div>
+                    <div class="step-date">{{ $currentStatusIndex >= 1 ? $order->updated_at->format('M d, Y') : '' }}</div>
+                </div>
+            </div>
+            
+            <!-- Step 3: Shipping (Shipped) -->
+            <div class="tracking-step {{ $currentStatusIndex >= 2 ? ($currentStatusIndex == 2 ? 'active' : 'completed') : '' }}">
+                <div class="step-icon">
+                    <i class="fas fa-truck"></i>
+                </div>
+                <div>
+                    <div class="step-title">Shipping</div>
+                    <div class="step-date">{{ $currentStatusIndex >= 2 ? $order->updated_at->format('M d, Y') : '' }}</div>
+                </div>
+            </div>
+            
+            <!-- Step 4: Delivered -->
+            <div class="tracking-step {{ $currentStatusIndex >= 3 ? 'completed' : '' }}">
+                <div class="step-icon">
+                    <i class="fas fa-home"></i>
+                </div>
+                <div>
+                    <div class="step-title">Delivered</div>
+                    <div class="step-date">{{ $currentStatusIndex >= 3 ? $order->updated_at->format('M d, Y') : '' }}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    @endif
+    
     <div class="row">
         <div class="col-lg-8">
             <div class="card mb-4 order-detail-card">

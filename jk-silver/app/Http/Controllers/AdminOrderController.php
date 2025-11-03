@@ -102,7 +102,7 @@ class AdminOrderController extends Controller
     {
         $this->orderService->restoreOrder($id);
 
-        return redirect()->route('admin.orders.index')
+        return redirect()->route('admin.orders.trashed')
             ->with('success', 'Order restored successfully!');
     }
 

@@ -31,12 +31,12 @@ class Cart extends Model
 
     public function getPriceAttribute()
     {
-        return $this->product ? ($this->product->sale_price ?? $this->product->price) : 0;
+        return $this->product ? (float) ($this->product->sale_price ?? $this->product->price) : 0.00;
     }
 
     public function getTotalAttribute()
     {
-        return $this->price * $this->quantity;
+        return (float) ($this->price * $this->quantity);
     }
 
     public function user(): BelongsTo
