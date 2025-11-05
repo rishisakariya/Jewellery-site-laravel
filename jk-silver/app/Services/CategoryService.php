@@ -24,6 +24,14 @@ class CategoryService
     }
 
     /**
+     * Get filtered categories
+     */
+    public function getFilteredCategories(array $filters, int $perPage = 15)
+    {
+        return $this->categoryRepository->getFilteredCategories($filters, $perPage);
+    }
+
+    /**
      * Get category by slug
      */
     public function getCategoryBySlug(string $slug): ?Category

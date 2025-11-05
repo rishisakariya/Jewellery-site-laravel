@@ -24,6 +24,14 @@ class BannerService
     }
 
     /**
+     * Get filtered banners
+     */
+    public function getFilteredBanners(array $filters, int $perPage = 15)
+    {
+        return $this->bannerRepository->getFilteredBanners($filters, $perPage);
+    }
+
+    /**
      * Get trashed banners
      */
     public function getTrashedBanners(int $perPage = 15)

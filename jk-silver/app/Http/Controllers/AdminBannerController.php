@@ -19,7 +19,13 @@ class AdminBannerController extends Controller
     }
     public function index(): View
     {
-        $banners = $this->bannerService->getAllBanners(15);
+        $filters = [
+            'search' => request('search'),
+            'position' => request('position')
+        ];
+
+        $banners = $this->bannerService->getFilteredBanners($filters, 15);
+        
         return view('admin.banners.index', compact('banners'));
     }
 
@@ -63,7 +69,7 @@ class AdminBannerController extends Controller
     public function destroy(Banner $banner): RedirectResponse
     {
         $this->bannerService->deleteBanner($banner);
-        return redirect()->route('admin.banners.index')->with('status', 'Banner deleted');
+        return redirect()->route('admin.banners.index')->with('success', 'Banner moved to trash');
     }
 
     public function restore(string $id): RedirectResponse

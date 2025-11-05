@@ -38,4 +38,34 @@ class ContactRepository extends BaseRepository
     {
         return $this->create($data);
     }
+
+    /**
+     * Get filtered contacts
+     */
+    public function getFilteredContacts(array $filters, int $perPage = 15): LengthAwarePaginator
+    {
+        $query = $this->model->with('user');
+
+        // Search filter
+        if (!empty($filters['search'])) {
+            $query->where(function($q) use ($filters) {
+                $q->where('name', 'like', '%' . $filters['search'] . '%')
+                  ->orWhere('email', 'like', '%' . $filters['search'] . '%')
+                  ->orWhere('phone', 'like', '%' . $filters['search'] . '%');
+            });
+        }
+
+        // Date from filter
+        if (!empty($filters['date_from'])) {
+            $query->whereDate('created_at', '>=', $filters['date_from']);
+        }
+
+        // Date to filter
+        if (!empty($filters['date_to'])) {
+            $query->whereDate('created_at', '<=', $filters['date_to']);
+        }
+
+        return $query->orderBy('created_at', 'desc')
+                    ->paginate($perPage);
+    }
 }

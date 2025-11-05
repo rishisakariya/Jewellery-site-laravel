@@ -334,9 +334,59 @@
             box-shadow: 0 0 0 0.25rem rgba(96, 165, 250, 0.25);
         }
         
-        .card-body .form-select option {
+        /* Form Controls */
+        .form-control, .form-select {
+            height: calc(2.5rem + 2px);
+            padding: 0.5rem 0.75rem;
+            font-size: 1rem;
+            line-height: 1.5;
+            border-radius: 0.25rem;
+            transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+            width: 100%; /* Ensure full width of parent container */
+            max-width: 100%; /* Prevent overflow */
+            box-sizing: border-box; /* Include padding in width calculation */
+        }
+        
+        /* Ensure select dropdowns have proper styling */
+        .form-select {
             background-color: #1f2937;
             color: #e5e7eb;
+            border: 1px solid #4b5563;
+            background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%239ca3af' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M2 5l6 6 6-6'/%3e%3c/svg%3e");
+            background-repeat: no-repeat;
+            background-position: right 0.75rem center;
+            background-size: 16px 12px;
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            appearance: none;
+            cursor: pointer; /* Show pointer cursor on hover */
+        }
+        
+        /* Ensure form groups have consistent spacing */
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        
+        /* Make sure form controls in cards have proper spacing */
+        .card .form-control,
+        .card .form-select {
+            margin-bottom: 0; /* Remove any bottom margin that might cause uneven spacing */
+        }
+        
+        .form-select:focus {
+            border-color: #60a5fa;
+            box-shadow: 0 0 0 0.25rem rgba(59, 130, 246, 0.25);
+        }
+        
+        .form-select option {
+            background-color: #1f2937;
+            color: #e5e7eb;
+            padding: 0.5rem;
+        }
+        
+        .form-select:disabled {
+            background-color: #374151;
+            opacity: 0.7;
         }
         
         .card-body input.form-control::placeholder,

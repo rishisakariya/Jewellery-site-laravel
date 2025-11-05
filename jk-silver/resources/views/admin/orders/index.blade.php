@@ -91,12 +91,12 @@
         <div class="col-12">
             <div class="d-flex justify-content-between align-items-center flex-wrap">
                 <h2 class="mb-3 mb-md-0">Order Management</h2>
-                <div class="d-flex gap-2 flex-wrap">
-                    <a href="{{ route('admin.orders.export', request()->query()) }}" class="btn btn-success">
-                        <i class="fas fa-file-export"></i><span class="d-none d-sm-inline ms-1">Export CSV</span>
+                <div class="d-flex flex-wrap" style="gap: 8px;">
+                    <a href="{{ route('admin.orders.export', request()->query()) }}" class="btn btn-outline-secondary">
+                        <i class="fas fa-file-export me-1"></i><span class="d-none d-sm-inline">Export CSV</span>
                     </a>
-                    <a href="{{ route('admin.orders.trashed') }}" class="btn btn-secondary">
-                        <i class="fas fa-trash"></i><span class="d-none d-sm-inline ms-1">Trashed</span>
+                    <a href="{{ route('admin.orders.trashed') }}" class="btn btn-outline-secondary">
+                        <i class="fas fa-trash me-1"></i><span class="d-none d-sm-inline">Trashed</span>
                     </a>
                 </div>
             </div>
@@ -163,16 +163,21 @@
 
     <!-- Filters -->
     <div class="card mb-4">
-        <div class="card-body">
+        <div class="card-body p-3">
             <form method="GET" action="{{ route('admin.orders.index') }}">
                 <div class="row g-3">
-                    <div class="col-12 col-md-3">
-                        <input type="text" name="search" class="form-control" 
-                               placeholder="Search order number, customer..." 
+                    <!-- Search Field -->
+                    <div class="col-12 col-md-6 col-lg-2">
+                        <label for="search" class="form-label mb-1">Search</label>
+                        <input type="text" name="search" id="search" class="form-control" 
+                               placeholder="Order number, customer..." 
                                value="{{ request('search') }}">
                     </div>
-                    <div class="col-6 col-md-2">
-                        <select name="status" class="form-select">
+                    
+                    <!-- Status Filter -->
+                    <div class="col-6 col-md-3 col-lg-2">
+                        <label for="status" class="form-label mb-1">Status</label>
+                        <select name="status" id="status" class="form-select">
                             <option value="">All Status</option>
                             <option value="pending" {{ request('status') == 'pending' ? 'selected' : '' }}>Pending</option>
                             <option value="processing" {{ request('status') == 'processing' ? 'selected' : '' }}>Processing</option>
@@ -181,27 +186,49 @@
                             <option value="cancelled" {{ request('status') == 'cancelled' ? 'selected' : '' }}>Cancelled</option>
                         </select>
                     </div>
-                    <div class="col-6 col-md-2">
-                        <select name="payment_status" class="form-select">
-                            <option value="">Payment Status</option>
+                    
+                    <!-- Payment Status Filter -->
+                    <div class="col-6 col-md-3 col-lg-2">
+                        <label for="payment_status" class="form-label mb-1">Payment</label>
+                        <select name="payment_status" id="payment_status" class="form-select">
+                            <option value="">All</option>
                             <option value="pending" {{ request('payment_status') == 'pending' ? 'selected' : '' }}>Pending</option>
                             <option value="paid" {{ request('payment_status') == 'paid' ? 'selected' : '' }}>Paid</option>
                             <option value="refunded" {{ request('payment_status') == 'refunded' ? 'selected' : '' }}>Refunded</option>
                             <option value="failed" {{ request('payment_status') == 'failed' ? 'selected' : '' }}>Failed</option>
                         </select>
                     </div>
-                    <div class="col-6 col-md-2">
-                        <input type="date" name="date_from" class="form-control" 
-                               placeholder="From Date" value="{{ request('date_from') }}">
+                    
+                    <!-- Date From Filter -->
+                    <div class="col-6 col-md-6 col-lg-2">
+                        <label for="date_from" class="form-label mb-1">From Date</label>
+                        <input type="date" name="date_from" id="date_from" class="form-control" 
+                               value="{{ request('date_from') }}">
                     </div>
-                    <div class="col-6 col-md-2">
-                        <input type="date" name="date_to" class="form-control" 
-                               placeholder="To Date" value="{{ request('date_to') }}">
+                    
+                    <!-- Date To Filter -->
+                    <div class="col-6 col-md-6 col-lg-2">
+                        <label for="date_to" class="form-label mb-1">To Date</label>
+                        <input type="date" name="date_to" id="date_to" class="form-control" 
+                               value="{{ request('date_to') }}">
                     </div>
-                    <div class="col-12 col-md-1">
-                        <button type="submit" class="btn btn-primary w-100">
-                            <i class="fas fa-search"></i><span class="d-md-none ms-1">Search</span>
-                        </button>
+                    
+                    <!-- Action Buttons -->
+                    <div class="col-12 col-md-6 col-lg-2 d-flex align-items-end">
+                        <div class="d-flex w-100 mt-2" style="gap: 8px;">
+                            <button type="submit" class="btn btn-outline-secondary flex-fill d-flex align-items-center justify-content-center" 
+                                    style="min-width: 0;">
+                                <i class="fas fa-filter me-2 d-none d-sm-inline"></i>
+                                <span class="text-nowrap">Filter</span>
+                            </button>
+                            <a href="{{ route('admin.orders.index') }}" 
+                               class="btn btn-outline-secondary flex-fill d-flex align-items-center justify-content-center" 
+                               style="min-width: 0;" 
+                               title="Clear filters">
+                                <i class="fas fa-times me-1 d-none d-sm-inline"></i>
+                                <span class="text-nowrap">Clear</span>
+                            </a>
+                        </div>
                     </div>
                 </div>
             </form>

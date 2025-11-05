@@ -50,18 +50,19 @@ class AuthService
 
     /**
      * Attempt to log in a user
+     * Returns: 'success', 'inactive', or 'failed'
      */
-    public function login(array $credentials, bool $remember = false): bool
+    public function login(array $credentials, bool $remember = false): string
     {
         if (Auth::attempt($credentials, $remember)) {
             if (!auth()->user()->is_active) {
                 Auth::logout();
-                return false;
+                return 'inactive';
             }
-            return true;
+            return 'success';
         }
 
-        return false;
+        return 'failed';
     }
 
     /**

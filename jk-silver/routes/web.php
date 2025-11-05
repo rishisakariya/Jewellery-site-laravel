@@ -122,8 +122,13 @@ Route::middleware(['auth', 'active', 'admin'])->prefix('admin')->name('admin.')-
 
     // Users
     Route::get('/users', [AdminUserController::class, 'index'])->name('users.index');
+    Route::get('/users/trashed', [AdminUserController::class, 'trashed'])->name('users.trashed');
+    Route::get('/users/create', [AdminUserController::class, 'create'])->name('users.create');
+    Route::post('/users', [AdminUserController::class, 'store'])->name('users.store');
     Route::get('/users/{user}/edit', [AdminUserController::class, 'edit'])->name('users.edit');
     Route::put('/users/{user}', [AdminUserController::class, 'update'])->name('users.update');
+    Route::delete('/users/{user}', [AdminUserController::class, 'destroy'])->name('users.destroy');
+    Route::post('/users/{id}/restore', [AdminUserController::class, 'restore'])->name('users.restore');
     Route::post('/users/{user}/promote', [AdminUserController::class, 'promote'])->name('users.promote');
     Route::post('/users/{user}/demote', [AdminUserController::class, 'demote'])->name('users.demote');
     Route::post('/users/{user}/activate', [AdminUserController::class, 'activate'])->name('users.activate');

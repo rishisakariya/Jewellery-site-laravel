@@ -28,7 +28,7 @@ class BannerRepository extends BaseRepository
     /**
      * Get banners with optional limit
      */
-    public function getBanners(int $limit = null)
+    public function getBanners(?int $limit = null)
     {
         $query = $this->model
             ->where('is_trashed', false)
@@ -60,5 +60,29 @@ class BannerRepository extends BaseRepository
     public function updatePosition(Banner $banner, int $position)
     {
         return $banner->update(['position' => $position]);
+    }
+
+    /**
+     * Get filtered banners
+     */
+    public function getFilteredBanners(array $filters, int $perPage = 15)
+    {
+        $query = $this->model->where('is_trashed', false);
+
+        // Search filter
+        if (!empty($filters['search'])) {
+            $query->where(function($q) use ($filters) {
+                $q->where('title', 'like', '%' . $filters['search'] . '%');
+            });
+        }
+
+        // Position filter
+        if (!empty($filters['position']) && is_numeric($filters['position'])) {
+            $query->where('position', $filters['position']);
+        }
+
+        return $query->orderBy('position')
+                    ->orderBy('id')
+                    ->paginate($perPage);
     }
 }

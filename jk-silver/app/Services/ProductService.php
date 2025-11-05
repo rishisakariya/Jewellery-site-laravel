@@ -29,6 +29,14 @@ class ProductService
     }
 
     /**
+     * Get filtered products
+     */
+    public function getFilteredProducts(array $filters, int $perPage = 15)
+    {
+        return $this->productRepository->getFilteredProducts($filters, $perPage);
+    }
+
+    /**
      * Get product by slug
      */
     public function getProductBySlug(string $slug): ?Product

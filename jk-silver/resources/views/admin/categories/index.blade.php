@@ -3,11 +3,53 @@
 @section('content')
     <div class="d-flex flex-column flex-md-row align-items-start align-items-md-center justify-content-between mb-3 gap-2">
         <h1 class="h4 m-0 mb-2 mb-md-0">Categories</h1>
-        <div class="d-flex gap-2">
+        <div class="d-flex"  style="gap: 8px;">
             <a href="{{ route('admin.categories.trashed') }}" class="btn btn-outline-secondary"><i class="fa fa-trash mr-1"></i>Trashed</a>
-            <a href="{{ route('admin.categories.create') }}" class="btn btn-dark"><i class="fa fa-plus mr-1"></i>New Category</a>
+            <a href="{{ route('admin.categories.create') }}" class="btn btn-outline-secondary"><i class="fa fa-plus mr-1"></i>New Category</a>
         </div>
     </div>
+
+    <!-- Filters -->
+    <div class="card mb-3">
+        <div class="card-body p-3">
+            <form method="GET" action="{{ route('admin.categories.index') }}">
+                <div class="row g-3">
+                    <!-- Name Search Field -->
+                    <div class="col-12 col-md-6 col-lg-3">
+                        <label for="name" class="form-label mb-1">Name</label>
+                        <input type="text" class="form-control" id="name" name="name" value="{{ request('name') }}" 
+                               placeholder="Search by name">
+                    </div>
+                    
+                    <!-- Slug Search Field -->
+                    <div class="col-12 col-md-6 col-lg-3">
+                        <label for="slug" class="form-label mb-1">Slug</label>
+                        <input type="text" class="form-control" id="slug" name="slug" value="{{ request('slug') }}" 
+                               placeholder="Search by slug">
+                    </div>
+                    
+                    <!-- Action Buttons - Consistent width across devices -->
+                    <div class="col-12 col-md-6 col-lg-4 d-flex align-items-end">
+                        <div class="d-flex w-100 mt-2" style="gap: 8px;">
+                            <button type="submit" class="btn btn-outline-secondary flex-fill d-flex align-items-center justify-content-center" 
+                                    style="min-width: 0;">
+                                <i class="fas fa-filter me-2 d-none d-sm-inline"></i>
+                                <span class="text-nowrap">Filter</span>
+                            </button>
+                            <a href="{{ route('admin.categories.index') }}" 
+                               class="btn btn-outline-secondary flex-fill d-flex align-items-center justify-content-center" 
+                               style="min-width: 0;" 
+                               title="Clear filters">
+                                <i class="fas fa-times me-1 d-none d-sm-inline"></i>
+                                <span class="text-nowrap">Clear</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <div class="card p-0">
         <!-- Mobile cards -->
         <div class="d-block d-md-none p-2">

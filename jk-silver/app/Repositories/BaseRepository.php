@@ -16,6 +16,14 @@ abstract class BaseRepository implements RepositoryInterface
     }
 
     /**
+     * Get the model instance
+     */
+    public function getModel(): Model
+    {
+        return $this->model;
+    }
+
+    /**
      * Get all records
      */
     public function all(): Collection

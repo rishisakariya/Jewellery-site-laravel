@@ -82,7 +82,7 @@ class AdminOrderController extends Controller
     {
         $this->orderService->deleteOrder($order);
         return redirect()->route('admin.orders.index')
-            ->with('success', 'Order deleted successfully!');
+            ->with('success', 'Order moved to trash');
     }
 
     /**

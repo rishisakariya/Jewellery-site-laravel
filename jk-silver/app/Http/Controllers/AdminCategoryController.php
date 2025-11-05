@@ -19,7 +19,13 @@ class AdminCategoryController extends Controller
     }
     public function index(): View
     {
-        $categories = $this->categoryService->getAllCategories(15);
+        $filters = [
+            'name' => request('name'),
+            'slug' => request('slug')
+        ];
+
+        $categories = $this->categoryService->getFilteredCategories($filters, 15);
+        
         return view('admin.categories.index', compact('categories'));
     }
 
@@ -87,7 +93,7 @@ class AdminCategoryController extends Controller
             
             return redirect()
                 ->route('admin.categories.index')
-                ->with('success', 'Category deleted successfully!');
+                ->with('success', 'Category moved to trash');
                 
         } catch (\Exception $e) {
             return redirect()

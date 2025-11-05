@@ -68,7 +68,9 @@ class AuthController extends Controller
             $credentials = $request->only(['email', 'password']);
             $remember = $request->boolean('remember');
 
-            if ($this->authService->login($credentials, $remember)) {
+            $loginResult = $this->authService->login($credentials, $remember);
+            
+            if ($loginResult === 'success') {
                 $request->session()->regenerate();
                 
                 // Mark password reset as complete (is_active = 1) if user just reset password
@@ -97,11 +99,14 @@ class AuthController extends Controller
                 return $redirect;
             }
 
+            // Handle failed login based on reason
+            $errorMessage = $loginResult === 'inactive' 
+                ? 'Your account is inactive. Please contact support.' 
+                : 'Incorrect email or password. Please try again.';
+
             return back()
                 ->withInput()
-                ->with('error', auth()->user() && !auth()->user()->is_active 
-                    ? 'Your account is inactive. Please contact support.' 
-                    : 'The provided credentials do not match our records.');
+                ->with('error', $errorMessage);
                 
         } catch (\Exception $e) {
             return back()

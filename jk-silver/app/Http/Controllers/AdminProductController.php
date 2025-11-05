@@ -24,8 +24,16 @@ class AdminProductController extends Controller
     }
     public function index(): View
     {
-        $products = $this->productService->getAllProducts(15);
-        return view('admin.products.index', compact('products'));
+        $filters = [
+            'search' => request('search'),
+            'category' => request('category'),
+            'stock' => request('stock')
+        ];
+
+        $products = $this->productService->getFilteredProducts($filters, 15);
+        $categories = $this->categoryRepository->getAllOrdered();
+        
+        return view('admin.products.index', compact('products', 'categories'));
     }
 
     public function trashed(): View
@@ -97,7 +105,7 @@ class AdminProductController extends Controller
             
             return redirect()
                 ->route('admin.products.index')
-                ->with('success', 'Product deleted successfully!');
+                ->with('success', 'Product moved to trash');
                 
         } catch (\Exception $e) {
             return redirect()

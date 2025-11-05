@@ -113,4 +113,34 @@ class ProductRepository extends BaseRepository
             ->with('category')
             ->get();
     }
+
+    /**
+     * Get filtered products
+     */
+    public function getFilteredProducts(array $filters, int $perPage = 15)
+    {
+        $query = $this->withActiveCategory()->with('category');
+
+        // Search filter
+        if (!empty($filters['search'])) {
+            $query->where('name', 'like', '%' . $filters['search'] . '%');
+        }
+
+        // Category filter
+        if (!empty($filters['category']) && is_numeric($filters['category'])) {
+            $query->where('category_id', $filters['category']);
+        }
+
+        // Stock filter
+        if (!empty($filters['stock'])) {
+            if ($filters['stock'] === 'in_stock') {
+                $query->where('stock', '>', 0);
+            } elseif ($filters['stock'] === 'out_of_stock') {
+                $query->where('stock', '<=', 0);
+            }
+        }
+
+        return $query->orderBy('name')
+                    ->paginate($perPage);
+    }
 }

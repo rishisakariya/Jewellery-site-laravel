@@ -37,9 +37,9 @@
                             <input type="tel" class="form-control" id="customer_phone" name="customer_phone" 
                                    pattern="[6-9][0-9]{9}" 
                                    maxlength="10"
-                                   placeholder="9876543210"
+                                   placeholder="6353672093"
                                    required>
-                            <small class="form-text text-muted">Enter 10-digit Indian mobile number (e.g., 9876543210)</small>
+                            <small class="form-text text-muted">Enter 10-digit Indian mobile number (e.g., 6353672093)</small>
                             <div class="invalid-feedback">Please enter a valid 10-digit mobile number starting with 6-9.</div>
                         </div>
                         <div class="mb-3">
@@ -60,7 +60,7 @@
                                        pattern="[a-zA-Z\s]+" 
                                        minlength="2" 
                                        maxlength="100"
-                                       placeholder="Mumbai"
+                                       placeholder="Rajkot"
                                        required>
                                 <div class="invalid-feedback">Please enter a valid city name.</div>
                             </div>
@@ -70,7 +70,7 @@
                                        pattern="[a-zA-Z\s]+" 
                                        minlength="2" 
                                        maxlength="100"
-                                       placeholder="Maharashtra"
+                                       placeholder="Gujarat"
                                        required>
                                 <div class="invalid-feedback">Please enter a valid state name.</div>
                             </div>
@@ -80,9 +80,9 @@
                             <input type="text" class="form-control" id="pincode" name="pincode" 
                                    pattern="[1-9][0-9]{5}" 
                                    maxlength="6"
-                                   placeholder="400001"
+                                   placeholder="360003"
                                    required>
-                            <small class="form-text text-muted">Enter 6-digit Indian pincode (e.g., 400001)</small>
+                            <small class="form-text text-muted">Enter 6-digit Indian pincode (e.g., 360003)</small>
                             <div class="invalid-feedback">Please enter a valid 6-digit pincode.</div>
                         </div>
                     </form>

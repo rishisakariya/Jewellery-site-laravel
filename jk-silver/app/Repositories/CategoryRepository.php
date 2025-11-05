@@ -47,4 +47,25 @@ class CategoryRepository extends BaseRepository
             ->orderBy('name')
             ->get();
     }
+
+    /**
+     * Get filtered categories
+     */
+    public function getFilteredCategories(array $filters, int $perPage = 15)
+    {
+        $query = $this->model->where('is_trashed', false);
+
+        // Name filter
+        if (!empty($filters['name'])) {
+            $query->where('name', 'like', '%' . $filters['name'] . '%');
+        }
+
+        // Slug filter
+        if (!empty($filters['slug'])) {
+            $query->where('slug', 'like', '%' . $filters['slug'] . '%');
+        }
+
+        return $query->orderBy('name')
+                    ->paginate($perPage);
+    }
 }

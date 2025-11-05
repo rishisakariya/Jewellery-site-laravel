@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Http\Requests\User\StoreUserRequest;
 use App\Http\Requests\User\UpdateUserRequest;
 use App\Services\UserService;
 use Illuminate\Http\RedirectResponse;
@@ -18,8 +19,19 @@ class AdminUserController extends Controller
     }
     public function index(): View
     {
-        $users = $this->userService->getAllUsers(15);
-        return view('admin.users.index', compact('users'));
+        $filters = [
+            'search' => request('search'),
+            'role' => request('role'),
+            'status' => request('status')
+        ];
+
+        $users = $this->userService->getFilteredUsers($filters, 15);
+        
+        // Pass current filter values to view for form repopulation
+        return view('admin.users.index', [
+            'users' => $users,
+            'filters' => $filters
+        ]);
     }
 
 
@@ -44,6 +56,51 @@ class AdminUserController extends Controller
     {
         $this->userService->deactivateUser($user);
         return back()->with('success', 'User deactivated successfully');
+    }
+
+    public function create(): View
+    {
+        return view('admin.users.create');
+    }
+
+    public function store(StoreUserRequest $request): RedirectResponse
+    {
+        $this->userService->createUser($request->validated());
+        return redirect()->route('admin.users.index')->with('success', 'User created successfully');
+    }
+
+    public function trashed(): View
+    {
+        $users = $this->userService->getTrashedUsers(15);
+        return view('admin.users.trashed', compact('users'));
+    }
+
+    public function destroy(User $user): RedirectResponse
+    {
+        $this->userService->deleteUser($user);
+        return redirect()->route('admin.users.index')->with('success', 'User moved to trash');
+    }
+
+    public function restore(string $id): RedirectResponse
+    {
+        try {
+            $restored = $this->userService->restoreUser($id);
+            
+            if ($restored) {
+                return redirect()
+                    ->route('admin.users.trashed')
+                    ->with('success', 'User restored successfully!');
+            }
+            
+            return redirect()
+                ->back()
+                ->with('error', 'User not found.');
+                
+        } catch (\Exception $e) {
+            return redirect()
+                ->back()
+                ->with('error', 'Error restoring user: ' . $e->getMessage());
+        }
     }
 }
 

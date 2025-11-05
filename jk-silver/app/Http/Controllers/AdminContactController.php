@@ -18,7 +18,13 @@ class AdminContactController extends Controller
      */
     public function index()
     {
-        $contacts = $this->contactService->getAllContacts(15);
+        $filters = [
+            'search' => request('search'),
+            'date_from' => request('date_from'),
+            'date_to' => request('date_to')
+        ];
+
+        $contacts = $this->contactService->getFilteredContacts($filters, 15);
 
         return view('admin.contacts.index', compact('contacts'));
     }

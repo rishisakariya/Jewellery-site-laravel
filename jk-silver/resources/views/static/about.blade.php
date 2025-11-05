@@ -69,7 +69,7 @@
                     <div class="card border-0 shadow-sm h-100">
                         <img src="{{ asset('storage/about/team-1.jpg') }}" class="card-img-top" alt="Master Jeweler">
                         <div class="card-body text-center">
-                            <h5 class="card-title mb-1">Rajesh Kumar</h5>
+                            <h5 class="card-title mb-1">Rishi Sakariya</h5>
                             <p class="text-muted small mb-3">Master Jeweler</p>
                             <p class="card-text small text-muted">With over 20 years of experience, Rajesh brings traditional techniques to modern designs.</p>
                         </div>
@@ -79,7 +79,7 @@
                     <div class="card border-0 shadow-sm h-100">
                         <img src="{{ asset('storage/about/team-2.jpg') }}" class="card-img-top" alt="Design Director">
                         <div class="card-body text-center">
-                            <h5 class="card-title mb-1">Priya Sharma</h5>
+                            <h5 class="card-title mb-1">Rishi Sakariya</h5>
                             <p class="text-muted small mb-3">Design Director</p>
                             <p class="card-text small text-muted">Priya's innovative designs blend contemporary trends with timeless elegance.</p>
                         </div>
@@ -89,7 +89,7 @@
                     <div class="card border-0 shadow-sm h-100">
                         <img src="{{ asset('storage/about/team-3.jpg') }}" class="card-img-top" alt="Quality Control">
                         <div class="card-body text-center">
-                            <h5 class="card-title mb-1">Amit Patel</h5>
+                            <h5 class="card-title mb-1">Rishi Sakariya</h5>
                             <p class="text-muted small mb-3">Quality Control</p>
                             <p class="card-text small text-muted">Amit ensures every piece meets our high standards of quality and craftsmanship.</p>
                         </div>

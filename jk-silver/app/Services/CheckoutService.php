@@ -229,6 +229,11 @@ class CheckoutService
         // Ensure subtotal is a valid number
         $subtotal = (float) $subtotal;
         
+        // No shipping charge if subtotal is 0 (empty cart or all items out of stock)
+        if ($subtotal <= 0) {
+            return 0.00;
+        }
+        
         // Free shipping above 1000
         if ($subtotal >= 1000.00) {
             return 0.00;

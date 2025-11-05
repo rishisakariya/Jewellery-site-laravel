@@ -24,6 +24,14 @@ class ContactService
     }
 
     /**
+     * Get filtered contacts
+     */
+    public function getFilteredContacts(array $filters, int $perPage = 15): LengthAwarePaginator
+    {
+        return $this->contactRepository->getFilteredContacts($filters, $perPage);
+    }
+
+    /**
      * Get contact by ID
      */
     public function getContact(int $id): ?Contact
