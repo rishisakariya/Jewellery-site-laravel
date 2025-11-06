@@ -19,6 +19,7 @@ use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\AdminOrderController;
+use App\Http\Controllers\AdminDashboardController;
 
 /*
 |--------------------------------------------------------------------------
@@ -57,8 +58,9 @@ Route::get('/products', [PublicProductController::class, 'index'])->name('produc
 Route::get('/products/search', [PublicProductController::class, 'search'])->name('products.search');
 Route::get('/product/{slug}', [PublicProductController::class, 'show'])->name('products.show');
 
-// Cart Routes
+
 Route::middleware(['auth'])->group(function () {
+    // Cart Routes
     Route::get('/cart', [CartController::class, 'index'])->name('cart.index');
     Route::post('/cart/add/{product}', [CartController::class, 'addToCart'])->name('cart.add');
     Route::put('/cart/update/{cart}', [CartController::class, 'update'])->name('cart.update');
@@ -100,8 +102,9 @@ Route::middleware(['auth', 'active', 'admin'])->prefix('admin')->name('admin.')-
     Route::put('/banners/{banner}', [AdminBannerController::class, 'update'])->name('banners.update');
     Route::delete('/banners/{banner}', [AdminBannerController::class, 'destroy'])->name('banners.destroy');
     Route::post('/banners/{id}/restore', [AdminBannerController::class, 'restore'])->name('banners.restore');
-    Route::get('/', function () { return view('admin.dashboard.index'); })->name('dashboard');
+    Route::get('/', [AdminDashboardController::class, 'index'])->name('dashboard');
 
+    //Categories
     Route::get('/categories', [AdminCategoryController::class, 'index'])->name('categories.index');
     Route::get('/categories/trashed', [AdminCategoryController::class, 'trashed'])->name('categories.trashed');
     Route::get('/categories/create', [AdminCategoryController::class, 'create'])->name('categories.create');
@@ -111,6 +114,7 @@ Route::middleware(['auth', 'active', 'admin'])->prefix('admin')->name('admin.')-
     Route::delete('/categories/{category}', [AdminCategoryController::class, 'destroy'])->name('categories.destroy');
     Route::post('/categories/{id}/restore', [AdminCategoryController::class, 'restore'])->name('categories.restore');
 
+    //Products
     Route::get('/products', [AdminProductController::class, 'index'])->name('products.index');
     Route::get('/products/trashed', [AdminProductController::class, 'trashed'])->name('products.trashed');
     Route::get('/products/create', [AdminProductController::class, 'create'])->name('products.create');

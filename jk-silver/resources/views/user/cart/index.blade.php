@@ -166,7 +166,7 @@
                                 @foreach($cartItems as $item)
                                     @php
                                         $isOutOfStock = $item->product->stock <= 0;
-                                        $isInsufficientStock = $item->product->stock < $item->quantity;
+                                        $isInsufficientStock = $item->product->stock < 5;
                                         $isMaxQuantity = $item->quantity >= $item->product->stock && $item->product->stock > 0;
                                     @endphp
                                     <div class="row align-items-center cart-item py-2 {{ $isOutOfStock ? 'disabled-item' : '' }}">

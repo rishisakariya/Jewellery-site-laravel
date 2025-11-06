@@ -32,12 +32,13 @@
                 <span class="text-muted mb-2 d-block font-weight-bold">Product Images</span>
                 
                 <!-- Main Image Display -->
-                <div class="main-image-container mb-3 position-relative">
+                <div class="main-image-container mb-3 position-relative d-flex align-items-center justify-content-center rounded" 
+                     style="overflow: hidden; background-color: #0b0d12;">
                     <img id="mainProductImage" 
-                         class="img-fluid rounded shadow-sm w-100"
+                         class="rounded shadow-sm"
                          src="{{ $allImages->first()->image_url }}"
                          alt="{{ $product->name }}" 
-                         style="max-height: 500px; object-fit: contain;">
+                         style="width: 100%; height: 100%; object-fit: contain;">
                 </div>
                 
                 <!-- Image Thumbnails -->
@@ -377,6 +378,23 @@
             
             .image-thumbnails::-webkit-scrollbar-thumb:hover {
                 background: #555;
+            }
+            
+            /* Main Image Container Responsive */
+            .main-image-container {
+                height: 500px;
+            }
+            
+            @media (max-width: 767.98px) {
+                .main-image-container {
+                    height: 350px;
+                }
+            }
+            
+            @media (max-width: 575.98px) {
+                .main-image-container {
+                    height: 280px;
+                }
             }
             
             </style>

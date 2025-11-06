@@ -26,7 +26,7 @@ class PasswordResetService
         if (!$user) {
             return [
                 'success' => false,
-                'message' => 'User not found.'
+                'message' => 'This email address is not registered or the account is inactive. Please contact support if you believe this is an error.'
             ];
         }
 

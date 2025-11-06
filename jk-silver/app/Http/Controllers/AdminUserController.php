@@ -63,7 +63,7 @@ class AdminUserController extends Controller
         return view('admin.users.create');
     }
 
-    public function store(StoreUserRequest $request): RedirectResponse
+        public function store(StoreUserRequest $request): RedirectResponse
     {
         $this->userService->createUser($request->validated());
         return redirect()->route('admin.users.index')->with('success', 'User created successfully');

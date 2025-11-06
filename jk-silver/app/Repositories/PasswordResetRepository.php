@@ -13,29 +13,37 @@ class PasswordResetRepository extends BaseRepository
     }
 
     /**
-     * Find user by email
+     * Find user by email - only active users that are not soft-deleted
      */
     public function findUserByEmail(string $email): ?User
     {
-        return User::where('email', $email)->first();
+        return User::where('email', $email)
+            ->where('is_active', true)
+            ->whereNull('deleted_at')
+            ->first();
     }
 
     /**
-     * Get user by ID
+     * Get user by ID - only active users that are not soft-deleted
      */
     public function getUserById(int $userId): ?User
     {
-        return User::find($userId);
+        return User::where('id', $userId)
+            ->where('is_active', true)
+            ->whereNull('deleted_at')
+            ->first();
     }
 
     /**
-     * Get user with latest password reset token
+     * Get user with latest password reset token - only active users that are not soft-deleted
      */
     public function getUserWithLatestReset(string $email, int $userId): ?User
     {
         return User::with('latestPasswordReset')
             ->where('email', $email)
             ->where('id', $userId)
+            ->where('is_active', true)
+            ->whereNull('deleted_at')
             ->first();
     }
 
